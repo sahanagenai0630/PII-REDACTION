@@ -119,7 +119,7 @@ Restored: Dear Rajesh Kumar, we will call you on +91 98450 12763 today.
 This project uses `TRACKER.md` as its single source of truth for tasks, gates and decisions. The humans rely on you to keep them informed through it.
 
 ### At the start of every session
-1. Run `git status`. If the tree is clean, run `git pull --rebase`. If it isn't clean, tell the human and don't pull.
+1. Run `git status` and check you are on the person's own branch (`sahana` or `suraj`), never `main`. If the tree is clean, run `git pull --rebase`. If it isn't clean, tell the human and don't pull.
 2. Work out who you're working with: `git config user.name`, or ask. Map it to `Sahana` or `Suraj`.
 3. Run `python scripts/status.py --me <Name>` (or `make status ME=<Name>` once the Makefile exists).
 4. Show the human a short **status brief** before doing anything else:
@@ -130,7 +130,8 @@ This project uses `TRACKER.md` as its single source of truth for tasks, gates an
 5. Suggest which task to pick up next and wait for a go-ahead, unless they've already told you what to do.
 
 ### While working
-- Work on one tracker task at a time. Put its ID in branch names and commit messages: `P1-01: Verhoeff validator and generator`.
+- **Branches:** `main`, `sahana` and `suraj`. Each person works and commits on their own branch. Work reaches `main` only when it is finished and checked (its tracker row is `done`). Only the humans push and merge.
+- Work on one tracker task at a time. Put its ID in commit messages: `P1-01: Verhoeff validator and generator`.
 - Before writing code for a task, read its **Done when** column. That's the acceptance test.
 - If you find a task will miss its due date, **tell the human straight away**, set the status to `at-risk` with a one-line reason, and suggest they tell their teammate.
 - If something blocks you (a missing decision, a dependency not done), set the status to `blocked`, write what's needed in the Notes column, and tell the human.
