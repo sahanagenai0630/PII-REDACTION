@@ -1,0 +1,76 @@
+/* GenAI Protos brand tokens (docs/reference/brand-guidelines/BRAND-GUIDELINES.md).
+   The site has no dark mode, so neither does the demo. */
+:root {
+  --blue: #1f5bf0;
+  --blue-90: #3a6ff2;
+  --charcoal: #2b2828;
+  --navy: #0b1b29;
+  --page: #f7faff;
+  --card: #ffffff;
+  --muted: #605c5c;
+  --secondary: #d9e6ff;
+  --muted-fill: #e0ecff;
+  --accent: #d4e3ff;
+  --border: #c7daff;
+  --slate-50: #f8fafc;
+  --slate-100: #f1f5f9;
+  --slate-200: #e2e8f0;
+  --slate-300: #cbd5e1;
+  --slate-400: #94a3b8;
+  --slate-500: #64748b;
+  --ok-bg: #d1fae5;
+  --ok: #059669;
+  --err-bg: #fef2f2;
+  --err: #b91c1c;
+  --err-line: #fecaca;
+
+  /* one colour family per kind of personal detail */
+  --person-bg: #e0ecff;
+  --person-line: #1f5bf0;
+  --person-ink: #1440b8;
+  --govid-bg: #ede9fe;
+  --govid-line: #7c3aed;
+  --govid-ink: #5b21b6;
+  --finance-bg: #ccfbf1;
+  --finance-line: #0d9488;
+  --finance-ink: #115e59;
+  --contact-bg: #fef3c7;
+  --contact-line: #d97706;
+  --contact-ink: #92400e;
+
+  --radius: 2px;
+  --font: "Google Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--charcoal);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.625;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}

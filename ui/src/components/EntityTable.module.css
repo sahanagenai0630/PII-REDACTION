@@ -1,0 +1,179 @@
+.wrap {
+  background: var(--card);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--slate-100);
+  font-size: 13px;
+  color: var(--muted);
+}
+.swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.swatch::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--bg);
+  box-shadow: inset 0 -2px 0 var(--line);
+}
+
+.person {
+  --bg: var(--person-bg);
+  --line: var(--person-line);
+  --ink: var(--person-ink);
+}
+.govid {
+  --bg: var(--govid-bg);
+  --line: var(--govid-line);
+  --ink: var(--govid-ink);
+}
+.finance {
+  --bg: var(--finance-bg);
+  --line: var(--finance-line);
+  --ink: var(--finance-ink);
+}
+.contact {
+  --bg: var(--contact-bg);
+  --line: var(--contact-line);
+  --ink: var(--contact-ink);
+}
+.missed {
+  --bg: var(--err-bg);
+  --line: var(--err);
+}
+
+.scroller {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+.table th {
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--slate-500);
+  padding: 12px 20px 10px;
+  border-bottom: 1px solid var(--slate-200);
+  white-space: nowrap;
+}
+.table td {
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--slate-100);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.table tbody tr {
+  transition: background-color 140ms ease;
+}
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+.table tbody tr:hover,
+.activeRow {
+  background: color-mix(in srgb, var(--line) 7%, white);
+}
+.activeRow td:first-child {
+  box-shadow: inset 3px 0 0 var(--line);
+}
+
+.token {
+  display: inline-block;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid color-mix(in srgb, var(--line) 45%, transparent);
+  border-radius: 999px;
+  padding: 0 10px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.notCaught {
+  display: inline-block;
+  background: var(--err-bg);
+  color: var(--err);
+  border: 1px dashed var(--err);
+  border-radius: 999px;
+  padding: 0 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.missedRow .value {
+  color: var(--err);
+}
+.leakText {
+  color: var(--err);
+  font-weight: 500;
+}
+
+.value {
+  font-weight: 500;
+}
+
+.badge {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 1px 10px;
+  border-radius: 999px;
+  background: var(--slate-50);
+  border: 1px solid var(--slate-200);
+}
+.toneRule {
+  color: var(--blue);
+}
+.toneShape {
+  color: var(--contact-ink);
+}
+.toneModel {
+  color: var(--charcoal);
+}
+.toneLlm {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fff;
+}
+
+.confHead {
+  min-width: 150px;
+}
+.conf {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  color: var(--muted);
+}
+.bar {
+  width: 96px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--slate-100);
+  overflow: hidden;
+}
+.fill {
+  height: 100%;
+  background: var(--line);
+  border-radius: 999px;
+  transition: width 500ms ease;
+}
+.dash {
+  color: var(--slate-400);
+  font-size: 14px;
+}

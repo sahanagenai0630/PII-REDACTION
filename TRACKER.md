@@ -70,7 +70,7 @@ D1 to D8 come from section 11 of the dev spec; D9 to D11 we added. Approvals go 
 | P1-10 | Decide on Hinglish fine-tune | Suraj | 2026-11-26 | todo | P1-09 | Yes/no recorded with Hinglish NAME recall | |
 | P1-11 | FastAPI gateway skeleton: 4 endpoints on a stub pipeline, roles, error format | Sahana | 2026-11-25 | todo | P0-04 | Contract tests pass | |
 | P1-12 | Scorer v1: strict, lenient, char recall, doc leak, false-masking; test-split guard | Sahana | 2026-11-26 | todo | P0-04 | System A dev numbers reproduced by one command | |
-| P1-13 | UI skeleton (Vite + React + TS) calling /redact, highlighter with Array.from offsets | Sahana | 2026-11-26 | todo | P1-11 | Spans highlight correctly on a Devanagari letter | |
+| P1-13 | UI skeleton (Vite + React + TS) calling /redact, highlighter with Array.from offsets | Sahana | 2026-11-26 | doing | P1-11 | Spans highlight correctly on a Devanagari letter | 23 Nov: ui/ built in preview mode (explain-back sample, labelled as expected output, not live); Devanagari + emoji highlight test passes (8 UI tests). Still to do: call /redact once P1-11 exists. Live mode needs each span's placeholder in the redact response: contract proposal to agree with Suraj |
 | P1-14 | Label review of 200 letters, label error rate | Sahana | 2026-11-26 | todo | P1-06 | Rate recorded; fixes sent to Suraj before G1 | |
 | P1-15 | Dataset card draft | Sahana | 2026-11-26 | todo | P1-07 | docs/dataset_card.md with counts per type and language | |
 
@@ -91,7 +91,7 @@ D1 to D8 come from section 11 of the dev spec; D9 to D11 we added. Approvals go 
 | P2-11 | Hold logic and leftover scan (incl. PAN-shaped strings, Verhoeff-failing 12 digits and Luhn-failing card shapes without a cue) | Suraj | 2026-11-30 | todo | P2-04 | Held letters carry reasons | |
 | P2-12 | Restore role check and restore/review audit tables | Sahana | 2026-11-28 | todo | P1-11, P2-06 | Restore without role returns 403; audit rows written | |
 | P2-13 | /roundtrip end to end (stub and Gemini) | Sahana | 2026-11-29 | todo | P2-07, P2-08 | One letter completes with both | |
-| P2-14 | UI: four panels, entity table with confidence column, confidence on hover, A/B/C/D switch, brand styling | Sahana | 2026-11-29 | todo | P1-13, P2-13 | Demo flow works on 3 sample letters | |
+| P2-14 | UI: four panels, entity table with confidence column, confidence on hover, A/B/C/D switch, brand styling | Sahana | 2026-11-29 | todo | P1-13, P2-13 | Demo flow works on 3 sample letters | Started early in preview: four panels around the network boundary, boundary check, hover tracing, A to D switch, entity table with confidence, brand styling |
 | P2-15 | UI: review screen for held letters | Sahana | 2026-11-30 | todo | P2-11, P2-14 | Approve, unmask, mark-missed work and are audited | |
 | P2-16 | Scorer v2: bootstrap CIs, per-language tables, C-A and D-A deltas, report generator | Sahana | 2026-11-30 | todo | P1-12 | `make report SPLIT=dev` writes the full table | |
 | P2-17 | Freeze pass marks and D thresholds (G2) | Sahana | 2026-11-30 | todo | P2-09, P2-16 | configs/thresholds.yaml committed; G2 marked passed by a human | |
@@ -163,3 +163,4 @@ Newest at the bottom. Format: `YYYY-MM-DD · Name · ID · what changed`
 - 2026-11-23 · Sahana · - · Tasks updated for the gap check: P1-04, P1-08, P2-05, P2-07, P2-08, P2-11, P2-14, P3-02, P3-03, P3-05, P3-08, P3-09, P3-14; new P2-19, P2-20 (Suraj, stretch), P3-17 (Sahana)
 - 2026-11-23 · Sahana · P0-06 · docs/explain_back.md drafted (one page, sample letter through every stage); waiting for the leads to see it
 - 2026-11-23 · Sahana · P0-04 · Shared contracts as code (contracts/: entities + label map, Span with validated, dataset record, API models) and docs/contracts.md; 66 tests pass, ruff and mypy --strict clean; waiting for Suraj's review
+- 2026-11-23 · Sahana · P1-13 · Demo UI in preview mode (ui/, React + Vite + TS): network-boundary layout, boundary check, hover tracing across panels, A to D switch, entity table with confidence; 8 UI tests pass, build clean; checked at desktop and phone width
