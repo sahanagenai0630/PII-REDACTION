@@ -50,7 +50,7 @@ From section 11 of the dev spec. Status: `proposed` → `confirmed` or `changed`
 | P0-05 | Confirm hardware and access (CPU, RAM, GPU, Docker, Gemini API key); ask the leads for anything missing | Suraj | 2026-11-24 | todo | | Specs in D5 notes; key in .env.secrets | |
 | P0-06 | Explain the project back to the leads with a sample input and expected output | Sahana | 2026-11-24 | todo | P0-01 | Leads agree understanding is right | Use the Rajesh Kumar example; Suraj joins |
 | P0-07 | Design review with the leads: approach, components, data flow, alternatives | Sahana | 2026-11-24 | todo | P0-06 | Design agreed, notes in decision log | Suraj joins |
-| P0-08 | Add reference docs to docs/reference/ (org brief, brand, POC approval, model benchmark) | Sahana | 2026-11-23 | done | | All four folders filled | org brief = dev spec (poc-brief.md); approval = our plan doc; benchmark = case study docx/pdf + images (video removed); allow-list in .gitignore |
+| P0-08 | Add reference docs to docs/reference/ (org brief, brand, POC approval, model benchmark) | Sahana | 2026-11-23 | done | | All four folders filled | org brief = poc-brief.md (Prajakta's assignment) + dev spec; approval = our plan doc; benchmark = case study docx/pdf + images (video removed); allow-list in .gitignore |
 
 ## Phase 1: Foundations (24 to 26 Nov)
 
