@@ -277,7 +277,7 @@ def main() -> int:
     waiting = [d for d in decisions if status(d) == "proposed"]
     if waiting:
         ids = ", ".join(d["#"] for d in waiting)
-        print(f"Decisions still waiting on Siddhant: {len(waiting)} ({ids})")
+        print(f"Decisions still waiting on the leads: {len(waiting)} ({ids})")
         print()
 
     # progress

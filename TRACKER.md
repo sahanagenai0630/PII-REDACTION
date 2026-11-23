@@ -13,7 +13,7 @@ Single source of truth for tasks, gates and decisions. Claude updates this file 
 
 | Gate | Date | Condition | Status | Notes |
 |---|---|---|---|---|
-| G0 | 2026-11-24 | Plan sent, open items confirmed, project explained back to the leads with sample input/output, design agreed with the leads | waiting | Plan sent 22 Nov, awaiting Siddhant's reply |
+| G0 | 2026-11-24 | Plan sent, open items confirmed, project explained back to the leads with sample input/output, design agreed with the leads | waiting | Plan sent 22 Nov, awaiting the leads' replies. This definition (24 Nov) is authoritative; the plan doc's 23 Nov G0 is historical |
 | G1 | 2026-11-26 | Dataset v1 frozen, test split written, hash committed | todo | |
 | G2 | 2026-11-30 | Pass marks and D thresholds frozen, end-to-end demo works | todo | |
 | G3 | 2026-12-01 | One run on the test split, no tuning after | todo | |
@@ -21,21 +21,23 @@ Single source of truth for tasks, gates and decisions. Claude updates this file 
 
 ---
 
-## Decisions waiting on Siddhant
+## Decisions waiting on the leads
 
-From section 11 of the dev spec. Status: `proposed` → `confirmed` or `changed`.
+D1 to D8 come from section 11 of the dev spec; D9 to D11 we added. Approvals go to both leads, Prajakta and Siddhant, who also act as the DPO persona for pass marks. Status: `proposed` → `confirmed` or `changed`.
 
 | # | Decision | Our proposal | Status | Notes |
 |---|---|---|---|---|
-| D1 | Must-mask entity list | All government and bank IDs, phone, email, card, account/policy/claim no., DOB, names, addresses (CLAUDE.md 6.2) | proposed | |
-| D2 | Languages | EN, HI, Hinglish core; DE, FR, ES for the EU | proposed | |
-| D3 | Pass marks | CLAUDE.md section 9 table, frozen at G2 | proposed | |
-| D4 | External LLM | Gemini free tier, synthetic data only, swappable | proposed | |
+| D1 | Must-mask entity list | All government and bank IDs, phone, email, card, account/policy/claim no. incl. partial ones ("account ending 4521"), DOB, names, addresses; shape-matched IDs masked even if the checksum fails; VAT_ID as stretch (CLAUDE.md 6.2, 7.1) | proposed | Partial IDs, shape rule and VAT_ID added 23 Nov |
+| D2 | Languages | EN, HI, Hinglish core; DE, FR, ES for the EU | proposed | NL deferred, can be added later |
+| D3 | Pass marks | CLAUDE.md section 9 table incl. overall precision floor ≥ 85% (micro, must-mask types), frozen at G2; leads sign off as DPO persona | proposed | Overall floor added 23 Nov |
+| D4 | External LLM | Gemini free tier, synthetic data only, swappable; labelled `baseline_unredacted` eval mode for the round-trip comparison (synthetic only, no canary letters, reported separately) | proposed | Baseline mode added 23 Nov |
 | D5 | Hardware | CPU-only design; GPU column if available | proposed | Suraj to confirm his machine specs |
 | D6 | Team | Owners Sahana + Suraj; leads Prajakta and Siddhant | confirmed | |
 | D7 | Human review in demo | Optional whole-letter review layer, measured separately | proposed | |
 | D8 | Case study | Report built to feed the template; results only after G3 | proposed | |
 | D9 | Deploy phase | Not needed beyond one workstation (tick N/A), unless the leads name an environment | proposed | Playbook phase 7 |
+| D10 | What does "Cross-tag: EDGE" in the brief mean? | Question for the leads (poc-brief.md line 11) | proposed | Question for the leads, non-blocking |
+| D11 | Which source is [S30] in the brief? | Question for the leads (poc-brief.md lines 9-10); our plan cites law-firm notes on the DPDP Rules | proposed | Question for the leads, non-blocking |
 
 ---
 
@@ -44,11 +46,11 @@ From section 11 of the dev spec. Status: `proposed` → `confirmed` or `changed`
 | ID | Task | Owner | Due | Status | Depends | Done when | Notes |
 |---|---|---|---|---|---|---|---|
 | P0-01 | Write plan doc and send to Siddhant | Sahana | 2026-11-22 | done | | Doc sent | Sent 22 Nov with Suraj's review |
-| P0-02 | Get Siddhant's answers on D1 to D8 | Sahana | 2026-11-23 | doing | P0-01 | All decisions `confirmed` or `changed` | |
+| P0-02 | Get the leads' answers on D1 to D9 (D10, D11 non-blocking) | Sahana | 2026-11-23 | doing | P0-01 | All decisions `confirmed` or `changed` | Approvals go to Prajakta and Siddhant |
 | P0-03 | Repo skeleton: uv project, ruff, pytest, Makefile, docker-compose with core (internal) and edge networks, .env.example, CI | Suraj | 2026-11-24 | todo | | `make setup test lint up` all work on a clean clone | |
 | P0-04 | Shared contracts as code: Span, entity enum, dataset record, API models (Pydantic) + docs/contracts.md | Sahana | 2026-11-24 | todo | | Both agree; contract tests import them | Review with Suraj |
 | P0-05 | Confirm hardware and access (CPU, RAM, GPU, Docker, Gemini API key); ask the leads for anything missing | Suraj | 2026-11-24 | todo | | Specs in D5 notes; key in .env.secrets | |
-| P0-06 | Explain the project back to the leads with a sample input and expected output | Sahana | 2026-11-24 | todo | P0-01 | Leads agree understanding is right | Use the Rajesh Kumar example; Suraj joins |
+| P0-06 | Explain the project back to the leads with a sample input and expected output | Sahana | 2026-11-24 | doing | P0-01 | Leads agree understanding is right | docs/explain_back.md drafted 23 Nov (PAN, Aadhaar, partial account no., phone, Hinglish line); done once the leads have seen it; Suraj joins |
 | P0-07 | Design review with the leads: approach, components, data flow, alternatives | Sahana | 2026-11-24 | todo | P0-06 | Design agreed, notes in decision log | Suraj joins |
 | P0-08 | Add reference docs to docs/reference/ (org brief, brand, POC approval, model benchmark) | Sahana | 2026-11-23 | done | | All four folders filled | org brief = poc-brief.md (Prajakta's assignment) + dev spec; approval = our plan doc; benchmark = case study docx/pdf + images (video removed); allow-list in .gitignore |
 
@@ -59,11 +61,11 @@ From section 11 of the dev spec. Status: `proposed` → `confirmed` or `changed`
 | P1-01 | idformats India: PAN, Aadhaar (Verhoeff), IFSC, PHONE_IN, UPI, CARD (Luhn), EMAIL | Suraj | 2026-11-24 | todo | P0-03 | Generators + validators + property tests pass | |
 | P1-02 | idformats EU: IBAN (mod-97), DE_TAXID, FR_NIR, ES_DNI/NIE, PHONE_EU | Suraj | 2026-11-25 | todo | P0-03 | Test vectors + property tests pass | |
 | P1-03 | Invented ACCOUNT/POLICY/CLAIM formats documented in idformats/internal.py | Suraj | 2026-11-24 | todo | P0-03 | Formats + generator + docstring | |
-| P1-04 | Letter templates per doc type and language, incl. hard-case variants | Suraj | 2026-11-25 | todo | P0-04 | 7 doc types x 6 languages, slots only | |
+| P1-04 | Letter templates per doc type and language, incl. hard-case variants | Suraj | 2026-11-25 | todo | P0-04 | 7 doc types x 6 languages, slots only, incl. partial-ID slots ("account ending", "a/c XX", "card ending") | Partial-ID slots added 23 Nov (Sahana) |
 | P1-05 | Gemini paraphrase step that keeps slots intact | Suraj | 2026-11-25 | todo | P1-04 | Slot-survival check passes on every output | Synthetic only |
 | P1-06 | Slot filling with offsets, perturbations, multi-letter groups, canaries | Suraj | 2026-11-26 | todo | P1-01, P1-02, P1-05 | 1,500 letters; offsets verified by re-slicing | |
 | P1-07 | Template-level 60/20/20 split, test hash committed, generated-data leak check | Suraj | 2026-11-26 | todo | P1-06 | G1 ready | |
-| P1-08 | Rules detector (system A) incl. split-ID handling and Hinglish cues | Suraj | 2026-11-26 | todo | P1-01, P1-02 | System A scored on dev | |
+| P1-08 | Rules detector (system A) incl. split-ID handling, Hinglish and DOB cues, shape-only masking (`validated: false`) and partial IDs | Suraj | 2026-11-26 | todo | P1-01, P1-02 | System A scored on dev; unit test masks the brief's `ABCDE1234F` as PAN | Shape rule and partial IDs added 23 Nov (Sahana) |
 | P1-09 | Model bake-off (GLiNER2-PII vs OpenMed) on 200 dev letters | Suraj | 2026-11-26 | todo | P1-06 | Choice + numbers in decision log | |
 | P1-10 | Decide on Hinglish fine-tune | Suraj | 2026-11-26 | todo | P1-09 | Yes/no recorded with Hinglish NAME recall | |
 | P1-11 | FastAPI gateway skeleton: 4 endpoints on a stub pipeline, roles, error format | Sahana | 2026-11-25 | todo | P0-04 | Contract tests pass | |
@@ -80,40 +82,43 @@ From section 11 of the dev spec. Status: `proposed` → `confirmed` or `changed`
 | P2-02 | System B wired, with language routing if needed | Suraj | 2026-11-27 | todo | P1-09, P2-01 | B scored on dev | Models offline at runtime |
 | P2-03 | Hinglish fine-tune on train split (only if P1-10 says yes) | Suraj | 2026-11-28 | todo | P1-10 | Dev Hinglish NAME recall before vs after recorded | |
 | P2-04 | Merger (system C) | Suraj | 2026-11-28 | todo | P1-08, P2-02 | C scored on dev | |
-| P2-05 | Tokeniser: request-scoped placeholders, group numbering, HMAC same-value mapping | Suraj | 2026-11-28 | todo | P2-04 | No collisions on the 100 multi-letter groups | |
+| P2-05 | Tokeniser: request-scoped placeholders using the label map (`[PHONE_1]`, `[ACCT_1]`), group numbering, HMAC same-value mapping | Suraj | 2026-11-28 | todo | P2-04 | No collisions on the 100 multi-letter groups | Label map added 23 Nov (CLAUDE.md 6.2) |
 | P2-06 | Vault: Postgres schema, AES-256-GCM, HMAC, 24h expiry job, DB roles | Suraj | 2026-11-28 | todo | P0-03 | Plaintext never in DB; expiry test passes | |
-| P2-07 | Restorer: tolerant matching, invented/ambiguous flags | Suraj | 2026-11-29 | todo | P2-05, P2-06 | Variant-token tests pass | |
-| P2-08 | LLM proxy: Gemini + stub, egress guard, SYNTHETIC_ONLY check | Suraj | 2026-11-27 | todo | P0-03 | Planted-PAN payload blocked; refuses to start without flag | |
+| P2-07 | Restorer: tolerant matching on the short placeholder labels, invented/ambiguous flags | Suraj | 2026-11-29 | todo | P2-05, P2-06 | Variant-token tests pass | |
+| P2-08 | LLM proxy: Gemini + stub, egress guard, SYNTHETIC_ONLY check, `baseline_unredacted` eval mode | Suraj | 2026-11-27 | todo | P0-03 | Planted-PAN payload blocked; refuses to start without flag; baseline mode refused without SYNTHETIC_ONLY or outside eval runs, tags `X-Run-Mode: baseline`, logs separately, still blocks canaries | Baseline mode added 23 Nov (Sahana) |
 | P2-09 | Escalation (system D): Qwen3.5-4B via Ollama, JSON schema, fail-closed, thresholds tuned on dev | Suraj | 2026-11-29 | todo | P2-04 | D scored on dev; share of spans escalated recorded | |
 | P2-10 | Network isolation test in CI | Suraj | 2026-11-29 | todo | P0-03 | Detector cannot reach the internet, test proves it | |
-| P2-11 | Hold logic and leftover scan | Suraj | 2026-11-30 | todo | P2-04 | Held letters carry reasons | |
+| P2-11 | Hold logic and leftover scan (incl. PAN-shaped strings, Verhoeff-failing 12 digits and Luhn-failing card shapes without a cue) | Suraj | 2026-11-30 | todo | P2-04 | Held letters carry reasons | |
 | P2-12 | Restore role check and restore/review audit tables | Sahana | 2026-11-28 | todo | P1-11, P2-06 | Restore without role returns 403; audit rows written | |
 | P2-13 | /roundtrip end to end (stub and Gemini) | Sahana | 2026-11-29 | todo | P2-07, P2-08 | One letter completes with both | |
-| P2-14 | UI: four panels, entity table, A/B/C/D switch, brand styling | Sahana | 2026-11-29 | todo | P1-13, P2-13 | Demo flow works on 3 sample letters | |
+| P2-14 | UI: four panels, entity table with confidence column, confidence on hover, A/B/C/D switch, brand styling | Sahana | 2026-11-29 | todo | P1-13, P2-13 | Demo flow works on 3 sample letters | |
 | P2-15 | UI: review screen for held letters | Sahana | 2026-11-30 | todo | P2-11, P2-14 | Approve, unmask, mark-missed work and are audited | |
 | P2-16 | Scorer v2: bootstrap CIs, per-language tables, C-A and D-A deltas, report generator | Sahana | 2026-11-30 | todo | P1-12 | `make report SPLIT=dev` writes the full table | |
 | P2-17 | Freeze pass marks and D thresholds (G2) | Sahana | 2026-11-30 | todo | P2-09, P2-16 | configs/thresholds.yaml committed; G2 marked passed by a human | |
 | P2-18 | End-to-end demo on one letter | Sahana | 2026-11-30 | todo | P2-14 | Shown to Suraj, recorded | |
+| P2-19 | System B-LLM: Qwen3.5-4B extracts all entities from the full letter, JSON schema, fail-closed, configs/system_BLLM.yaml | Suraj | 2026-11-30 | todo | P2-09 | B-LLM scored on dev | stretch, if time allows (spec §3 item 4) |
+| P2-20 | Format-preserving tokeniser option (config flag, off by default) | Suraj | 2026-11-30 | todo | P2-05 | Flag works; off by default; compared once in P3-02 | stretch |
 
 ## Phase 3: Test and write-up (1 to 4 Dec)
 
 | ID | Task | Owner | Due | Status | Depends | Done when | Notes |
 |---|---|---|---|---|---|---|---|
 | P3-01 | G3: single test-split run for A, B, C, D | Sahana | 2026-12-01 | todo | P2-17 | Results saved to runs table and docs/results/ | |
-| P3-02 | Round-trip utility on 200 dev letters + 50 human-scored | Sahana | 2026-12-03 | todo | P2-13 | Utility table written | Suraj helps with scoring |
-| P3-03 | Robustness: perturbation sets, long threads, adversarial probes | Suraj | 2026-12-02 | todo | P2-09 | Recall-drop table | |
+| P3-02 | Round-trip utility on 200 dev letters + 50 human-scored: original via `baseline_unredacted` vs redacted path; format-preserving compared once if P2-20 built | Sahana | 2026-12-03 | todo | P2-13, P2-08 | Utility table written; baseline traffic reported separately; no canary letters in the baseline set | Suraj helps with scoring |
+| P3-03 | Robustness: perturbation sets (incl. spelled-out digits in English and Hindi number words, script mixing), long threads, adversarial probes | Suraj | 2026-12-02 | todo | P2-09 | Recall-drop table | |
 | P3-04 | Latency, throughput, memory benchmarks (CPU, GPU if available) | Suraj | 2026-12-02 | todo | P2-09 | Table with hardware stated | |
-| P3-05 | Privacy run: outbound capture, canary scan, log scan | Sahana | 2026-12-02 | todo | P2-13 | "canary values observed outbound: 0" | |
+| P3-05 | Privacy run: outbound capture on the redacted path, canary scan, log scan; baseline traffic reported on its own line | Sahana | 2026-12-02 | todo | P2-13 | "canary values observed outbound: 0" on the redacted path | Baseline traffic never counted as a leak |
 | P3-06 | Review-layer curve (held share vs leak rate) | Sahana | 2026-12-02 | todo | P2-11, P2-16 | Curve in report | |
 | P3-07 | Time a real review of 20 letters | Sahana | 2026-12-03 | todo | P2-15 | Minutes-per-letter recorded | |
-| P3-08 | Project document in the mandatory 13-section structure, with brand applied | Sahana | 2026-12-04 | todo | P3-01 | All 13 sections filled, measured vs expected separated, reviewed by Suraj | Follow docs/reference formats |
+| P3-08 | Project document in the mandatory 13-section structure, with brand applied | Sahana | 2026-12-04 | todo | P3-01 | All 13 sections filled, measured vs expected separated, mandatory statements included (CLAUDE.md §0: tokens still personal data under GDPR, vault not a compliance claim, indirect identifiers out of scope, synthetic only, drift), reviewed by Suraj | Follow docs/reference formats |
 | P3-11 | Model documentation for the NER model and Qwen3.5-4B (version, use cases, capabilities, why a better fit, evidence, infra/cost, 2-3 application ideas) | Suraj | 2026-12-03 | todo | P3-01 | Section ready for the project document | Follow docs/reference/model-benchmark |
 | P3-12 | Failure examples gallery (missed and wrong spans, with letters) | Suraj | 2026-12-03 | todo | P3-01, P3-03 | docs/results/failures.md | |
 | P3-13 | Deploy phase: confirm with the leads; if needed deploy, verify access/config, write stop and roll-back steps; else mark N/A | Suraj | 2026-12-03 | todo | D9 | Decision recorded and steps documented | |
-| P3-14 | Short findings summary for content development | Sahana | 2026-12-04 | todo | P3-08 | docs/findings_summary.md, one page | |
+| P3-14 | Short findings summary for content development | Sahana | 2026-12-04 | todo | P3-08 | docs/findings_summary.md, one page, with the CLAUDE.md §0 mandatory statements | |
 | P3-15 | Technical review with the leads; a lead reproduces results from a fresh clone; Prajakta confirms completion | Sahana | 2026-12-04 | todo | P3-08, P3-09 | Acceptance recorded in decision log | Both present |
 | P3-16 | Stop unused resources (containers, Ollama, API keys) | Suraj | 2026-12-04 | todo | P3-15 | Nothing left running; keys revoked or rotated | |
-| P3-09 | Final dataset card, README with setup steps, one-command eval, pinned deps, editable architecture diagram | Suraj | 2026-12-03 | todo | P3-01 | Fresh clone reproduces the dev table | |
+| P3-09 | README with setup steps, one-command eval, pinned deps, LICENSES.md, editable architecture diagram | Suraj | 2026-12-03 | todo | P3-01 | Fresh clone reproduces the dev table; LICENSES.md lists the licence of every model, dataset library and key dependency | Dataset card moved to Sahana (P3-17) 23 Nov |
+| P3-17 | Final dataset card | Sahana | 2026-12-03 | todo | P1-15, P3-01 | docs/dataset_card.md final: counts per type and language, label error rate, known gaps, "not representative of real traffic" | |
 | P3-10 | Demo rehearsal and hand-over to Siddhant | Sahana | 2026-12-04 | todo | P3-08 | Demo given | Both present |
 
 ---
@@ -126,6 +131,16 @@ Anything that changes a rule, contract, pass mark, model choice or scope goes he
 |---|---|---|---|
 | 2026-11-22 | Sahana, Suraj | Plan written; four systems A to D; Postgres vault; Gemini free tier with synthetic data; gated restore; whole-letter review layer | See docs/reference/poc-approval/POC_Plan_PII_Redaction.docx |
 | 2026-11-23 | Sahana | Team is Sahana and Suraj; leads are Prajakta and Siddhant only | Confirmed by Sahana |
+| 2026-11-23 | Sahana | Proxy gets a labelled `baseline_unredacted` eval mode (SYNTHETIC_ONLY, eval runs only, `X-Run-Mode: baseline`, no canary letters, still blocks canaries, separate log); privacy run scores the redacted path only | Spec §6 needs original vs redacted through the same LLM; the egress guard would block the original (gap check #1) |
+| 2026-11-23 | Sahana | Shape-matched IDs are masked even when the checksum fails (`validated: false`): PAN shape always; Aadhaar and card shapes with a cue, else held; PAN shapes added to the leftover scan; Span gains `validated` | Fail closed; the brief's example PAN ABCDE1234F fails the holder-type check (gap check #2) |
+| 2026-11-23 | Sahana | Partial account and card numbers ("account ending 4521", "a/c XX4521", "card ending 1234") are must-mask as ACCOUNT_NO / CARD | The brief masks "account ending 4521" as [ACCT_1] (gap check #3) |
+| 2026-11-23 | Sahana | Placeholders use short labels (PHONE, ACCT, POLICY, CLAIM, TAXID, NIR, DNI); internal entity types unchanged; map in CLAUDE.md 6.2. Supersedes the plan doc's [ACCOUNT_1] / [PHONE_1] example and CLAUDE.md's [PHONE_IN_1] | Match the brief's style (gap check #4) |
+| 2026-11-23 | Sahana | Stretch system B-LLM (Qwen3.5-4B extracts all entities, fail-closed), P2-19 | Spec §3 item 4 asks for a small-LLM arm if time allows (gap check #5) |
+| 2026-11-23 | Sahana | G0 is defined only by CLAUDE.md §10 and this tracker (Tue 24 Nov); the plan doc's timeline is historical | Two G0 definitions (gap check #6) |
+| 2026-11-23 | Sahana | Approvals go to both leads; the leads act as the DPO persona for pass marks | Prajakta assigned the POC (brief line 3); spec §6 says the DPO persona decides (gap check #7) |
+| 2026-11-23 | Sahana | Added: overall precision floor ≥ 85% (micro, must-mask types); VAT_ID as stretch; format-preserving tokeniser flag as stretch (P2-20); spelled-out digits and script-mixing perturbations; per-entity confidence in the UI; LICENSES.md; mandatory statements in the project document and findings | Spec §§3, 4, 6, 9 requirements not yet covered (gap check #8-14) |
+| 2026-11-23 | Sahana | Dataset card owned by Sahana (P1-15, new P3-17); README by Suraj (P3-09); folder is proxy/; DOB cue list fixed; demo every other evening; poc-approval/ described as our submitted plan | Plan doc vs CLAUDE.md mismatches; CLAUDE.md wins |
+| 2026-11-23 | Sahana | The scope additions above (partial IDs, shape rule, VAT_ID, B-LLM, format-preserving, baseline mode) are proposed to the leads at P0-07 | CLAUDE.md §0: no scope change without the leads' agreement |
 
 ---
 
@@ -133,7 +148,7 @@ Anything that changes a rule, contract, pass mark, model choice or scope goes he
 
 | Date | Item | Owner | Status |
 |---|---|---|---|
-| 2026-11-23 | Waiting on Siddhant for D1 to D8; we start on our proposals if no reply by 24 Nov morning | Sahana | open |
+| 2026-11-23 | Waiting on the leads for D1 to D9; we start on our proposals if no reply by 24 Nov morning | Sahana | open |
 
 ---
 
@@ -144,3 +159,6 @@ Newest at the bottom. Format: `YYYY-MM-DD · Name · ID · what changed`
 - 2026-11-22 · Sahana · P0-01 · Plan doc sent to Siddhant
 - 2026-11-23 · Sahana · - · CLAUDE.md, TRACKER.md and status script added
 - 2026-11-23 · Sahana · P0-08 · Reference docs in place (4 folders, 11.9 MB); docs/reference allow-list and Claude files added to .gitignore; repo initialised, first commit
+- 2026-11-23 · Sahana · P0-02 · Gap check against org brief and dev spec resolved: 10 decision log entries, D1/D3/D4 updated, D10/D11 added, decisions now go to both leads
+- 2026-11-23 · Sahana · - · Tasks updated for the gap check: P1-04, P1-08, P2-05, P2-07, P2-08, P2-11, P2-14, P3-02, P3-03, P3-05, P3-08, P3-09, P3-14; new P2-19, P2-20 (Suraj, stretch), P3-17 (Sahana)
+- 2026-11-23 · Sahana · P0-06 · docs/explain_back.md drafted (one page, sample letter through every stage); waiting for the leads to see it
