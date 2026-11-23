@@ -47,8 +47,8 @@ D1 to D8 come from section 11 of the dev spec; D9 to D11 we added. Approvals go 
 |---|---|---|---|---|---|---|---|
 | P0-01 | Write plan doc and send to Siddhant | Sahana | 2026-11-22 | done | | Doc sent | Sent 22 Nov with Suraj's review |
 | P0-02 | Get the leads' answers on D1 to D9 (D10, D11 non-blocking) | Sahana | 2026-11-23 | doing | P0-01 | All decisions `confirmed` or `changed` | Approvals go to Prajakta and Siddhant |
-| P0-03 | Repo skeleton: uv project, ruff, pytest, Makefile, docker-compose with core (internal) and edge networks, .env.example, CI | Suraj | 2026-11-24 | todo | | `make setup test lint up` all work on a clean clone | |
-| P0-04 | Shared contracts as code: Span, entity enum, dataset record, API models (Pydantic) + docs/contracts.md | Sahana | 2026-11-24 | todo | | Both agree; contract tests import them | Review with Suraj |
+| P0-03 | Repo skeleton: uv project, ruff, pytest, Makefile, docker-compose with core (internal) and edge networks, .env.example, CI | Suraj | 2026-11-24 | todo | | `make setup test lint up` all work on a clean clone | Note from Sahana 23 Nov: contracts/ and tests/contract/ exist with no pyproject yet; please include them (deps: pydantic, pytest, hypothesis; ruff line length 120 used so far) |
+| P0-04 | Shared contracts as code: Span, entity enum, dataset record, API models (Pydantic) + docs/contracts.md | Sahana | 2026-11-24 | doing | | Both agree; contract tests import them | Built 23 Nov: contracts/ + docs/contracts.md, 66 contract tests pass (system Python 3.12 until P0-03); waiting for Suraj's review |
 | P0-05 | Confirm hardware and access (CPU, RAM, GPU, Docker, Gemini API key); ask the leads for anything missing | Suraj | 2026-11-24 | todo | | Specs in D5 notes; key in .env.secrets | |
 | P0-06 | Explain the project back to the leads with a sample input and expected output | Sahana | 2026-11-24 | doing | P0-01 | Leads agree understanding is right | docs/explain_back.md drafted 23 Nov (PAN, Aadhaar, partial account no., phone, Hinglish line); done once the leads have seen it; Suraj joins |
 | P0-07 | Design review with the leads: approach, components, data flow, alternatives | Sahana | 2026-11-24 | todo | P0-06 | Design agreed, notes in decision log | Suraj joins |
@@ -162,3 +162,4 @@ Newest at the bottom. Format: `YYYY-MM-DD · Name · ID · what changed`
 - 2026-11-23 · Sahana · P0-02 · Gap check against org brief and dev spec resolved: 10 decision log entries, D1/D3/D4 updated, D10/D11 added, decisions now go to both leads
 - 2026-11-23 · Sahana · - · Tasks updated for the gap check: P1-04, P1-08, P2-05, P2-07, P2-08, P2-11, P2-14, P3-02, P3-03, P3-05, P3-08, P3-09, P3-14; new P2-19, P2-20 (Suraj, stretch), P3-17 (Sahana)
 - 2026-11-23 · Sahana · P0-06 · docs/explain_back.md drafted (one page, sample letter through every stage); waiting for the leads to see it
+- 2026-11-23 · Sahana · P0-04 · Shared contracts as code (contracts/: entities + label map, Span with validated, dataset record, API models) and docs/contracts.md; 66 tests pass, ruff and mypy --strict clean; waiting for Suraj's review

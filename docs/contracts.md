@@ -1,0 +1,76 @@
+# Shared contracts
+
+The data shapes every part of the system agrees on. Code: `contracts/` (Pydantic v2). Tests: `tests/contract/`.
+Changing any of this needs both owners to agree and an entry in the decision log in `TRACKER.md`.
+
+## 1. Span
+
+One piece of detected (or gold) personal data.
+
+```json
+{"start": 15, "end": 27, "type": "NAME", "text": "Rajesh Kumar",
+ "source": "model", "score": 0.93, "lang": "en", "validated": null}
+```
+
+| Field | Meaning |
+|---|---|
+| `start`, `end` | Python string indices (code points) into the **original** text, `end` exclusive. The UI slices with `Array.from(text)`, never `text.slice`, so emoji can't shift highlights. |
+| `type` | An entity type (section 2). |
+| `text` | The exact original characters. Hidden from `repr()` and `str()` so it can't reach a log by accident. |
+| `source` | `rule`, `model`, `llm` or `gold`. |
+| `score` | 0 to 1. Required for predictions, absent (`null`) for gold. |
+| `lang` | `en`, `hi`, `hi-Latn` (Hinglish), `de`, `fr`, `es`. |
+| `validated` | `true`: a rule's validator passed. `false`: a rule masked it on shape alone because the checksum failed (e.g. the brief's `ABCDE1234F`). `null`: no validator applies (model, llm, gold). Only rule spans may set it. |
+
+Rejected: empty or reversed offsets, `text` length not matching the offsets, unknown types or languages, extra fields.
+
+## 2. Entity types and placeholder labels
+
+| Class | Types |
+|---|---|
+| Must mask (a miss is a leak) | `NAME`, `ADDRESS`, `DOB`, `PAN`, `AADHAAR`, `IFSC`, `PHONE_IN`, `UPI`, `IBAN`, `DE_TAXID`, `FR_NIR`, `ES_DNI`, `PHONE_EU`, `CARD`, `EMAIL`, `ACCOUNT_NO`, `POLICY_NO`, `CLAIM_NO` |
+| Nice to mask (stretch) | `GSTIN`, `VOTER_ID`, `PASSPORT_IN`, `DL_IN`, `VAT_ID` |
+| Recorded, not masked | `ORG`, `LOCATION` |
+
+Partial numbers ("account ending 4521", "a/c XX4521", "card ending 1234") are must-mask as `ACCOUNT_NO` or `CARD`.
+
+Placeholders use a short label, in the brief's style. Entity types stay unchanged everywhere else.
+
+| Entity type | Label | Example |
+|---|---|---|
+| `PHONE_IN`, `PHONE_EU` | `PHONE` | `[PHONE_1]` |
+| `ACCOUNT_NO` | `ACCT` | `[ACCT_1]` |
+| `POLICY_NO` / `CLAIM_NO` | `POLICY` / `CLAIM` | `[POLICY_1]` |
+| `DE_TAXID` / `FR_NIR` / `ES_DNI` | `TAXID` / `NIR` / `DNI` | `[NIR_1]` |
+| every other masked type | the type itself | `[NAME_1]`, `[PAN_1]`, `[VAT_ID_1]` |
+
+Numbering is per label within a request (or across a `group_id`). `placeholder(type, n)` builds the canonical form and `parse_placeholder()` reads it back strictly. Tolerant matching (`NAME_1`, `[name 1]`) is the restorer's job.
+
+## 3. Dataset record (`data/**/*.jsonl`, one letter per line)
+
+| Field | Rule |
+|---|---|
+| `doc_id` | `d` + 6 digits |
+| `template_id`, `split` | split is `train`, `dev` or `test`, decided by template |
+| `lang` | as in the Span |
+| `doc_type` | `complaint`, `claim_email`, `detail_update`, `charge_dispute`, `mail_thread`, `chat_message`, `forwarded_signature` |
+| `group_id` | set for multi-letter prompt groups, else `null` |
+| `hard_case_tags` | free tags such as `split_id`, `honorific`, `third_party` |
+| `text` | the letter (hidden from `repr`) |
+| `entities` | `{start, end, type, value, canonical}`. Validation checks `text[start:end] == value` for every entity, and the error never echoes the value |
+| `meta` | `seed`, `generator_version`, `paraphrase_model`, `perturbations`, `canary` |
+
+`record.gold_spans()` turns the entities into gold Spans for the scorer.
+
+## 4. Gateway API
+
+| Endpoint | Request | Response |
+|---|---|---|
+| `POST /redact` | `text`, `system` (`A`, `B`, `C`, `D`, or stretch `BLLM`), `lang_hint?`, `group_id?` | `request_id`, `redacted_text`, `spans`, `held`, `hold_reasons` |
+| `POST /restore` | `request_id`, `text`, header `X-API-Key` with the restore role | `restored_text`, `restored`, `unrestored`, `invented`, `ambiguous` (lists of placeholders, never values) |
+| `POST /roundtrip` | `text`, `system`, `task` (`summarise`, `classify_intent`, `draft_reply`), `lang_hint?` | `request_id`, `spans`, `redacted_text`, `held`, `hold_reasons`, `llm_reply`, and for the restore role only `restored_text` and `restore` |
+| `GET /health` | | `status` plus `detector`, `model`, `ollama`, `vault`, `proxy`, each `ok`, `degraded` or `down` |
+
+Hold reasons: `uncertain_band`, `leftover_scan`, `hinglish_low_confidence`, `unvalidated_shape_no_cue`.
+
+Texts are limited to 50,000 characters. Errors are always `{"error": {"code", "message"}}` and never echo the input text.
