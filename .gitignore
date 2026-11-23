@@ -1,0 +1,54 @@
+# Claude working files: kept local, never in git (TRACKER.md and scripts/ stay tracked)
+CLAUDE.md
+CLAUDE.local.md
+KICKOFF.md
+.claude/
+
+# secrets: never commit
+.env
+.env.secrets
+*.key
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# node
+ui/node_modules/
+ui/dist/
+
+# scratch data and model weights. Frozen splits in data/splits/ ARE committed
+# (synthetic, small, and Gemini paraphrasing is not deterministic, so they can't be regenerated exactly)
+data/scratch/
+models/
+*.safetensors
+*.gguf
+
+# eval outputs (summaries in docs/results/ are committed)
+runs/
+outputs/
+
+# reference material: allow-list only. Everything under docs/reference/ is ignored
+# except document and image types, so node_modules, video, audio, binaries and
+# build output can never be committed from here. Add a type below only on purpose.
+docs/reference/**
+!docs/reference/**/
+!docs/reference/**/*.md
+!docs/reference/**/*.pdf
+!docs/reference/**/*.docx
+!docs/reference/**/*.png
+!docs/reference/**/*.jpg
+!docs/reference/**/*.jpeg
+!docs/reference/**/*.svg
+# never these, even if they contain allowed types
+docs/reference/**/node_modules/
+docs/reference/**/work/
+
+# os/editor
+.DS_Store
+.idea/
+.vscode/
