@@ -9,8 +9,9 @@ from __future__ import annotations
 from enum import StrEnum
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from contracts.entities import MASKED, PLACEHOLDER_LABEL, PLACEHOLDER_RE
 from contracts.span import Lang, Span
 
 MAX_TEXT_CHARS = 50_000
@@ -47,6 +48,29 @@ class _Model(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
+class RedactedSpan(Span):
+    """A detected span plus the placeholder it was replaced with in redacted_text.
+
+    PROPOSED 25 Nov (decision log), pending Suraj's agreement. Lets the demo UI
+    link each highlight in the original to its placeholder without guessing.
+    None only for types that are recorded but never masked (ORG, LOCATION).
+    """
+
+    placeholder: str | None = None
+
+    @model_validator(mode="after")
+    def _check_placeholder(self) -> RedactedSpan:
+        if self.type in MASKED:
+            if self.placeholder is None:
+                raise ValueError("masked spans need their placeholder")
+            m = PLACEHOLDER_RE.fullmatch(self.placeholder)
+            if not m or m.group(1) != PLACEHOLDER_LABEL[self.type]:
+                raise ValueError("placeholder label does not match the span type")
+        elif self.placeholder is not None:
+            raise ValueError("types that are never masked have no placeholder")
+        return self
+
+
 class RedactRequest(_Model):
     text: str = Field(min_length=1, max_length=MAX_TEXT_CHARS, repr=False)
     system: System
@@ -57,7 +81,7 @@ class RedactRequest(_Model):
 class RedactResponse(_Model):
     request_id: UUID
     redacted_text: str
-    spans: list[Span]
+    spans: list[RedactedSpan]
     held: bool
     hold_reasons: list[HoldReason] = Field(default_factory=list)
 
@@ -84,7 +108,7 @@ class RoundtripRequest(_Model):
 
 class RoundtripResponse(_Model):
     request_id: UUID
-    spans: list[Span]
+    spans: list[RedactedSpan]
     redacted_text: str
     held: bool
     hold_reasons: list[HoldReason] = Field(default_factory=list)

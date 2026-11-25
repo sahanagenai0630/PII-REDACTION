@@ -9,6 +9,7 @@ from contracts import (
     ErrorResponse,
     HealthResponse,
     HoldReason,
+    RedactedSpan,
     RedactRequest,
     RedactResponse,
     RestoreResponse,
@@ -53,6 +54,7 @@ def test_redact_response_with_spans_and_hold() -> None:
                     "source": "model",
                     "score": 0.7,
                     "lang": "en",
+                    "placeholder": "[NAME_1]",
                 }
             ],
             "held": True,
@@ -80,3 +82,34 @@ def test_health_and_error_shapes() -> None:
     assert h.ollama == "down"
     e = ErrorResponse.model_validate({"error": {"code": "invalid_request", "message": "text is empty"}})
     assert e.model_dump() == {"error": {"code": "invalid_request", "message": "text is empty"}}
+
+
+def _span(**kw: object) -> dict:
+    base: dict = {"start": 0, "end": 10, "type": "PAN", "text": "AKRPK4821M", "source": "rule", "score": 1.0}
+    return base | {"lang": "en", "validated": True} | kw
+
+
+def test_redacted_span_carries_its_placeholder() -> None:
+    s = RedactedSpan.model_validate(_span(placeholder="[PAN_1]"))
+    assert s.placeholder == "[PAN_1]"
+    assert "AKRPK4821M" not in repr(s)
+
+
+def test_redacted_span_uses_the_short_label() -> None:
+    phone = _span(type="PHONE_IN", text="9845012763", validated=True, placeholder="[PHONE_2]")
+    assert RedactedSpan.model_validate(phone).placeholder == "[PHONE_2]"
+    with pytest.raises(ValidationError):
+        RedactedSpan.model_validate(phone | {"placeholder": "[PHONE_IN_2]"})
+
+
+@pytest.mark.parametrize("bad", [None, "[NAME_1]", "PAN_1", "[PAN_0]"])
+def test_redacted_span_rejects_missing_or_wrong_placeholder(bad: str | None) -> None:
+    with pytest.raises(ValidationError):
+        RedactedSpan.model_validate(_span(placeholder=bad))
+
+
+def test_never_masked_types_have_no_placeholder() -> None:
+    org = _span(type="ORG", text="State Bank", source="model", score=0.9, validated=None)
+    assert RedactedSpan.model_validate(org).placeholder is None
+    with pytest.raises(ValidationError):
+        RedactedSpan.model_validate(org | {"placeholder": "[ORG_1]"})

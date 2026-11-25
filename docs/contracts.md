@@ -73,4 +73,10 @@ Numbering is per label within a request (or across a `group_id`). `placeholder(t
 
 Hold reasons: `uncertain_band`, `leftover_scan`, `hinglish_low_confidence`, `unvalidated_shape_no_cue`.
 
+**Spans in API responses (proposed 25 Nov, pending Suraj's agreement).** `/redact` and `/roundtrip` return `RedactedSpan`: a Span plus `placeholder`, the exact placeholder that replaced it in `redacted_text` (for example `[PHONE_1]` for a `PHONE_IN` span). It is required for masked types, its label must match the span's type, and it is `null` only for types that are never masked (`ORG`, `LOCATION`). The demo UI uses it to link each highlight to its placeholder without guessing. Span itself is unchanged.
+
+**Roles.** No `X-API-Key`: anonymous, may redact and run the round trip. `redact` role: the same, named in logs. `restore` role: may also call `/restore`, and gets `restored_text` from `/roundtrip`. An unknown key returns 401, `/restore` without the restore role returns 403. Keys live in `GATEWAY_API_KEYS` in `.env.secrets` as `key:caller:role` entries.
+
+**Held letters.** `/roundtrip` on a letter the hold logic holds returns 409 `held_for_review` and does not call the LLM (fail closed). Proposed 25 Nov with the gateway skeleton.
+
 Texts are limited to 50,000 characters. Errors are always `{"error": {"code", "message"}}` and never echo the input text.
