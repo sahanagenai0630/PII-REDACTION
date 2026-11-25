@@ -1,0 +1,3 @@
+# Scorer dependencies, pinned. Plain list until the uv project exists (P0-03, Suraj); move these into pyproject then.
+nervaluate==1.2.1  # MIT. Used only as a cross-check (eval/nerv_check.py); end offsets are INCLUSIVE
+pydantic==2.13.4
