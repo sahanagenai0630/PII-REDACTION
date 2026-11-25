@@ -1,8 +1,6 @@
 from __future__ import annotations
 
 import pytest
-from hypothesis import given
-from hypothesis import strategies as st
 
 from contracts import (
     ENTITY_CLASS,
@@ -67,12 +65,13 @@ def test_placeholder_refuses_unmasked_types_and_zero() -> None:
         placeholder(EntityType.NAME, 0)
 
 
-@given(t=st.sampled_from(sorted(MASKED)), n=st.integers(min_value=1, max_value=10_000))
-def test_placeholder_round_trip(t: EntityType, n: int) -> None:
-    label, num = parse_placeholder(placeholder(t, n))
-    assert label == PLACEHOLDER_LABEL[t]
-    assert num == n
-    assert t in LABEL_TYPES[label]
+@pytest.mark.parametrize("entity_type", sorted(MASKED, key=lambda t: t.value))
+def test_placeholder_round_trip(entity_type: EntityType) -> None:
+    for number in range(1, 10_001):
+        label, parsed_number = parse_placeholder(placeholder(entity_type, number))
+        assert label == PLACEHOLDER_LABEL[entity_type]
+        assert parsed_number == number
+        assert entity_type in LABEL_TYPES[label]
 
 
 @pytest.mark.parametrize("bad", ["NAME_1", "[name_1]", "[NAME 1]", "[NAME_0]", "[FOO_1]", "[NAME_1", "[ORG_1]"])

@@ -10,6 +10,7 @@ Usage:
 
 Standard library only, so it runs before any project setup.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -100,24 +101,33 @@ CHANGELOG_RE = re.compile(r"^- (\d{4}-\d{2}-\d{2}) · ([^·]+) · ([^·]+) · (.
 
 def draft_update(kind, me, today, tasks, gates, decisions, md, status) -> None:
     mine = [t for _, t in tasks if t.get("Owner", "").lower() == me.lower()]
-    open_mine = sorted([t for t in mine if status(t) in OPEN],
-                       key=lambda t: to_date(t.get("Due", "")) or dt.date.max)
+    open_mine = sorted([t for t in mine if status(t) in OPEN], key=lambda t: to_date(t.get("Due", "")) or dt.date.max)
     blocked = [t for t in mine if status(t) == "blocked"]
-    at_risk = [t for t in mine if status(t) == "at-risk"
-               or ((d := to_date(t.get("Due", ""))) and d < today and status(t) in OPEN)]
+    at_risk = [
+        t
+        for t in mine
+        if status(t) == "at-risk" or ((d := to_date(t.get("Due", ""))) and d < today and status(t) in OPEN)
+    ]
     overall = "Blocked" if blocked else "At risk" if at_risk else "On track"
     waiting = [d for d in decisions if status(d) == "proposed"]
-    nxt_gate = next((g for g in sorted(gates, key=lambda g: to_date(g.get("Date", "")) or dt.date.max)
-                     if status(g) not in CLOSED), None)
+    nxt_gate = next(
+        (g for g in sorted(gates, key=lambda g: to_date(g.get("Date", "")) or dt.date.max) if status(g) not in CLOSED),
+        None,
+    )
     day = today.strftime("%a %d %b")
 
     def line(t):
-        return f"- {t['ID']} {t['Task']} (due {fmt_day(to_date(t['Due']), today)})" if to_date(t.get("Due", "")) else f"- {t['ID']} {t['Task']}"
+        return (
+            f"- {t['ID']} {t['Task']} (due {fmt_day(to_date(t['Due']), today)})"
+            if to_date(t.get("Due", ""))
+            else f"- {t['ID']} {t['Task']}"
+        )
 
     print(f"--- Draft: {'start-of-day plan' if kind == 'sod' else 'end-of-day update'} · {me} · {day} ---\n")
     if kind == "sod":
-        today_list = [t for t in open_mine if status(t) == "doing"
-                      or (to_date(t.get("Due", "")) or dt.date.max) <= today]
+        today_list = [
+            t for t in open_mine if status(t) == "doing" or (to_date(t.get("Due", "")) or dt.date.max) <= today
+        ]
         if not today_list:
             today_list = open_mine[:2]
         print(f"Plan for today ({day}):")
@@ -262,8 +272,14 @@ def main() -> int:
     # team-wide problems
     flagged = sorted([t for t in open_tasks if status(t) in {"blocked", "at-risk"}], key=by_due)
     others_overdue = sorted(
-        [t for t in open_tasks if (d := to_date(t["Due"])) and d < today
-         and (not me or t.get("Owner", "").lower() != me.lower()) and t not in flagged],
+        [
+            t
+            for t in open_tasks
+            if (d := to_date(t["Due"]))
+            and d < today
+            and (not me or t.get("Owner", "").lower() != me.lower())
+            and t not in flagged
+        ],
         key=by_due,
     )
     print("TEAM")
