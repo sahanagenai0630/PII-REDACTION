@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { checkGateway, type GatewayState } from "./api";
+import { checkGateway, roundtrip, type Gateway } from "./api";
 import styles from "./App.module.css";
 import { EntityTable } from "./components/EntityTable";
 import { FlowBoard } from "./components/FlowBoard";
-import { buildPreview, SYSTEMS, type PreviewSystem } from "./preview";
+import { buildLive } from "./live";
+import { buildPreview, SAMPLE_GOLD, SAMPLE_LETTER, SYSTEMS, type PreviewSystem, type View } from "./preview";
 
 const STEP_MS = 520;
 
@@ -16,10 +17,15 @@ export default function App() {
   const [system, setSystem] = useState<PreviewSystem>(systemFromUrl);
   const [stage, setStage] = useState(0);
   const [activeKey, setActiveKey] = useState<string | null>(null);
-  const [gateway, setGateway] = useState<GatewayState>("checking");
+  const [gateway, setGateway] = useState<Gateway>({ state: "checking", stub: false });
+  const [mode, setMode] = useState<"preview" | "live">("preview");
+  const [live, setLive] = useState<View | null>(null);
+  const [liveError, setLiveError] = useState<string | null>(null);
   const timers = useRef<number[]>([]);
 
-  const view = useMemo(() => buildPreview(system), [system]);
+  const preview = useMemo(() => buildPreview(system), [system]);
+  const isLive = mode === "live" && live !== null;
+  const view = isLive ? live : preview;
   const current = SYSTEMS.find((s) => s.id === system)!;
 
   const play = useCallback(() => {
@@ -45,6 +51,26 @@ export default function App() {
     checkGateway().then(setGateway);
   }, []);
 
+  useEffect(() => {
+    if (mode !== "live") return;
+    let cancelled = false;
+    setLiveError(null);
+    roundtrip(SAMPLE_LETTER, system, "draft_reply")
+      .then((resp) => {
+        if (cancelled) return;
+        setLive(buildLive(SAMPLE_LETTER, SAMPLE_GOLD, resp, gateway.stub));
+        play();
+      })
+      .catch((e: unknown) => {
+        if (cancelled) return;
+        setLive(null);
+        setLiveError(e instanceof Error ? e.message : "the gateway did not answer");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [mode, system, gateway.stub, play]);
+
   const crossed = view.stats.crossed;
 
   return (
@@ -57,10 +83,30 @@ export default function App() {
             <strong>Privacy Filter</strong>
             <span>PII redaction before LLM</span>
           </div>
-          <span className={`${styles.mode} ${gateway === "online" ? styles.modeLive : ""}`} title="Where the data on this page comes from">
+          {gateway.state === "online" && (
+            <div className={styles.modeSwitch} role="radiogroup" aria-label="Data source">
+              {(["preview", "live"] as const).map((m) => (
+                <button
+                  key={m}
+                  role="radio"
+                  aria-checked={mode === m}
+                  className={mode === m ? styles.modeSwitchOn : ""}
+                  onClick={() => setMode(m)}
+                >
+                  {m === "preview" ? "Preview" : "Live run"}
+                </button>
+              ))}
+            </div>
+          )}
+          <span
+            className={`${styles.mode} ${isLive ? styles.modeLive : ""}`}
+            title="Where the data on this page comes from"
+          >
             <span className={styles.modeDot} />
-            {gateway === "online"
-              ? "Gateway connected · sample data until live runs are wired"
+            {isLive
+              ? gateway.stub
+                ? "Live · gateway stub pipeline, not the real detector"
+                : "Live · gateway"
               : "Preview · expected output, not a live run"}
           </span>
         </div>
@@ -77,8 +123,8 @@ export default function App() {
             </h1>
             <p className={styles.lede}>
               A filter inside the bank's network finds personal details in a customer letter, swaps them for
-              placeholders, and puts them back into the AI's reply. Switch systems to see what each one catches.
-              Hover any detail to follow it through every step.
+              placeholders, and puts them back into the AI's reply. Switch systems to see what each one catches. Hover
+              any detail to follow it through every step.
             </p>
 
             <div className={styles.controls}>
@@ -126,7 +172,13 @@ export default function App() {
             </div>
           </div>
           <p className={`${styles.container} ${styles.statsNote}`}>
-            Expected output for the sample letter in the explain-back. Not a measured result.
+            {liveError && mode === "live"
+              ? `Live run failed (${liveError}). Showing the preview instead.`
+              : isLive
+                ? gateway.stub
+                  ? "Live run of the sample letter through the gateway's stub pipeline. The stub ignores the system switch and only knows PAN, phone and email patterns, so names, the Aadhaar and the account number are expected to leak. Not a measured result."
+                  : "Live run of the sample letter through the gateway. Counted against the sample's hand labels. One letter, not a measured result."
+                : "Expected output for the sample letter in the explain-back. Not a measured result."}
           </p>
         </section>
 

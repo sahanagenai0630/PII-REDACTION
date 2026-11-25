@@ -34,3 +34,34 @@ export interface HealthResponse {
   vault: ComponentStatus;
   proxy: ComponentStatus;
 }
+
+/** A detected span plus its placeholder (proposed 25 Nov, pending Suraj's agreement). */
+export interface RedactedSpan extends Span {
+  placeholder: string | null;
+}
+
+export type HoldReason = "uncertain_band" | "leftover_scan" | "hinglish_low_confidence" | "unvalidated_shape_no_cue";
+export type Task = "summarise" | "classify_intent" | "draft_reply";
+
+export interface RestoreResponse {
+  restored_text: string;
+  restored: string[];
+  unrestored: string[];
+  invented: string[];
+  ambiguous: string[];
+}
+
+export interface RoundtripResponse {
+  request_id: string;
+  spans: RedactedSpan[];
+  redacted_text: string;
+  held: boolean;
+  hold_reasons: HoldReason[];
+  llm_reply: string;
+  restored_text: string | null;
+  restore: RestoreResponse | null;
+}
+
+export interface ApiError {
+  error: { code: string; message: string };
+}
