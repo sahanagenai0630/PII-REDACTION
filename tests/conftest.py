@@ -13,5 +13,7 @@ from pipeline import llm
 def _fresh_llm_choice() -> Iterator[None]:
     """The LLM provider choice is cached for 20 s in the app; every test starts without it."""
     llm._CHOICE = None
+    llm._LAST_OLLAMA = None
     yield
     llm._CHOICE = None
+    llm._LAST_OLLAMA = None

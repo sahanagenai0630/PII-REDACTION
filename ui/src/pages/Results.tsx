@@ -295,7 +295,10 @@ function Privacy({ rows, curves }: { rows: PrivacyRow[]; curves: Record<string, 
               </div>
               <div className={styles.privacyNum}>
                 <strong className={r.values_outbound ? styles.bad : styles.good}>{r.values_outbound}</strong>
-                <span>values out{r.values_outbound ? ` · ${Object.keys(r.by_type).map((t) => friendlyType(t as EntityType)).join(", ")}` : ""}</span>
+                <span>
+                  values out{r.values_outbound ? ` · ${Object.keys(r.by_type).map((t) => friendlyType(t as EntityType)).join(", ")}` : ""}
+                  {r.partly_visible ? ` · ${r.partly_visible} partly visible` : ""}
+                </span>
               </div>
               <div className={styles.privacyMeta}>
                 {pct(r.held / Math.max(1, r.letters), 0)} held

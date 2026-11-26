@@ -37,7 +37,7 @@
 
 .kpis {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(440px, 1fr));
   gap: 16px;
 }
 
@@ -329,7 +329,7 @@
 
 .privacyRow {
   display: grid;
-  grid-template-columns: 190px minmax(0, 1fr) 150px 240px;
+  grid-template-columns: 180px minmax(0, 1fr) 270px 250px;
   align-items: center;
   gap: 14px;
   padding: 10px 0;

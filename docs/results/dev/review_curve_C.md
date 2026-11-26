@@ -4,7 +4,7 @@ Perfect simulated reviewer (gold labels). Synthetic data only. Holding does not 
 
 | setting | letters | held | held share | leak rate before review | leak rate after review | held letters per leak caught |
 |---|---|---|---|---|---|---|
-| band 0.50-0.85 (CLAUDE.md start) | 396 | 200 | 50.5% | 1.3% | 0.5% | 66.7 |
-| band 0.50-0.70 (default since 26 Nov) | 396 | 169 | 42.7% | 1.3% | 0.5% | 56.3 |
-| band 0.35-0.60 | 396 | 170 | 42.9% | 1.3% | 0.5% | 56.7 |
-| band off | 396 | 136 | 34.3% | 1.3% | 1.0% | 136.0 |
+| band 0.50-0.85 (CLAUDE.md start) | 396 | 204 | 51.5% | 1.3% | 0.5% | 68.0 |
+| band 0.50-0.70 (default since 26 Nov) | 396 | 173 | 43.7% | 1.3% | 0.5% | 57.7 |
+| band 0.35-0.60 | 396 | 174 | 43.9% | 1.3% | 0.5% | 58.0 |
+| band off | 396 | 140 | 35.4% | 1.3% | 1.0% | 140.0 |

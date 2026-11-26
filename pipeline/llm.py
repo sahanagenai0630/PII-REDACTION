@@ -134,16 +134,27 @@ def _get(url: str) -> dict[str, Any] | None:
 OLLAMA_FALLBACKS = ("qwen3.5:4b", "qwen3.5:2b", "qwen3.5:9b", "qwen3.5:0.8b")
 
 
+_LAST_OLLAMA: tuple[float, str] | None = None
+OLLAMA_REMEMBER_SECONDS = 120.0
+
+
 def ollama_model() -> str | None:
-    """The Ollama model the round trip will use, or None if Ollama or every candidate is missing."""
-    global OLLAMA_MODEL
+    """The Ollama model the round trip will use, or None if Ollama or every candidate is missing.
+
+    A busy Ollama (writing a reply on CPU) can miss the 1.5 s status call. A model seen working in the
+    last two minutes is still used then, so a slow status call never switches the provider mid-demo.
+    """
+    global OLLAMA_MODEL, _LAST_OLLAMA
     tags = _get(f"{OLLAMA_URL}/api/tags")
     if not tags:
+        if _LAST_OLLAMA and time.monotonic() - _LAST_OLLAMA[0] < OLLAMA_REMEMBER_SECONDS:
+            return _LAST_OLLAMA[1]
         return None
     installed = {m.get("name") for m in tags.get("models", [])}
     for name in (OLLAMA_MODEL, *OLLAMA_FALLBACKS):
         if name in installed:
             OLLAMA_MODEL = name
+            _LAST_OLLAMA = (time.monotonic(), name)
             return name
     return None
 

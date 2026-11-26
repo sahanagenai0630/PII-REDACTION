@@ -46,6 +46,7 @@ class Outcome:
     sent: int = 0
     sent_with_leak: int = 0
     values_outbound: int = 0
+    partly_visible: int = 0  # must-mask values with some characters unmasked, but not the whole value
     by_type: Counter[str] = field(default_factory=Counter)
     blocked_types: Counter[str] = field(default_factory=Counter)
 
@@ -61,6 +62,20 @@ def _outbound_values(prompt: str, rec: DatasetRecord) -> list[str]:
         if value in prompt or (len(_SEP.sub("", value)) >= 6 and _SEP.sub("", value).lower() in squashed):
             found.append(g.type.value)
     return found
+
+
+def _partly_visible(rec: DatasetRecord, spans: Sequence[Span]) -> int:
+    """Must-mask gold values with at least one non-space character outside every predicted span."""
+    covered = [False] * len(rec.text)
+    for s in spans:
+        for i in range(s.start, min(s.end, len(rec.text))):
+            covered[i] = True
+    return sum(
+        1
+        for g in rec.entities
+        if ENTITY_CLASS[g.type] is EntityClass.MUST
+        and not all(covered[i] or rec.text[i].isspace() for i in range(g.start, g.end))
+    )
 
 
 def run_system(system: str, gold: Sequence[DatasetRecord], preds: dict[str, list[Span]]) -> Outcome:
@@ -80,6 +95,7 @@ def run_system(system: str, gold: Sequence[DatasetRecord], preds: dict[str, list
             out.blocked_types.update(e.types)
             continue
         out.sent += 1
+        out.partly_visible += _partly_visible(rec, spans) - len(_outbound_values(prompt, rec))
         leaked = _outbound_values(prompt, rec)
         if leaked:
             out.sent_with_leak += 1
@@ -95,12 +111,13 @@ def to_markdown(rows: Sequence[Outcome], split: str) -> str:
         "Every must-mask gold value is treated as a canary. A letter is sent only if the hold logic passes it "
         "and the outbound check does not block it. Synthetic data only.",
         "",
-        "| system | letters | held for review | blocked at the boundary | sent | sent with a personal value | personal values observed outbound |",
-        "|---|---|---|---|---|---|---|",
+        "| system | letters | held for review | blocked at the boundary | sent | sent with a personal value | personal values observed outbound | values partly visible |",
+        "|---|---|---|---|---|---|---|---|",
     ]
     for r in rows:
         lines.append(
-            f"| {r.system} | {r.letters} | {r.held} | {r.blocked} | {r.sent} | {r.sent_with_leak} | **{r.values_outbound}** |"
+            f"| {r.system} | {r.letters} | {r.held} | {r.blocked} | {r.sent} | {r.sent_with_leak} | **{r.values_outbound}** "
+            f"| {r.partly_visible} |"
         )
     lines += ["", "Types seen outbound (sent letters only):", ""]
     for r in rows:

@@ -191,6 +191,9 @@ def test_ollama_falls_back_to_an_installed_qwen(monkeypatch: pytest.MonkeyPatch)
     monkeypatch.setattr(llm, "OLLAMA_MODEL", "qwen3.5:4b")
     monkeypatch.setattr(llm, "_get", lambda url: {"models": [{"name": "llama3:8b"}, {"name": "qwen3.5:2b"}]})
     assert llm.ollama_model() == "qwen3.5:2b"
+    monkeypatch.setattr(llm, "_get", lambda url: None)  # busy: status call timed out
+    assert llm.ollama_model() == "qwen3.5:2b"  # seen working moments ago, so still used
+    llm._LAST_OLLAMA = None
     monkeypatch.setattr(llm, "_get", lambda url: {"models": [{"name": "llama3:8b"}]})
     assert llm.ollama_model() is None
 

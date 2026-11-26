@@ -1,0 +1,57 @@
+[
+ {
+  "system": "A",
+  "letters": 396,
+  "held": 159,
+  "blocked": 0,
+  "sent": 237,
+  "sent_with_leak": 13,
+  "values_outbound": 19,
+  "partly_visible": 1,
+  "by_type": {
+   "NAME": 19
+  },
+  "blocked_types": {}
+ },
+ {
+  "system": "B",
+  "letters": 396,
+  "held": 239,
+  "blocked": 0,
+  "sent": 157,
+  "sent_with_leak": 24,
+  "values_outbound": 30,
+  "partly_visible": 7,
+  "by_type": {
+   "ADDRESS": 16,
+   "ACCOUNT_NO": 6,
+   "NAME": 6,
+   "POLICY_NO": 2
+  },
+  "blocked_types": {}
+ },
+ {
+  "system": "C",
+  "letters": 396,
+  "held": 173,
+  "blocked": 0,
+  "sent": 223,
+  "sent_with_leak": 0,
+  "values_outbound": 0,
+  "partly_visible": 2,
+  "by_type": {},
+  "blocked_types": {}
+ },
+ {
+  "system": "D",
+  "letters": 396,
+  "held": 136,
+  "blocked": 0,
+  "sent": 260,
+  "sent_with_leak": 0,
+  "values_outbound": 0,
+  "partly_visible": 4,
+  "by_type": {},
+  "blocked_types": {}
+ }
+]

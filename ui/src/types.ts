@@ -176,6 +176,7 @@ export interface PrivacyRow {
   sent: number;
   sent_with_leak: number;
   values_outbound: number;
+  partly_visible: number;
   by_type: Record<string, number>;
 }
 

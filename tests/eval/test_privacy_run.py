@@ -63,3 +63,4 @@ def test_counts_held_blocked_sent_and_values_outbound() -> None:
     assert (out.letters, out.held, out.blocked, out.sent) == (4, 1, 1, 2)
     assert out.blocked_types == {"IFSC": 1}
     assert (out.sent_with_leak, out.values_outbound, dict(out.by_type)) == (1, 1, {"NAME": 1})
+    assert out.partly_visible == 0  # the one missed name is fully visible, so it is not "partly"

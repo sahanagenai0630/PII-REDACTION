@@ -16,8 +16,8 @@
     ],
     "must_mask_recall": 0.9911111111111112,
     "char_recall": 0.9933269780743565,
-    "precision": 0.9959530554431404,
-    "predicted_spans": 2471,
+    "precision": 0.9995938261575954,
+    "predicted_spans": 2462,
     "doc_leak_rate": 0.047979797979797977,
     "hard_case_masked_recall": 0.9861796643632774
    },
@@ -33,7 +33,7 @@
      "strict_recall": 1.0,
      "char_recall": 1.0,
      "low_confidence": false,
-     "precision": 0.8732394366197183
+     "precision": 1.0
     },
     "ACCOUNT_NO": {
      "n": 194,
@@ -301,7 +301,7 @@
      "docs": 80
     }
    },
-   "latency_ms_per_letter": 1.2630010141304346,
+   "latency_ms_per_letter": 1.791530550984346,
    "misses": [
     {
      "doc_id": "d000117",
@@ -754,7 +754,7 @@
      "docs": 80
     }
    },
-   "latency_ms_per_letter": 739.9022249990576,
+   "latency_ms_per_letter": 1124.4650043034455,
    "misses": [
     {
      "doc_id": "d000017",
@@ -943,8 +943,8 @@
     ],
     "must_mask_recall": 0.997979797979798,
     "char_recall": 0.9994953176694892,
-    "precision": 0.9775147928994082,
-    "predicted_spans": 2535,
+    "precision": 0.9806094182825484,
+    "predicted_spans": 2527,
     "doc_leak_rate": 0.012626262626262626,
     "hard_case_masked_recall": 0.9960513326752222
    },
@@ -960,7 +960,7 @@
      "strict_recall": 1.0,
      "char_recall": 1.0,
      "low_confidence": false,
-     "precision": 0.8732394366197183
+     "precision": 1.0
     },
     "ACCOUNT_NO": {
      "n": 194,
@@ -1012,7 +1012,7 @@
      "strict_recall": 1.0,
      "char_recall": 1.0,
      "low_confidence": false,
-     "precision": 0.8416666666666667
+     "precision": 0.8347107438016529
     },
     "DE_TAXID": {
      "n": 21,
@@ -1228,7 +1228,341 @@
      "docs": 80
     }
    },
-   "latency_ms_per_letter": 741.1005376218442,
+   "latency_ms_per_letter": 1125.67408383069,
+   "misses": [
+    {
+     "doc_id": "d000523",
+     "lang": "hi",
+     "type": "ADDRESS",
+     "value": "मकान नं. 374, महरा मार्ग, भद्रक - 325259",
+     "context": "6761 है। कृपया मेरा पता बदलकर मकान नं. 374, महरा मार्ग, भद्रक - 325259 कर दें। दावा संख्या CLM-2026-"
+    },
+    {
+     "doc_id": "d000629",
+     "lang": "hi",
+     "type": "NAME",
+     "value": "आशा सिन्हा",
+     "context": "021-641879 है। मेरे पिता श्री आशा सिन्हा संयुक्त खाताधारक हैं।\nभवदीय,\n"
+    },
+    {
+     "doc_id": "d000838",
+     "lang": "hi",
+     "type": "NAME",
+     "value": "Raja मालिक",
+     "context": "053896 से हुआ। मेरे पिता श्री Raja मालिक संयुक्त खाताधारक हैं।\nसादर,\nR"
+    },
+    {
+     "doc_id": "d001483",
+     "lang": "hi",
+     "type": "ADDRESS",
+     "value": "मकान नं. 248, हजारिका मार्ग, मुंबई - 797767",
+     "context": " लिए गए। कृपया मेरा पता बदलकर मकान नं. 248, हजारिका मार्ग, मुंबई - 797767 कर दें। मेरा ईमेल user.2303@m"
+    },
+    {
+     "doc_id": "d001748",
+     "lang": "hi",
+     "type": "ADDRESS",
+     "value": "मकान नं. 368, त्रिवेदी नगर, असम",
+     "context": "2092 है। कृपया मेरा पता बदलकर मकान नं. 368, त्रिवेदी नगर, असम कर दें। मेरा ईमेल user.8014@m"
+    }
+   ]
+  },
+  "D": {
+   "overall": {
+    "entities": 2475,
+    "masked_recall": 0.997979797979798,
+    "masked_ci": [
+     0.9963039014373717,
+     0.9992122883024813
+    ],
+    "must_mask_recall": 0.997979797979798,
+    "char_recall": 0.9994953176694892,
+    "precision": 0.9809976247030879,
+    "predicted_spans": 2526,
+    "doc_leak_rate": 0.012626262626262626,
+    "hard_case_masked_recall": 0.9960513326752222
+   },
+   "by_type": {
+    "AADHAAR": {
+     "n": 61,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 1.0,
+     "strict_recall": 1.0,
+     "char_recall": 1.0,
+     "low_confidence": false,
+     "precision": 1.0
+    },
+    "ACCOUNT_NO": {
+     "n": 194,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 0.9948453608247423,
+     "strict_recall": 0.8505154639175257,
+     "char_recall": 1.0,
+     "low_confidence": false,
+     "precision": 1.0
+    },
+    "ADDRESS": {
+     "n": 177,
+     "masked_recall": 0.9830508474576272,
+     "masked_ci": [
+      0.9647058823529412,
+      1.0
+     ],
+     "typed_recall": 1.0,
+     "strict_recall": 0.9378531073446328,
+     "char_recall": 0.9987749387469373,
+     "low_confidence": false,
+     "precision": 1.0
+    },
+    "CARD": {
+     "n": 123,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 1.0,
+     "strict_recall": 1.0,
+     "char_recall": 1.0,
+     "low_confidence": false,
+     "precision": 1.0
+    },
+    "CLAIM_NO": {
+     "n": 101,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 1.0,
+     "strict_recall": 1.0,
+     "char_recall": 1.0,
+     "low_confidence": false,
+     "precision": 0.8416666666666667
+    },
+    "DE_TAXID": {
+     "n": 21,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 1.0,
+     "strict_recall": 1.0,
+     "char_recall": 1.0,
+     "low_confidence": true,
+     "precision": 1.0
+    },
+    "DOB": {
+     "n": 91,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 1.0,
+     "strict_recall": 1.0,
+     "char_recall": 1.0,
+     "low_confidence": false,
+     "precision": 0.9891304347826086
+    },
+    "EMAIL": {
+     "n": 144,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 1.0,
+     "strict_recall": 1.0,
+     "char_recall": 1.0,
+     "low_confidence": false,
+     "precision": 1.0
+    },
+    "ES_DNI": {
+     "n": 34,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 1.0,
+     "strict_recall": 1.0,
+     "char_recall": 1.0,
+     "low_confidence": true,
+     "precision": 1.0
+    },
+    "FR_NIR": {
+     "n": 29,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 1.0,
+     "strict_recall": 1.0,
+     "char_recall": 1.0,
+     "low_confidence": true,
+     "precision": 1.0
+    },
+    "IBAN": {
+     "n": 96,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 1.0,
+     "strict_recall": 1.0,
+     "char_recall": 1.0,
+     "low_confidence": false,
+     "precision": 1.0
+    },
+    "IFSC": {
+     "n": 43,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 1.0,
+     "strict_recall": 1.0,
+     "char_recall": 1.0,
+     "low_confidence": true,
+     "precision": 1.0
+    },
+    "NAME": {
+     "n": 823,
+     "masked_recall": 0.9975698663426489,
+     "masked_ci": [
+      0.9938949938949939,
+      1.0
+     ],
+     "typed_recall": 1.0,
+     "strict_recall": 0.982989064398542,
+     "char_recall": 0.9988798370672097,
+     "low_confidence": false,
+     "precision": 0.9963680387409201
+    },
+    "PAN": {
+     "n": 89,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 1.0,
+     "strict_recall": 1.0,
+     "char_recall": 1.0,
+     "low_confidence": false,
+     "precision": 0.7807017543859649
+    },
+    "PHONE_EU": {
+     "n": 128,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 1.0,
+     "strict_recall": 1.0,
+     "char_recall": 1.0,
+     "low_confidence": false,
+     "precision": 1.0
+    },
+    "PHONE_IN": {
+     "n": 120,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 1.0,
+     "strict_recall": 1.0,
+     "char_recall": 1.0,
+     "low_confidence": false,
+     "precision": 1.0
+    },
+    "POLICY_NO": {
+     "n": 166,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 1.0,
+     "strict_recall": 1.0,
+     "char_recall": 1.0,
+     "low_confidence": false,
+     "precision": 1.0
+    },
+    "UPI": {
+     "n": 35,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 1.0,
+     "strict_recall": 1.0,
+     "char_recall": 1.0,
+     "low_confidence": true,
+     "precision": 1.0
+    }
+   },
+   "by_lang": {
+    "de": {
+     "n": 396,
+     "masked_recall": 1.0,
+     "name_recall": 1.0,
+     "doc_leak_rate": 0.0,
+     "docs": 64
+    },
+    "en": {
+     "n": 516,
+     "masked_recall": 1.0,
+     "name_recall": 1.0,
+     "doc_leak_rate": 0.0,
+     "docs": 81
+    },
+    "es": {
+     "n": 410,
+     "masked_recall": 1.0,
+     "name_recall": 1.0,
+     "doc_leak_rate": 0.0,
+     "docs": 61
+    },
+    "fr": {
+     "n": 366,
+     "masked_recall": 1.0,
+     "name_recall": 1.0,
+     "doc_leak_rate": 0.0,
+     "docs": 58
+    },
+    "hi": {
+     "n": 312,
+     "masked_recall": 0.9839743589743589,
+     "name_recall": 0.9797979797979798,
+     "doc_leak_rate": 0.09615384615384616,
+     "docs": 52
+    },
+    "hi-Latn": {
+     "n": 475,
+     "masked_recall": 1.0,
+     "name_recall": 1.0,
+     "doc_leak_rate": 0.0,
+     "docs": 80
+    }
+   },
+   "latency_ms_per_letter": 4796.230737119913,
    "misses": [
     {
      "doc_id": "d000523",
