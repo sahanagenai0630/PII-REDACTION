@@ -29,7 +29,7 @@ D1 to D8 come from section 11 of the dev spec; D9 to D11 we added. Approvals go 
 |---|---|---|---|---|
 | D1 | Must-mask entity list | All government and bank IDs, phone, email, card, account/policy/claim no. incl. partial ones ("account ending 4521"), DOB, names, addresses; shape-matched IDs masked even if the checksum fails; VAT_ID as stretch (CLAUDE.md 6.2, 7.1) | proposed | Partial IDs, shape rule and VAT_ID added 23 Nov |
 | D2 | Languages | EN, HI, Hinglish core; DE, FR, ES for the EU | proposed | NL deferred, can be added later |
-| D3 | Pass marks | CLAUDE.md section 9 table incl. overall precision floor ≥ 85% (micro, must-mask types), frozen at G2; leads sign off as DPO persona | proposed | Overall floor added 23 Nov |
+| D3 | Pass marks | CLAUDE.md section 9 table incl. overall precision floor ≥ 85% (micro, must-mask types), frozen at G2; leads sign off as DPO persona | proposed | Overall floor added 23 Nov; 26 Nov question: do the recall marks apply to strict span recall or character recall? The report shows both until decided |
 | D4 | External LLM | Gemini free tier, synthetic data only, swappable; labelled `baseline_unredacted` eval mode for the round-trip comparison (synthetic only, no canary letters, reported separately) | proposed | Baseline mode added 23 Nov |
 | D5 | Hardware | CPU-only design; GPU column if available | proposed | Suraj to confirm his machine specs |
 | D6 | Team | Owners Sahana + Suraj; leads Prajakta and Siddhant | confirmed | |
@@ -94,7 +94,7 @@ D1 to D8 come from section 11 of the dev spec; D9 to D11 we added. Approvals go 
 | P2-13 | /roundtrip end to end (stub and Gemini) | Sahana | 2026-11-29 | todo | P2-07, P2-08 | One letter completes with both | |
 | P2-14 | UI: four panels, entity table with confidence column, confidence on hover, A/B/C/D switch, brand styling | Sahana | 2026-11-29 | todo | P1-13, P2-13 | Demo flow works on 3 sample letters | Started early in preview: four panels around the network boundary, boundary check, hover tracing, A to D switch, entity table with confidence, brand styling |
 | P2-15 | UI: review screen for held letters | Sahana | 2026-11-30 | todo | P2-11, P2-14 | Approve, unmask, mark-missed work and are audited | |
-| P2-16 | Scorer v2: bootstrap CIs, per-language tables, C-A and D-A deltas, report generator | Sahana | 2026-11-30 | todo | P1-12 | `make report SPLIT=dev` writes the full table | |
+| P2-16 | Scorer v2: bootstrap CIs, per-language tables, C-A and D-A deltas, report generator | Sahana | 2026-11-30 | doing | P1-12 | `make report SPLIT=dev` writes the full table | 26 Nov: eval/bootstrap.py (letter-level bootstrap, 1,000 resamples, fixed seed; paired C-A and D-A deltas) and eval/report.py (recall strict/lenient/char and precision by type x language x system with 95% CI and n, low-confidence mark, pass-mark groups vs PROPOSED marks on strict and char recall, leak and false-masking, shape-only); make report SPLIT=dev; 20 tests, dev-sized run ~2 s. Done-when needs dev predictions (systems from Suraj) |
 | P2-17 | Freeze pass marks and D thresholds (G2) | Sahana | 2026-11-30 | todo | P2-09, P2-16 | configs/thresholds.yaml committed; G2 marked passed by a human | |
 | P2-18 | End-to-end demo on one letter | Sahana | 2026-11-30 | todo | P2-14 | Shown to Suraj, recorded | |
 | P2-19 | System B-LLM: Qwen3.5-4B extracts all entities from the full letter, JSON schema, fail-closed, configs/system_BLLM.yaml | Suraj | 2026-11-30 | todo | P2-09 | B-LLM scored on dev | stretch, if time allows (spec §3 item 4) |
@@ -182,3 +182,4 @@ Newest at the bottom. Format: `YYYY-MM-DD · Name · ID · what changed`
 - 2026-11-26 · Suraj · P1-01 · Added India ID generators, validators, and deterministic property checks
 - 2026-11-26 · Sahana · P0-03 · Merged Suraj's setup and India ID library into sahana; added gateway and scorer libraries and mypy to the project, make status; 188 tests, ruff, mypy pass on clean Python 3.11
 - 2026-11-26 · Sahana · P0-02 · D12 raised: MPL 2.0 licence policy (certifi, pathspec, Hypothesis) for the leads
+- 2026-11-26 · Sahana · P2-16 · Scorer v2: letter bootstrap CIs, paired C-A/D-A deltas, pass-mark groups, report generator (make report); 20 tests, 208 in total

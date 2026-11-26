@@ -1,4 +1,6 @@
-.PHONY: setup test lint up down status
+.PHONY: setup test lint up down status report
+
+SPLIT ?= dev
 
 setup:
 	@test -f .env || cp .env.example .env
@@ -15,6 +17,10 @@ lint:
 
 status:
 	python scripts/status.py $(if $(ME),--me $(ME))
+
+# Full results table from runs/$(SPLIT)/{A,B,C,D,BLLM}.jsonl into docs/results/$(SPLIT)/. The test split is refused before G3.
+report:
+	uv run --locked python -m eval.report --split $(SPLIT)
 
 up:
 	docker compose --env-file .env --env-file .env.secrets up --detach --wait
