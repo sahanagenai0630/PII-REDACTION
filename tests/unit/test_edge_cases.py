@@ -256,3 +256,22 @@ def test_order_numbers_glued_to_letters_are_not_aadhaar_but_are_held(text: str) 
     letter = text.format(n=n)
     assert not any(s.type == "AADHAAR" for s in rules.detect_ids(letter))
     assert "aadhaar_shape_checksum_failed" in leftover_scan(letter) or "long_digit_run" in leftover_scan(letter)
+
+
+@pytest.mark.parametrize(
+    ("text", "label"),
+    [
+        ("Please credit my account number 9845012763 today.", "[ACCT_1]"),
+        ("My a/c no. 9845012763, please check.", "[ACCT_1]"),
+        ("Mera khata 9845012763 hai.", "[ACCT_1]"),
+        ("Call me on 9845012763 about my account.", "[PHONE_1]"),
+        ("My mobile number is 9845012763.", "[PHONE_1]"),
+        ("Reach me at +91 98450 12763 regarding account ending 4521.", "[PHONE_1]"),
+    ],
+)
+def test_account_cue_decides_between_account_and_phone(text: str, label: str) -> None:
+    # rules only, so CI needs no model download; system C was checked by hand on 26 Nov (same labels)
+    spans, _ = detect(text, "A", "en")
+    red = redact(text, spans)
+    assert "98450" not in red.redacted_text  # masked either way
+    assert label in red.redacted_text

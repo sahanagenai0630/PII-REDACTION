@@ -264,6 +264,12 @@ def detect_dob(text: str) -> list[RawSpan]:
 def detect_ids(text: str, lang: str | None = None) -> list[RawSpan]:
     out: list[RawSpan] = []
     add = out.append
+    # Digits right after an account cue ("account number 9845012763", "a/c no. ...") are an account
+    # number even when they have a mobile number's shape. A phone cue or no cue keeps the phone label.
+    acct_digits = [m.span(1) for m in ACCT_CUE_RE.finditer(text)]
+
+    def after_account_cue(start: int, end: int) -> bool:
+        return any(a <= start and end <= b or (start <= a and b <= end) for a, b in acct_digits)
 
     for m in EMAIL_RE.finditer(text):
         add(RawSpan(m.start(), m.end(), "EMAIL", 0.99, validated=india.validate_email(m.group())))
@@ -308,6 +314,8 @@ def detect_ids(text: str, lang: str | None = None) -> list[RawSpan]:
         if ok or _cue_before(text, m.start(), CUE_IFSC, 20):
             add(RawSpan(m.start(), m.end(), "IFSC", 0.97 if ok else 0.8, validated=ok))
     for m in PHONE_IN_RE.finditer(text):
+        if after_account_cue(*m.span()):
+            continue  # labelled ACCOUNT_NO below; the digits are masked either way
         add(RawSpan(m.start(), m.end(), "PHONE_IN", 0.9, validated=india.validate_phone_in(m.group())))
     for m in PHONE_EU_RE.finditer(text):
         add(RawSpan(m.start(), m.end(), "PHONE_EU", 0.9))
