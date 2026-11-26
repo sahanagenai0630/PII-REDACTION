@@ -32,7 +32,7 @@ from pipeline.hold import decide
 from pipeline.tokenise import Scope, redact, restore
 from pipeline.vault import Vault
 
-BUILT_SYSTEMS = frozenset({System.A, System.B, System.C})
+BUILT_SYSTEMS = frozenset({System.A, System.B, System.C, System.D})
 QUEUE_TTL_SECONDS = 24 * 3600
 _MAX_GROUPS = 1000
 

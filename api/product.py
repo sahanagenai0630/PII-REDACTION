@@ -97,7 +97,7 @@ def build_router(
         return {
             "llm": llm,
             "model": {"id": model_det.MODEL_ID, "loaded": model_det.is_loaded(), "threshold": model_det.THRESHOLD},
-            "systems": {"built": ["A", "B", "C"], "planned": ["D", "BLLM"]},
+            "systems": {"built": ["A", "B", "C", "D"], "planned": ["BLLM"]},
             "caller": {"name": c.name, "role": c.role.value},
             "synthetic_only": os.environ.get("SYNTHETIC_ONLY", "").lower() == "true",
             "review": detector.queue.counts(),

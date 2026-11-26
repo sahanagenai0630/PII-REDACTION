@@ -10,6 +10,7 @@ const SYS = [
   { id: "A", name: "Rules", color: "var(--series-a)" },
   { id: "B", name: "Model", color: "var(--series-b)" },
   { id: "C", name: "Hybrid", color: "var(--series-c)" },
+  { id: "D", name: "Hybrid + LLM check", color: "var(--series-d)" },
 ] as const;
 
 const LANGS: Record<string, string> = { en: "English", hi: "Hindi", "hi-Latn": "Hinglish", de: "German", fr: "French", es: "Spanish" };
@@ -72,7 +73,7 @@ export function Results() {
   const summary = data?.summary;
   const deltas = useMemo(() => {
     const rep = data?.report as { deltas?: Delta[] } | undefined;
-    return (rep?.deltas ?? []).filter((d) => d.comparison.startsWith("C"));
+    return (rep?.deltas ?? []).filter((d) => d.value !== null && d.ci && (d.comparison.startsWith("C") || d.comparison.startsWith("D")));
   }, [data]);
 
   if (failed || (data && !summary)) {
@@ -150,7 +151,7 @@ export function Results() {
             {deltas.map((d) => (
               <div key={`${d.type}-${d.metric}`} className={styles.delta}>
                 <span className={styles.deltaLabel}>
-                  {friendlyType(d.type as EntityType)} · {d.metric === "recall_strict" ? "exact spans" : "characters covered"}
+                  <b>{d.comparison.startsWith("D") ? "Hybrid + LLM" : "Hybrid"}</b> · {friendlyType(d.type as EntityType)} · {d.metric === "recall_strict" ? "exact spans" : "characters covered"}
                 </span>
                 <span className={styles.deltaValue}>
                   {d.value >= 0 ? "+" : "−"}
@@ -315,7 +316,7 @@ function DotPlot({ summary, types }: { summary: NonNullable<ResultsPayload["summ
               {SYS.map((s, k) => {
                 const r = summary.systems[s.id]?.by_type[t];
                 if (!r) return null;
-                const yy = y + (k - 1) * 8;
+                const yy = y + (k - (SYS.length - 1) / 2) * 6.5;
                 const tip = [
                   `${s.id} · ${s.name} · ${friendlyType(t as EntityType)}`,
                   `${pct(r.masked_recall)} masked (${pct(r.masked_ci[0], 0)}–${pct(r.masked_ci[1], 0)})`,
@@ -356,7 +357,7 @@ function RecallTable({ summary, types }: { summary: NonNullable<ResultsPayload["
           <tr>
             <th scope="col">Type</th>
             <th scope="col">n</th>
-            {SYS.map((s) => (
+            {SYS.filter((s) => summary.systems[s.id]).map((s) => (
               <th key={s.id} scope="col">
                 {s.id} · {s.name}
               </th>
@@ -371,7 +372,7 @@ function RecallTable({ summary, types }: { summary: NonNullable<ResultsPayload["
                 {(Object.values(summary.systems)[0]?.by_type[t]?.n ?? 0) < 50 ? " †" : ""}
               </th>
               <td className={styles.num}>{Object.values(summary.systems)[0]?.by_type[t]?.n}</td>
-              {SYS.map((s) => {
+              {SYS.filter((s) => summary.systems[s.id]).map((s) => {
                 const r = summary.systems[s.id]?.by_type[t];
                 return (
                   <td key={s.id} className={styles.num}>

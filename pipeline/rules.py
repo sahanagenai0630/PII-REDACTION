@@ -40,7 +40,11 @@ def _rx(p: str, flags: int = 0) -> re.Pattern[str]:
 
 # ------------------------------------------------------------------ cue words
 CUE_AADHAAR = _rx(r"aadhaa?r|आधार|uid", re.I)
-CUE_NOT_ID = _rx(r"txn|transaction|utr|ref|order|reference|ticket|lenden|लेनदेन|संदर्भ", re.I)
+CUE_NOT_ID = _rx(
+    r"txn|transaction|utr|ref|réf|order|ticket|lenden|लेनदेन|संदर्भ|ऑर्डर|bestellung|rechnung|vorgang|commande|facture"
+    r"|pedido|factura|transacci|opération|buchung",
+    re.I,
+)
 CUE_CARD = _rx(r"card|karte|carte|tarjeta|कार्ड", re.I)
 CUE_IBAN = _rx(r"iban|konto|compte|cuenta|account", re.I)
 CUE_IFSC = _rx(r"ifsc", re.I)
@@ -67,14 +71,16 @@ DATE_RE = _rx(
 
 # ------------------------------------------------------------------ structured ID patterns
 PAN_RE = _rx(rf"{B}[A-Za-z]{{5}}[0-9OolISB]{{4}}[A-Za-z]{E}")
-AADHAAR_RE = _rx(rf"{ND}[2-9]\d{{3}}(?:[ \t-]{{0,2}}|\n)\d{{4}}(?:[ \t-]{{0,2}}|\n)\d{{4}}{NDE}")
-CARD_RE = _rx(rf"{ND}(?:\d{{4}}[ -]?){{3}}\d{{4}}{NDE}|{ND}\d{{13,19}}{NDE}")
+# B, not just ND: digits glued to letters ("OD123456789012") are an order number, not an ID.
+# Fail closed: such a run still trips the leftover scan, so the letter is held for a human.
+AADHAAR_RE = _rx(rf"{B}[2-9]\d{{3}}(?:[ \t-]{{0,2}}|\n)\d{{4}}(?:[ \t-]{{0,2}}|\n)\d{{4}}{NDE}")
+CARD_RE = _rx(rf"{B}(?:\d{{4}}[ -]?){{3}}\d{{4}}{NDE}|{B}\d{{13,19}}{NDE}")
 IBAN_RE = _rx(rf"{B}[A-Z]{{2}}\d{{2}}(?:[ \n]?[A-Z0-9]{{4}}){{2,7}}(?:[ \n]?[A-Z0-9]{{1,4}})?")
 IFSC_RE = _rx(rf"{B}[A-Z]{{4}}0[A-Z0-9]{{6}}{E}")
 UPI_RE = _rx(rf"{B}[A-Za-z0-9._-]{{2,}}@[A-Za-z]{{2,}}(?![A-Za-z0-9@-]|\.[A-Za-z0-9])")
 EMAIL_RE = _rx(r"[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+")
 PHONE_IN_RE = _rx(
-    rf"{ND}(?:(?:\+91|91|0)[ -]?)?[6-9]\d{{4}}[ -]?\d{{5}}{NDE}|{ND}[6-9]\d{{2}}-\d{{3}}-\d{{4}}{NDE}|{ND}\+91[ -]?[6-9]\d{{2}}[ -]\d{{3}}[ -]\d{{4}}{NDE}"
+    rf"{B}(?:(?:\+91|91|0)[ -]?)?[6-9]\d{{4}}[ -]?\d{{5}}{NDE}|{B}[6-9]\d{{2}}-\d{{3}}-\d{{4}}{NDE}|{B}\+91[ -]?[6-9]\d{{2}}[ -]\d{{3}}[ -]\d{{4}}{NDE}"
 )
 PHONE_EU_RE = _rx(
     rf"\+(?:49|33|34|31|39|32|43|351|353)[ \d]{{7,14}}\d{NDE}"  # international

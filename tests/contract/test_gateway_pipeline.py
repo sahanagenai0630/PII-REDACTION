@@ -67,7 +67,7 @@ def test_roundtrip_restores_only_for_the_restore_role(client: TestClient) -> Non
 
 
 def test_unbuilt_system_is_a_clear_error(client: TestClient) -> None:
-    r = client.post("/redact", json={"text": LETTER, "system": "D"})
+    r = client.post("/redact", json={"text": LETTER, "system": "BLLM"})
     assert r.status_code == 422 and r.json()["error"]["code"] == "system_not_built"
 
 
@@ -99,7 +99,7 @@ def test_review_needs_the_restore_role(client: TestClient) -> None:
 
 def test_demo_info_and_results_never_include_the_test_split(client: TestClient) -> None:
     info = client.get("/demo/info").json()
-    assert info["systems"]["built"] == ["A", "B", "C"] and info["caller"]["role"] == "restore"
+    assert info["systems"]["built"] == ["A", "B", "C", "D"] and info["caller"]["role"] == "restore"
     results = client.get("/demo/results").json()
     assert results["split"] == "dev" and results["test"] == "sealed until G3"
     assert results.get("summary", {}).get("split", "dev") == "dev"

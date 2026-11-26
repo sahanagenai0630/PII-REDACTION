@@ -240,7 +240,7 @@ def _contract_span(rec: DatasetRecord, r) -> dict:
         end=r.end,
         type=EntityType(r.type),
         text=rec.text[r.start : r.end],
-        source=Source.RULE if r.source == "rule" else Source.MODEL,
+        source={"rule": Source.RULE, "llm": Source.LLM}.get(r.source, Source.MODEL),
         score=round(min(max(r.score, 0.0), 1.0), 3),
         lang=rec.lang,
         validated=r.validated if r.source == "rule" else None,
@@ -279,7 +279,7 @@ def pct(x: float | None) -> str:
 
 def to_markdown(res: dict) -> str:
     sy = res["systems"]
-    names = {"A": "A · Rules", "B": "B · Model", "C": "C · Hybrid"}
+    names = {"A": "A · Rules", "B": "B · Model", "C": "C · Hybrid", "D": "D · Hybrid + LLM check"}
     lines = [
         f"# Results: {res['split']} split ({res['letters']} synthetic letters)",
         "",

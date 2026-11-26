@@ -13,7 +13,7 @@ const SYSTEMS: { id: SystemId; name: string; hint: string }[] = [
   { id: "A", name: "A · Rules", hint: "patterns + checksums" },
   { id: "B", name: "B · Model", hint: "NER model alone" },
   { id: "C", name: "C · Hybrid", hint: "rules + model" },
-  { id: "D", name: "D · + LLM check", hint: "planned" },
+  { id: "D", name: "D · + LLM check", hint: "local Qwen on unsure spans" },
 ];
 
 const TASKS: { id: Task; label: string }[] = [
@@ -41,6 +41,7 @@ interface Run {
   detectMs?: number;
   llmMs?: number;
   llmStart?: number;
+  detectStart?: number;
   error?: { code: string; message: string };
 }
 
@@ -106,7 +107,7 @@ export function Live({
     const id = ++runId.current;
     const alive = () => id === runId.current;
     setActive(null);
-    setRun({ phase: "detecting" });
+    setRun({ phase: "detecting", detectStart: performance.now() });
     const t0 = performance.now();
     let redact: RedactResponse;
     try {
@@ -154,6 +155,7 @@ export function Live({
   }, [go]);
 
   const elapsed = useElapsed(run.llmStart, run.phase === "llm");
+  const detectElapsed = useElapsed(run.detectStart, run.phase === "detecting");
   const spans = run.rt?.spans ?? run.redact?.spans ?? [];
   const redactedText = run.rt?.redacted_text ?? run.redact?.redacted_text ?? "";
   const types = useMemo(() => {
@@ -174,10 +176,17 @@ export function Live({
     {
       id: "detect",
       title: "Detect",
-      detail: system === "A" ? "Patterns, checksums, cue words" : system === "B" ? "Local NER model" : "Rules for IDs, model for names",
+      detail:
+        system === "A"
+          ? "Patterns, checksums, cue words"
+          : system === "B"
+            ? "Local NER model"
+            : system === "D"
+              ? "Hybrid, then a local LLM checks unsure spans"
+              : "Rules for IDs, model for names",
       icon: "scan",
       state: st(["detecting"], ["detected", "checking", "llm", "done", "held", "blocked"]),
-      ms: run.detectMs,
+      ms: run.phase === "detecting" ? detectElapsed : run.detectMs,
     },
     {
       id: "redact",

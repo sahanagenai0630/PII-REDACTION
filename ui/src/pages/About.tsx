@@ -82,7 +82,7 @@ export function About({ info }: { info: DemoInfo | null }) {
             ["A", "Rules", "Patterns, checksums (Verhoeff, Luhn, mod-97, ISO 7064, mod-23) and cue words. The simple baseline every claim is measured against.", "built"],
             ["B", "Model", `A small local NER model${info ? ` (${info.model.id.split("/").pop()})` : ""} on its own, CPU only.`, "built"],
             ["C", "Hybrid", "Rules for structured IDs, the model for names, addresses and dates of birth, merged.", "built"],
-            ["D", "Hybrid + local LLM check", "C, plus a local Qwen model double-checking only the uncertain spans.", "planned"],
+            ["D", "Hybrid + local LLM check", "C, plus a local Qwen model double-checking only the uncertain spans. It can only unmask; any failure keeps the mask.", "built"],
           ].map(([id, name, text, state]) => (
             <div key={id} className={styles.system}>
               <span className={styles.sysId}>{id}</span>

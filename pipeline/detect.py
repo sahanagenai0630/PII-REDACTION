@@ -18,7 +18,7 @@ from pipeline.normalise import normalise
 from pipeline.rules import RawSpan
 
 CONTEXT_TYPES = {"NAME", "ADDRESS", "DOB"}
-SYSTEMS = ("A", "B", "C")
+SYSTEMS = ("A", "B", "C", "D")
 
 
 def _priority(s: RawSpan, system: str) -> tuple[int, int]:
@@ -113,6 +113,10 @@ def _is_noise_name(text: str) -> bool:
 
 
 def raw_detect(text: str, system: str, lang: str = "en", model_cache: list[RawSpan] | None = None) -> list[RawSpan]:
+    if system == "D":  # C, then the local LLM checks the uncertain band (pipeline/escalate.py)
+        from pipeline.escalate import escalate
+
+        return escalate(text, raw_detect(text, "C", lang, model_cache))
     if system == "A":
         return merge(rules.detect(text, lang), "A")
     model_spans = model_cache if model_cache is not None else model_det.detect(text, lang)
@@ -149,7 +153,7 @@ def detect(text: str, system: str = "C", lang: str = "en") -> tuple[list[Span], 
                 end=e,
                 type=EntityType(r.type),
                 text=text[s:e],
-                source=Source.RULE if r.source == "rule" else Source.MODEL,
+                source={"rule": Source.RULE, "llm": Source.LLM}.get(r.source, Source.MODEL),
                 score=round(min(max(r.score, 0.0), 1.0), 3),
                 lang=Lang(lang),
                 validated=r.validated if r.source == "rule" else None,

@@ -233,3 +233,23 @@ def test_placeholder_with_a_label_we_never_use_is_flagged_as_invented() -> None:
     r = restore("Please reply by [DATE_1] about [NAME_1].", {"[NAME_1]": "Priya Rao"})
     assert r.restored_text == "Please reply by [DATE_1] about Priya Rao."
     assert r.invented == ["[DATE_1]"] and r.restored == ["[NAME_1]"]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Für die Bestellung OD{n} wurde abgebucht.",
+        "pour la commande OD{n}. Merci",
+        "por el pedido OD{n}. Gracias",
+        "ऑर्डर OD{n} के लिए",
+    ],
+)
+def test_order_numbers_glued_to_letters_are_not_aadhaar_but_are_held(text: str) -> None:
+    rng = random.Random(21)
+    while True:
+        n = str(rng.randint(2 * 10**11, 10**12 - 1))
+        if india.validate_verhoeff(n):
+            break
+    letter = text.format(n=n)
+    assert not any(s.type == "AADHAAR" for s in rules.detect_ids(letter))
+    assert "aadhaar_shape_checksum_failed" in leftover_scan(letter) or "long_digit_run" in leftover_scan(letter)
