@@ -42,8 +42,8 @@
       1.0,
       1.0
      ],
-     "typed_recall": 0.9948453608247423,
-     "strict_recall": 0.8505154639175257,
+     "typed_recall": 1.0,
+     "strict_recall": 0.8556701030927835,
      "char_recall": 1.0,
      "low_confidence": false,
      "precision": 1.0
@@ -301,7 +301,7 @@
      "docs": 80
     }
    },
-   "latency_ms_per_letter": 1.791530550984346,
+   "latency_ms_per_letter": 1.904678023584902,
    "misses": [
     {
      "doc_id": "d000117",
@@ -754,7 +754,7 @@
      "docs": 80
     }
    },
-   "latency_ms_per_letter": 1124.4650043034455,
+   "latency_ms_per_letter": 1095.5410853470441,
    "misses": [
     {
      "doc_id": "d000017",
@@ -969,8 +969,8 @@
       1.0,
       1.0
      ],
-     "typed_recall": 0.9948453608247423,
-     "strict_recall": 0.8505154639175257,
+     "typed_recall": 1.0,
+     "strict_recall": 0.8556701030927835,
      "char_recall": 1.0,
      "low_confidence": false,
      "precision": 1.0
@@ -1228,7 +1228,7 @@
      "docs": 80
     }
    },
-   "latency_ms_per_letter": 1125.67408383069,
+   "latency_ms_per_letter": 1096.9186025204824,
    "misses": [
     {
      "doc_id": "d000523",
@@ -1303,8 +1303,8 @@
       1.0,
       1.0
      ],
-     "typed_recall": 0.9948453608247423,
-     "strict_recall": 0.8505154639175257,
+     "typed_recall": 1.0,
+     "strict_recall": 0.8556701030927835,
      "char_recall": 1.0,
      "low_confidence": false,
      "precision": 1.0
@@ -1562,7 +1562,7 @@
      "docs": 80
     }
    },
-   "latency_ms_per_letter": 4796.230737119913,
+   "latency_ms_per_letter": 4476.548787363984,
    "misses": [
     {
      "doc_id": "d000523",
