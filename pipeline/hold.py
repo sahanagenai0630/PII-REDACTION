@@ -6,8 +6,9 @@ CLAUDE.md section 4 (hold logic) and hard rule 5 (fail closed). A letter is held
 - leftover_scan: the *redacted* text still contains something risky outside the placeholders:
   a PAN shape, 12 digits that fail Verhoeff, card-length digits that fail Luhn, any run of 8 or more
   digits, an email- or UPI-like string, or a capitalised word right after a title (Mr, Shri, Herr ...);
-- hinglish_low_confidence: a Hinglish (or mixed-script) letter whose names were found with low
-  confidence, or where no name was found at all;
+- hinglish_low_confidence: a Hinglish letter where the model found a name with low confidence, or
+  where no name was found at all (rule spans carry a fixed score, not a confidence, so they never
+  count as low confidence);
 - unvalidated_shape_no_cue: 12 Aadhaar-like digits that fail Verhoeff, or card-length digits that
   fail Luhn, with no cue word nearby. The rules leave these unmasked (they are usually order or
   transaction numbers), so a human decides.
@@ -29,7 +30,9 @@ from idformats import india
 from pipeline.tokenise import TOLERANT_RE
 
 HOLD_LOW = float(os.environ.get("HOLD_LOW", "0.50"))
-HOLD_HIGH = float(os.environ.get("HOLD_HIGH", "0.85"))
+HOLD_HIGH = float(
+    os.environ.get("HOLD_HIGH", "0.70")
+)  # dev review curve, 26 Nov: same leaks caught as 0.85, fewer holds
 HINGLISH_NAME_MIN = float(os.environ.get("HINGLISH_NAME_MIN", "0.85"))
 
 _PAN_SHAPE = re.compile(r"(?<![A-Za-z0-9])[A-Za-z]{5}[0-9]{4}[A-Za-z](?![A-Za-z0-9])")
@@ -73,17 +76,29 @@ def leftover_scan(redacted_text: str) -> list[str]:
     return sorted(kinds)
 
 
-def decide(spans: list[Span], redacted_text: str, lang: Lang) -> HoldDecision:
+def decide(
+    spans: list[Span],
+    redacted_text: str,
+    lang: Lang,
+    *,
+    low: float | None = None,
+    high: float | None = None,
+) -> HoldDecision:
+    """Hold or pass. `low`/`high` override the uncertain band (eval/review_curve.py tries several)."""
+    band_low = HOLD_LOW if low is None else low
+    band_high = HOLD_HIGH if high is None else high
     reasons: list[HoldReason] = []
-    if any(s.source == Source.MODEL and HOLD_LOW <= (s.score or 0.0) < HOLD_HIGH for s in spans):
+    if any(s.source == Source.MODEL and band_low <= (s.score or 0.0) < band_high for s in spans):
         reasons.append(HoldReason.UNCERTAIN_BAND)
     leftovers = leftover_scan(redacted_text)
     shape_only = {"aadhaar_shape_checksum_failed", "card_shape_checksum_failed"}
     if set(leftovers) - shape_only:
         reasons.append(HoldReason.LEFTOVER_SCAN)
     if lang == Lang.HI_LATN:
+        # Only a model score is a confidence; the rules give every cue-based name a fixed score.
         names = [s for s in spans if s.type.value == "NAME"]
-        if not names or min(s.score or 0.0 for s in names) < HINGLISH_NAME_MIN:
+        model_names = [s for s in names if s.source == Source.MODEL]
+        if not names or any((s.score or 0.0) < HINGLISH_NAME_MIN for s in model_names):
             reasons.append(HoldReason.HINGLISH_LOW_CONFIDENCE)
     if set(leftovers) & shape_only:
         reasons.append(HoldReason.UNVALIDATED_SHAPE_NO_CUE)

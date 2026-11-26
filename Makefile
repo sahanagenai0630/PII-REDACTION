@@ -1,4 +1,4 @@
-.PHONY: setup test lint up down status report data model eval demo llm
+.PHONY: setup test lint up down status report data model eval demo demo-lite llm review-curve
 
 SPLIT ?= dev
 
@@ -17,6 +17,9 @@ lint:
 
 status:
 	python scripts/status.py $(if $(ME),--me $(ME))
+
+review-curve:  ## held share vs leaks caught by review, per system, from runs/$(SPLIT)
+	for s in A B C; do uv run --locked python -m eval.review_curve --split $(SPLIT) --system $$s; done
 
 # Full results table from runs/$(SPLIT)/{A,B,C,D,BLLM}.jsonl into docs/results/$(SPLIT)/. The test split is refused before G3.
 report:
@@ -39,7 +42,10 @@ model:  ## download the local NER model once (then everything runs offline)
 eval:  ## score A/B/C on a split: make eval SPLIT=dev | SPLIT=test (test = sealed, run once)
 	HF_HUB_OFFLINE=1 uv run python -m evaluation.run --split $(SPLIT)
 
-demo:  ## web UI + API on http://localhost:8000
+demo:  ## the product: gateway on the real pipeline + React UI on http://localhost:8000
+	uv run --locked python scripts/demo.py
+
+demo-lite:  ## Suraj's single-page demo (app/static) on http://localhost:8000
 	HF_HUB_OFFLINE=1 uv run uvicorn app.main:app --port 8000
 
 # Local LLM: llama.cpp server with a quantized GGUF (OpenAI-compatible API on 127.0.0.1:8081)

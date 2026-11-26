@@ -1,40 +1,91 @@
-import type { ApiError, HealthResponse, RoundtripResponse, SystemId, Task } from "./types";
-
-export type GatewayState = "checking" | "online" | "offline";
-
-export interface Gateway {
-  state: GatewayState;
-  /** True while the gateway runs on its stub pipeline (detector not "ok"). */
-  stub: boolean;
-}
-
-/** Is the gateway running? The UI works in preview mode either way. */
-export async function checkGateway(timeoutMs = 1200): Promise<Gateway> {
-  try {
-    const res = await fetch("/api/health", { signal: AbortSignal.timeout(timeoutMs) });
-    if (!res.ok) return { state: "offline", stub: false };
-    const body = (await res.json()) as Partial<HealthResponse>;
-    return body.status ? { state: "online", stub: body.detector !== "ok" } : { state: "offline", stub: false };
-  } catch {
-    return { state: "offline", stub: false };
-  }
-}
+import type {
+  ApiError,
+  AuditRow,
+  DemoInfo,
+  HealthResponse,
+  HeldLetter,
+  RedactResponse,
+  ResultsPayload,
+  ReviewOutcome,
+  RoundtripResponse,
+  Sample,
+  SystemId,
+  Task,
+} from "./types";
 
 /**
- * Run one letter through redact, LLM and restore. The Vite dev server adds the
- * X-API-Key header (DEMO_RESTORE_KEY), so the key never reaches the browser.
+ * In development Vite forwards /api/* to the gateway on :8000. In the built product the gateway
+ * serves this page itself, so calls go to the same origin with no prefix.
  */
-export async function roundtrip(text: string, system: SystemId, task: Task): Promise<RoundtripResponse> {
-  const res = await fetch("/api/roundtrip", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ text, system, task }),
-    signal: AbortSignal.timeout(30_000),
-  });
-  const body = (await res.json()) as RoundtripResponse | ApiError;
-  if (!res.ok || "error" in body) {
-    const err = "error" in body ? body.error : { code: "http_error", message: `status ${res.status}` };
-    throw new Error(`${err.code}: ${err.message}`);
-  }
-  return body;
+const BASE = import.meta.env.DEV ? "/api" : "";
+
+export type Role = "officer" | "viewer";
+
+/** Demo keys come from /demo/session (DEMO_MODE, localhost only). Held in memory, never stored. */
+const keys: Partial<Record<Role, string>> = {};
+let role: Role = "officer";
+
+export function setRole(r: Role): void {
+  role = r;
 }
+
+export function currentRole(): Role {
+  return role;
+}
+
+export class GatewayError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: string,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+async function call<T>(path: string, init: RequestInit = {}, timeoutMs = 15_000): Promise<T> {
+  const headers = new Headers(init.headers);
+  if (init.body) headers.set("Content-Type", "application/json");
+  const key = keys[role];
+  if (key) headers.set("X-API-Key", key);
+  let res: Response;
+  try {
+    res = await fetch(`${BASE}${path}`, { ...init, headers, signal: AbortSignal.timeout(timeoutMs) });
+  } catch (e) {
+    const timedOut = e instanceof DOMException && e.name === "TimeoutError";
+    throw new GatewayError(0, timedOut ? "timeout" : "offline", timedOut ? "the gateway took too long" : "the gateway is not reachable");
+  }
+  const body = (await res.json().catch(() => ({}))) as T | ApiError;
+  if (!res.ok || (body && typeof body === "object" && "error" in body)) {
+    const err = (body as ApiError).error ?? { code: "http_error", message: `status ${res.status}` };
+    throw new GatewayError(res.status, err.code, err.message);
+  }
+  return body as T;
+}
+
+export async function startSession(): Promise<boolean> {
+  try {
+    const s = await call<{ officer: string; viewer: string }>("/demo/session", {}, 3000);
+    keys.officer = s.officer || undefined;
+    keys.viewer = s.viewer || undefined;
+    return Boolean(s.officer);
+  } catch {
+    return false;
+  }
+}
+
+export const api = {
+  health: () => call<HealthResponse>("/health", {}, 4000),
+  info: () => call<DemoInfo>("/demo/info", {}, 10_000),
+  samples: () => call<Sample[]>("/demo/samples"),
+  results: () => call<ResultsPayload>("/demo/results"),
+  redact: (text: string, system: SystemId) =>
+    call<RedactResponse>("/redact", { method: "POST", body: JSON.stringify({ text, system }) }, 60_000),
+  /** The local LLM on a laptop CPU can take a minute or more. */
+  roundtrip: (text: string, system: SystemId, task: Task) =>
+    call<RoundtripResponse>("/roundtrip", { method: "POST", body: JSON.stringify({ text, system, task }) }, 300_000),
+  queue: () => call<HeldLetter[]>("/review/queue"),
+  audit: () => call<AuditRow[]>("/review/audit"),
+  review: (requestId: string, body: Record<string, unknown>) =>
+    call<ReviewOutcome>(`/review/${requestId}`, { method: "POST", body: JSON.stringify(body) }, 300_000),
+};

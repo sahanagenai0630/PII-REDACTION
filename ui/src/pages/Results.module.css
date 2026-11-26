@@ -1,0 +1,301 @@
+.page {
+  display: grid;
+  gap: 18px;
+}
+
+.hero {
+  padding: 6px 2px 4px;
+}
+
+.h1 {
+  margin-top: 6px;
+  font-size: clamp(28px, 3.2vw, 40px);
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 12px;
+  font-size: 13.5px;
+  color: var(--slate-500);
+}
+
+.meta code {
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.sub {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--slate-500);
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.sysCard {
+  padding: 18px 20px;
+  animation: rise var(--t-med) var(--ease-out) both;
+}
+
+.sysHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.sysName {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.sysLatency {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--slate-500);
+}
+
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex: none;
+  vertical-align: baseline;
+}
+
+.kpiRow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px;
+}
+
+.kpi {
+  display: grid;
+  gap: 2px;
+}
+
+.kpiLabel {
+  font-size: 12px;
+  color: var(--slate-500);
+}
+
+.kpiValue {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--charcoal);
+}
+
+.kpiNote {
+  font-size: 11.5px;
+  color: var(--slate-400);
+}
+
+.deltas {
+  display: grid;
+  gap: 2px;
+}
+
+.delta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 110px 130px 160px;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 4px;
+  border-bottom: 1px solid var(--slate-100);
+  font-size: 14px;
+}
+
+.delta:last-child {
+  border-bottom: 0;
+}
+
+.deltaLabel {
+  font-weight: 500;
+}
+
+.deltaValue {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.deltaCi {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: var(--slate-500);
+  text-align: right;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--charcoal);
+}
+
+.legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legendNote {
+  margin-left: auto;
+  font-weight: 400;
+  color: var(--slate-500);
+  font-size: 12.5px;
+}
+
+.plotWrap {
+  position: relative;
+  overflow-x: auto;
+}
+
+.plot {
+  display: block;
+  max-width: none;
+}
+
+.grid {
+  stroke: var(--slate-200);
+  stroke-width: 1;
+}
+
+.tick {
+  font-size: 11px;
+  fill: var(--slate-500);
+  font-family: var(--font);
+}
+
+.band {
+  fill: var(--slate-50);
+}
+
+.row {
+  animation: fade var(--t-slow) var(--ease-out) both;
+}
+
+.rowLabel {
+  font-size: 12.5px;
+  fill: var(--charcoal);
+  font-family: var(--font);
+  font-weight: 500;
+}
+
+.mark {
+  cursor: default;
+}
+
+.mark circle {
+  transition: r var(--t-fast) var(--ease-out);
+}
+
+.mark:hover circle {
+  r: 6;
+}
+
+.tooltip {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 12px));
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--navy);
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: var(--shadow-lg);
+  animation: fade var(--t-fast) var(--ease-out);
+  z-index: 5;
+}
+
+.tooltip span {
+  color: #b9c8db;
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+.table th,
+.table td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--slate-100);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table thead th {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--slate-500);
+  border-bottom: 1px solid var(--slate-200);
+}
+
+.table tbody th {
+  font-weight: 500;
+}
+
+.subhead th {
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.ci {
+  color: var(--slate-400);
+  font-size: 12px;
+}
+
+.bad {
+  color: var(--err);
+  font-weight: 600;
+}
+
+@media (max-width: 1100px) {
+  .kpis {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .delta {
+    grid-template-columns: 1fr auto;
+  }
+  .deltaCi {
+    display: none;
+  }
+  .legendNote {
+    margin-left: 0;
+  }
+}

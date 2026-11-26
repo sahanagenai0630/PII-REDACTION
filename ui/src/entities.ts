@@ -52,6 +52,18 @@ const FRIENDLY: Partial<Record<EntityType, string>> = {
   IBAN: "IBAN",
   IFSC: "IFSC",
   UPI: "UPI ID",
+  POLICY_NO: "Policy no.",
+  CLAIM_NO: "Claim no.",
+  DE_TAXID: "German tax ID",
+  FR_NIR: "French social security no.",
+  ES_DNI: "Spanish DNI / NIE",
+  GSTIN: "GSTIN",
+  VOTER_ID: "Voter ID",
+  PASSPORT_IN: "Passport (India)",
+  DL_IN: "Driving licence (India)",
+  VAT_ID: "VAT ID",
+  ORG: "Organisation",
+  LOCATION: "Location",
 };
 
 export function friendlyType(type: EntityType): string {

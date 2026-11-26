@@ -42,6 +42,8 @@ TOLERANT_RE = re.compile(
     rf"[\[\(\{{<]\s*({_LABEL_ALT})[ _\-]?(\d{{1,3}})\s*[\]\)\}}>]|(?<![A-Za-z0-9_])({_LABEL_ALT})_(\d{{1,3}})(?![0-9])",
     re.I,
 )
+# Any canonical-looking token, whatever its label: used to flag labels the model invented.
+ANY_TOKEN_RE = re.compile(r"\[([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*?)_([0-9]{1,3})\]")
 # A placeholder with no number, e.g. "[NAME]": it could mean any of this request's names.
 BARE_RE = re.compile(rf"[\[\{{<]\s*({_LABEL_ALT})\s*[\]\}}>]", re.I)
 
@@ -128,6 +130,10 @@ def restore(text: str, mapping: dict[str, str]) -> Restoration:
         return m.group(0)
 
     out = TOLERANT_RE.sub(sub, text)
+    # Placeholder-shaped tokens with a label we never use ("[DATE_1]", "[ORDER_2]"): the model made them up.
+    for m in ANY_TOKEN_RE.finditer(text):
+        if m.group(0) not in mapping and m.group(1) not in LABEL_TYPES:
+            invented.add(m.group(0))
     for m in BARE_RE.finditer(out):
         ambiguous.add(f"[{m.group(1).upper()}]")
     return Restoration(

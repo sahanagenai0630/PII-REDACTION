@@ -227,3 +227,9 @@ def test_evaluation_refuses_the_test_split(monkeypatch: pytest.MonkeyPatch) -> N
     monkeypatch.delenv("ALLOW_TEST_SPLIT", raising=False)
     with pytest.raises(SealedSplitError):
         load("test")
+
+
+def test_placeholder_with_a_label_we_never_use_is_flagged_as_invented() -> None:
+    r = restore("Please reply by [DATE_1] about [NAME_1].", {"[NAME_1]": "Priya Rao"})
+    assert r.restored_text == "Please reply by [DATE_1] about Priya Rao."
+    assert r.invented == ["[DATE_1]"] and r.restored == ["[NAME_1]"]

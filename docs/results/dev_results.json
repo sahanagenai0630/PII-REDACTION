@@ -4,7 +4,7 @@
  "dataset_sha256": "a0f58f98e1886d6cc7faea57acf06ac9d7fa4d20c2c484a8098d42826792bbe6",
  "model": "urchade/gliner_multi_pii-v1",
  "model_threshold": 0.35,
- "hardware": "Intel(R) Core(TM) i7-8665U CPU @ 1.90GHz, 8 threads, CPU only",
+ "hardware": "Intel64 Family 6 Model 140 Stepping 2, GenuineIntel, 8 threads, CPU only",
  "systems": {
   "A": {
    "overall": {
@@ -301,7 +301,7 @@
      "docs": 80
     }
    },
-   "latency_ms_per_letter": 1.165996886382143,
+   "latency_ms_per_letter": 1.2630010141304346,
    "misses": [
     {
      "doc_id": "d000117",
@@ -754,7 +754,7 @@
      "docs": 80
     }
    },
-   "latency_ms_per_letter": 504.0962241237481,
+   "latency_ms_per_letter": 739.9022249990576,
    "misses": [
     {
      "doc_id": "d000017",
@@ -1228,7 +1228,7 @@
      "docs": 80
     }
    },
-   "latency_ms_per_letter": 505.226361335888,
+   "latency_ms_per_letter": 741.1005376218442,
    "misses": [
     {
      "doc_id": "d000523",

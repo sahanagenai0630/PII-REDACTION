@@ -1,0 +1,184 @@
+.text {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--charcoal);
+}
+
+.mark {
+  position: relative;
+  padding: 1px 3px;
+  margin: 0 -1px;
+  border-radius: 5px;
+  color: inherit;
+  font: inherit;
+  border: 0;
+  background: var(--bg);
+  box-shadow: inset 0 -2px 0 var(--line);
+  cursor: default;
+  transition:
+    box-shadow var(--t-fast) var(--ease-out),
+    background var(--t-fast) var(--ease-out),
+    transform var(--t-fast) var(--ease-out);
+}
+
+button.mark {
+  cursor: pointer;
+  text-align: inherit;
+}
+
+.person {
+  --bg: var(--person-bg);
+  --line: var(--person-line);
+  --ink: var(--person-ink);
+}
+.govid {
+  --bg: var(--govid-bg);
+  --line: var(--govid-line);
+  --ink: var(--govid-ink);
+}
+.finance {
+  --bg: var(--finance-bg);
+  --line: var(--finance-line);
+  --ink: var(--finance-ink);
+}
+.contact {
+  --bg: var(--contact-bg);
+  --line: var(--contact-line);
+  --ink: var(--contact-ink);
+}
+.invented {
+  --bg: var(--err-bg);
+  --line: var(--err);
+  --ink: var(--err);
+}
+
+.shapeOnly {
+  background-image: repeating-linear-gradient(135deg, transparent 0 4px, rgb(255 255 255 / 55%) 4px 6px);
+}
+
+.active {
+  box-shadow:
+    inset 0 -2px 0 var(--line),
+    0 0 0 2px var(--line);
+  z-index: 2;
+}
+
+/* detection sweep: each mark fills in after the previous one */
+.reveal {
+  animation: markIn 420ms var(--ease-out) both;
+  animation-delay: var(--d, 0ms);
+}
+
+@keyframes markIn {
+  from {
+    background: transparent;
+    box-shadow: inset 0 0 0 var(--line);
+  }
+  to {
+    background: var(--bg);
+    box-shadow: inset 0 -2px 0 var(--line);
+  }
+}
+
+.restored {
+  animation: restoredIn 900ms var(--ease-out) both;
+}
+
+@keyframes restoredIn {
+  0% {
+    background: var(--ok-bg);
+    box-shadow: 0 0 0 3px rgb(5 150 105 / 35%);
+  }
+  100% {
+    background: var(--bg);
+    box-shadow: inset 0 -2px 0 var(--line);
+  }
+}
+
+.tip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translate(-50%, 4px);
+  display: grid;
+  gap: 2px;
+  min-width: 168px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--navy);
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: nowrap;
+  box-shadow: var(--shadow-lg);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity var(--t-fast) var(--ease-out),
+    transform var(--t-fast) var(--ease-out);
+  z-index: 20;
+}
+
+.tip strong {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.tip span {
+  color: #b9c8db;
+}
+
+.tip code {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: #9ec0ff;
+}
+
+.mark:hover .tip,
+.mark:focus-visible .tip {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.token {
+  display: inline-block;
+  padding: 0 7px;
+  margin: 1px 0;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.7;
+  letter-spacing: -0.01em;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--line) 35%, transparent);
+  transition: box-shadow var(--t-fast) var(--ease-out);
+  cursor: default;
+}
+
+.token.active {
+  box-shadow: 0 0 0 2px var(--line);
+}
+
+.pop {
+  animation: pop 380ms var(--ease-out) both;
+  animation-delay: var(--d, 0ms);
+}
+
+@keyframes pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+  100% {
+    transform: none;
+  }
+}

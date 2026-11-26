@@ -165,6 +165,17 @@ def test_auto_provider_prefers_local_then_stub(monkeypatch):
     assert llm.choose_provider() == "ollama"
     monkeypatch.setattr(llm, "ollama_available", lambda: False)
     monkeypatch.setattr(llm, "llamacpp_model", lambda: "qwen3-1.7b")
+    llm._CHOICE = None  # the choice is cached for 20 s; clear it to test the order
     assert llm.choose_provider() == "llamacpp"
     monkeypatch.setattr(llm, "llamacpp_model", lambda: None)
+    llm._CHOICE = None
     assert llm.choose_provider() == "stub"  # never silently switches to the external API
+
+
+def test_a_busy_ollama_does_not_flip_the_provider_within_the_cache_window(monkeypatch):
+    monkeypatch.setattr(llm, "LLM_PROVIDER", "auto")
+    monkeypatch.setattr(llm, "ollama_available", lambda: True)
+    assert llm.choose_provider() == "ollama"
+    monkeypatch.setattr(llm, "ollama_available", lambda: False)  # status call timed out mid-reply
+    monkeypatch.setattr(llm, "llamacpp_model", lambda: None)
+    assert llm.choose_provider() == "ollama"

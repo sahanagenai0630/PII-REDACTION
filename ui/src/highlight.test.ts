@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { assignPlaceholders, cut } from "./highlight";
-import { buildPreview, SAMPLE_GOLD, SAMPLE_LETTER } from "./preview";
+import { markValues, splitPlaceholders } from "./text";
 import type { EntityType } from "./types";
 
 const span = (start: number, end: number, type: EntityType, text: string) => ({ start, end, type, text });
@@ -27,12 +27,6 @@ describe("cut (code-point offsets)", () => {
     ]);
     expect(pieces.map((p) => p.text)).toEqual(["a", "bc", "d", "ef"]);
   });
-
-  it("matches the sample letter's gold offsets", () => {
-    for (const g of SAMPLE_GOLD) {
-      expect(Array.from(SAMPLE_LETTER).slice(g.start, g.end).join("")).toBe(g.text);
-    }
-  });
 });
 
 describe("assignPlaceholders", () => {
@@ -53,40 +47,29 @@ describe("assignPlaceholders", () => {
   });
 });
 
-describe("buildPreview", () => {
-  it("system C masks everything: nothing crosses, sent text matches the explain-back", () => {
-    const v = buildPreview("C");
-    expect(v.stats).toEqual({ inLetter: 7, found: 7, crossed: 0, restored: 4 });
-    const sent = v.sent.map((p) => p.text).join("");
-    expect(sent).toContain("I am [NAME_1], PAN [PAN_1], Aadhaar [AADHAAR_1].");
-    expect(sent).toContain("account ending [ACCT_1]");
-    expect(sent).toContain("Mera naam [NAME_1] hai, please meri patni [NAME_2] ji ko bhi [PHONE_1]");
-    expect(v.restored.map((p) => p.text).join("")).toBe(
-      "Dear Rajesh Kumar, we have raised a dispute for the Rs 45,000 debit on your account ending 4521. " +
-        "We will call you and Sunita ji on +91 98450 12763 within two working days.",
-    );
+describe("splitPlaceholders", () => {
+  it("finds canonical tokens, including multi-part labels, and keeps all text", () => {
+    const text = "Dear [NAME_1], your [PASSPORT_IN_1] and [ACCT_12] are noted. [name_1] is not canonical.";
+    const pieces = splitPlaceholders(text);
+    expect(pieces.filter((p) => p.token).map((p) => p.token)).toEqual(["[NAME_1]", "[PASSPORT_IN_1]", "[ACCT_12]"]);
+    expect(pieces.map((p) => p.text).join("")).toBe(text);
   });
+});
 
-  it("system A lets the names through, and the reply carries them in clear", () => {
-    const v = buildPreview("A");
-    expect(v.stats.crossed).toBe(2);
-    const sentLeaks = v.sent.filter((p) => p.kind === "leak").map((p) => p.text);
-    expect(sentLeaks).toEqual(["Rajesh Kumar", "Sunita"]);
-    expect(v.reply.filter((p) => p.kind === "leak").map((p) => p.text)).toEqual(["Rajesh Kumar", "Sunita"]);
-  });
-
-  it("system D marks the escalated span", () => {
-    const v = buildPreview("D");
-    expect(v.original.filter((p) => p.escalated).map((p) => p.text)).toEqual(["Sunita"]);
-  });
-
-  it("every panel's key links back to a table row", () => {
-    for (const sys of ["A", "B", "C", "D"] as const) {
-      const v = buildPreview(sys);
-      const keys = new Set(v.rows.map((r) => r.key));
-      for (const p of [...v.original, ...v.sent, ...v.reply, ...v.restored]) {
-        if (p.key) expect(keys.has(p.key)).toBe(true);
-      }
-    }
+describe("markValues", () => {
+  it("marks each restored value, longest first, without overlaps, in code points", () => {
+    const text = "🙏 Dear Rajesh Kumar, we call Rajesh on +91 98450 12763.";
+    const values = new Map([
+      ["[NAME_1]", "Rajesh Kumar"],
+      ["[NAME_2]", "Rajesh"],
+      ["[PHONE_1]", "+91 98450 12763"],
+    ]);
+    const pieces = markValues(text, values);
+    expect(pieces.filter((p) => p.item).map((p) => [p.text, p.item?.token])).toEqual([
+      ["Rajesh Kumar", "[NAME_1]"],
+      ["Rajesh", "[NAME_2]"],
+      ["+91 98450 12763", "[PHONE_1]"],
+    ]);
+    expect(pieces.map((p) => p.text).join("")).toBe(text);
   });
 });

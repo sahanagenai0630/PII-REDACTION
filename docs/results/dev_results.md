@@ -1,6 +1,6 @@
 # Results: dev split (396 synthetic letters)
 
-Dataset sha256 `a0f58f98e1886d6c…` · model `urchade/gliner_multi_pii-v1` (threshold 0.35) · Intel(R) Core(TM) i7-8665U CPU @ 1.90GHz, 8 threads, CPU only
+Dataset sha256 `a0f58f98e1886d6c…` · model `urchade/gliner_multi_pii-v1` (threshold 0.35) · Intel64 Family 6 Model 140 Stepping 2, GenuineIntel, 8 threads, CPU only
 
 **Masked recall** = the gold value is fully covered by a placeholder (any type), i.e. it did not leak. Typed recall also requires the right entity type. Synthetic data only: not representative of real traffic.
 
@@ -14,7 +14,7 @@ Dataset sha256 `a0f58f98e1886d6c…` · model `urchade/gliner_multi_pii-v1` (thr
 | Precision | 99.6% | 94.5% | 97.8% |
 | Letters with a leak | 4.8% | 33.6% | 1.3% |
 | Hard-case recall | 98.6% | 89.8% | 99.6% |
-| Latency per letter (CPU) | 1 ms | 504 ms | 505 ms |
+| Latency per letter (CPU) | 1 ms | 740 ms | 741 ms |
 
 ## Masked recall by identifier type (95% bootstrap CI)
 

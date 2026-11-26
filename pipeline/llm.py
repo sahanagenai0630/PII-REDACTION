@@ -159,15 +159,30 @@ def llamacpp_model() -> str | None:
     return data[0]["id"] if data else "llama.cpp"
 
 
+_CHOICE: tuple[float, str] | None = None
+CHOICE_TTL_SECONDS = 20.0
+
+
 def choose_provider() -> str:
-    """Resolve LLM_PROVIDER=auto to the first local LLM that is up; stub if none."""
+    """Resolve LLM_PROVIDER=auto to the first local LLM that is up; stub if none.
+
+    The answer is cached for 20 s: while Ollama is busy writing a reply its status call can be slow,
+    and a status poll must not flip the provider to the stub in the middle of a demo.
+    """
+    global _CHOICE
     if LLM_PROVIDER != "auto":
         return LLM_PROVIDER
+    now = time.monotonic()
+    if _CHOICE is not None and now - _CHOICE[0] < CHOICE_TTL_SECONDS:
+        return _CHOICE[1]
     if ollama_available():
-        return "ollama"
-    if llamacpp_model():
-        return "llamacpp"
-    return "stub"
+        choice = "ollama"
+    elif llamacpp_model():
+        choice = "llamacpp"
+    else:
+        choice = "stub"
+    _CHOICE = (now, choice)
+    return choice
 
 
 def describe(provider: str) -> str:
