@@ -133,57 +133,7 @@ leads will decide whether it counts, and the code has changed since. Its tables 
 
 ## How it works
 
-```mermaid
-flowchart TB
-    L(["📨 Customer letter<br/><small>name, PAN, Aadhaar, phone, account …</small>"])
-
-    subgraph INSIDE["🔒  Inside the bank's network"]
-        direction TB
-        N["① Normalise<br/><small>clean Unicode · any-script digits to 0-9</small>"]
-        D["② Detect personal data<br/><small>A rules · B model · C hybrid · D hybrid + local LLM check</small>"]
-        T["③ Swap for placeholders<br/><small>[NAME_1] · [PAN_1] · [PHONE_1]</small>"]
-        V[("🔐 Encrypted vault<br/><small>real values · 24 h</small>")]
-        H{"④ Anything<br/>uncertain?"}
-        Q["👤 Human review<br/><small>fix · approve · reject</small>"]
-        G{"⑤ Outbound check<br/><small>any ID still visible?</small>"}
-        B["⛔ Blocked<br/><small>nothing leaves</small>"]
-        R["⑦ Restore<br/><small>restore role only · audited</small>"]
-    end
-
-    subgraph OUTSIDE["🌐  Outside the network"]
-        M["⑥ 🤖 LLM<br/><small>external or local · sees placeholders only</small>"]
-    end
-
-    OUT(["✅ Restored reply<br/><small>real values back, for the case officer</small>"])
-
-    L --> N --> D --> T
-    T -. real values .-> V
-    T --> H
-    H -- yes --> Q -- approved --> G
-    H -- no --> G
-    G -- "yes" --> B
-    G -- "no: placeholders only" --> M
-    M -- "reply with placeholders" --> R
-    V -.-> R
-    R --> OUT
-
-    classDef step fill:#ffffff,stroke:#1f5bf0,stroke-width:1.5px,color:#0b1b29
-    classDef decision fill:#eef3fe,stroke:#1f5bf0,stroke-width:1.5px,color:#0b1b29
-    classDef safe fill:#d1fae5,stroke:#059669,stroke-width:1.5px,color:#065f46
-    classDef stop fill:#fef2f2,stroke:#b91c1c,stroke-width:1.5px,color:#7f1d1d
-    classDef human fill:#fef3c7,stroke:#d97706,stroke-width:1.5px,color:#78350f
-    classDef vault fill:#0b1b29,stroke:#0b1b29,color:#ffffff
-    classDef llm fill:#1f5bf0,stroke:#1f5bf0,color:#ffffff
-    class L,N,D,T step
-    class H,G decision
-    class OUT,R safe
-    class B stop
-    class Q human
-    class V vault
-    class M llm
-    style INSIDE fill:#f7faff,stroke:#0b1b29,stroke-width:2px,color:#0b1b29
-    style OUTSIDE fill:#eef3fe,stroke:#1f5bf0,stroke-width:2px,stroke-dasharray:6 4,color:#1f5bf0
-```
+![Architecture of the Privacy Gateway](docs/architecture/arch.svg)
 
 **In one sentence:** personal details are swapped for placeholders inside the network, anything uncertain
 waits for a person, the outgoing text is checked once more, the LLM only ever sees placeholders, and the

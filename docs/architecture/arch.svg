@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="860" viewBox="0 0 1600 860" font-family="Inter, 'Google Sans', system-ui, sans-serif">
-  <title>PII Privacy Filter: architecture as built (26 Nov 2026)</title>
+  <title>Privacy Gateway: architecture as built (updated 26 Nov 2026)</title>
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#1F5BF0"/>
@@ -16,7 +16,7 @@
   <!-- zones -->
   <rect x="20" y="20" width="1235" height="820" rx="6" fill="#F7FAFF" stroke="#C7DAFF" stroke-width="2"/>
   <text x="44" y="56" font-size="20" font-weight="700" fill="#1F5BF0" letter-spacing="1.5">INSIDE THE NETWORK</text>
-  <text x="44" y="82" font-size="15" fill="#605C5C">One workstation, CPU only. Detection, vault, restore and the default LLM never touch the internet (HF_HUB_OFFLINE=1).</text>
+  <text x="44" y="82" font-size="15" fill="#605C5C">One workstation, CPU only. Detection, the local LLM check, vault, review and restore never touch the internet (HF_HUB_OFFLINE=1).</text>
   <rect x="1295" y="20" width="285" height="820" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
   <text x="1319" y="56" font-size="20" font-weight="700" fill="#64748B" letter-spacing="1.5">OUTSIDE</text>
   <line x1="1275" y1="20" x2="1275" y2="840" stroke="#1F5BF0" stroke-width="2" stroke-dasharray="8 6"/>
@@ -24,8 +24,8 @@
 
   <!-- UI / API band -->
   <rect x="44" y="104" width="1186" height="58" rx="4" fill="#FFFFFF" stroke="#C7DAFF"/>
-  <text x="64" y="130" font-size="16" font-weight="700" fill="#2B2828">FastAPI gateway + single-page UI</text>
-  <text x="64" y="151" font-size="14" fill="#605C5C">app/main.py · /api/redact · /api/restore · /api/roundtrip · /api/health · /api/results · UI on :8000 (live demo + evaluation tab)</text>
+  <text x="64" y="130" font-size="16" font-weight="700" fill="#2B2828">FastAPI gateway + product UI</text>
+  <text x="64" y="151" font-size="14" fill="#605C5C">api/ · /redact · /restore (restore role, audited) · /roundtrip · /review · /health · React UI on :8000 (live redaction, review queue, results)</text>
 
   <!-- main row -->
   <g font-size="14" fill="#605C5C">
@@ -42,17 +42,20 @@
     <text x="254" y="294">offset map back</text>
 
     <!-- detect -->
-    <rect x="434" y="186" width="330" height="250" rx="4" fill="#FFFFFF" stroke="#1F5BF0" stroke-width="2"/>
-    <text x="454" y="214" font-size="16" font-weight="700" fill="#2B2828">Detect (one of A · B · C)</text>
-    <rect x="454" y="228" width="290" height="58" rx="3" fill="#FEF3C7" stroke="#D97706"/>
-    <text x="468" y="250" font-weight="700" fill="#92400E">A · Rules</text>
-    <text x="468" y="272">regex + checksums + cue words</text>
-    <rect x="454" y="296" width="290" height="58" rx="3" fill="#E0ECFF" stroke="#1F5BF0"/>
-    <text x="468" y="318" font-weight="700" fill="#1440B8">B · GLiNER multi-PII (~300M)</text>
-    <text x="468" y="340">zero-shot NER, CPU, offline</text>
-    <rect x="454" y="364" width="290" height="58" rx="3" fill="#CCFBF1" stroke="#0D9488"/>
-    <text x="468" y="386" font-weight="700" fill="#115E59">C · Hybrid merge</text>
-    <text x="468" y="408">rules: IDs · model: names, addresses</text>
+    <rect x="434" y="186" width="330" height="266" rx="4" fill="#FFFFFF" stroke="#1F5BF0" stroke-width="2"/>
+    <text x="454" y="214" font-size="16" font-weight="700" fill="#2B2828">Detect (one of A · B · C · D)</text>
+    <rect x="454" y="226" width="290" height="48" rx="3" fill="#FEF3C7" stroke="#D97706"/>
+    <text x="468" y="246" font-weight="700" fill="#92400E">A · Rules</text>
+    <text x="468" y="266">regex + checksums + cue words</text>
+    <rect x="454" y="282" width="290" height="48" rx="3" fill="#E0ECFF" stroke="#1F5BF0"/>
+    <text x="468" y="302" font-weight="700" fill="#1440B8">B · GLiNER multi-PII (~300M)</text>
+    <text x="468" y="322">zero-shot NER, CPU, offline</text>
+    <rect x="454" y="338" width="290" height="48" rx="3" fill="#CCFBF1" stroke="#0D9488"/>
+    <text x="468" y="358" font-weight="700" fill="#115E59">C · Hybrid merge</text>
+    <text x="468" y="378">rules: IDs · model: names, addresses</text>
+    <rect x="454" y="394" width="290" height="48" rx="3" fill="#EDE9FE" stroke="#7C3AED"/>
+    <text x="468" y="414" font-weight="700" fill="#5B21B6">D · Hybrid + local LLM check</text>
+    <text x="468" y="434">unsure spans to local Qwen; fail closed</text>
 
     <rect x="804" y="200" width="180" height="110" rx="4" fill="#FFFFFF" stroke="#1F5BF0"/>
     <text x="824" y="230" font-size="16" font-weight="700" fill="#2B2828">Placeholders</text>
@@ -60,11 +63,12 @@
     <text x="824" y="274">[ACCT_1] [PHONE_1]</text>
     <text x="824" y="294">one value, one tag</text>
 
-    <rect x="1024" y="200" width="190" height="110" rx="4" fill="#FFFFFF" stroke="#B91C1C"/>
-    <text x="1044" y="230" font-size="16" font-weight="700" fill="#B91C1C">Egress guard</text>
-    <text x="1044" y="254">re-scan outgoing</text>
-    <text x="1044" y="274">prompt; any visible ID</text>
-    <text x="1044" y="294">= call blocked</text>
+    <rect x="1024" y="200" width="190" height="130" rx="4" fill="#FFFFFF" stroke="#B91C1C"/>
+    <text x="1044" y="228" font-size="16" font-weight="700" fill="#B91C1C">Hold + outbound</text>
+    <text x="1044" y="252">uncertain: held for</text>
+    <text x="1044" y="272">human review queue</text>
+    <text x="1044" y="296">any ID still visible</text>
+    <text x="1044" y="316">in the prompt: blocked</text>
   </g>
   <path d="M204 255 H228" stroke="#1F5BF0" stroke-width="2" marker-end="url(#a)"/>
   <path d="M394 255 H428" stroke="#1F5BF0" stroke-width="2" marker-end="url(#a)"/>
@@ -75,22 +79,22 @@
   <g font-size="14" fill="#605C5C">
     <rect x="804" y="470" width="410" height="170" rx="4" fill="#FFFFFF" stroke="#1F5BF0" stroke-width="2"/>
     <text x="824" y="498" font-size="16" font-weight="700" fill="#2B2828">LLM, chosen automatically (local first)</text>
-    <text x="824" y="526"><tspan font-weight="700" fill="#1440B8">1. Ollama · Qwen3.5-4B</tspan> (default, system service)</text>
+    <text x="824" y="526"><tspan font-weight="700" fill="#1440B8">1. Ollama · Qwen3.5</tspan> (4b; 2b on small CPUs)</text>
     <text x="824" y="552"><tspan font-weight="700" fill="#2B2828">2. llama.cpp llama-server</tspan> · any GGUF</text>
     <text x="824" y="578"><tspan font-weight="700" fill="#2B2828">3. Offline stub</tspan> if no local LLM is up</text>
     <text x="824" y="608">sees placeholders only · no keys, quotas</text>
     <text x="824" y="628">or rate limits · writes as the bank</text>
   </g>
-  <path d="M1119 310 V464" stroke="#1F5BF0" stroke-width="2" marker-end="url(#a)"/>
-  <text x="1128" y="400" font-size="13" fill="#1F5BF0">redacted prompt</text>
+  <path d="M1119 330 V464" stroke="#1F5BF0" stroke-width="2" marker-end="url(#a)"/>
+  <text x="1128" y="405" font-size="13" fill="#1F5BF0">placeholders only</text>
 
   <!-- outside: Gemini -->
   <rect x="1319" y="470" width="237" height="140" rx="4" fill="#FFFFFF" stroke="#64748B" stroke-dasharray="6 4"/>
   <text x="1337" y="498" font-size="16" font-weight="700" fill="#64748B">Gemini API</text>
   <text x="1337" y="524" font-size="14" fill="#605C5C">opt-in only</text>
   <text x="1337" y="546" font-size="14" fill="#605C5C">LLM_PROVIDER=gemini</text>
-  <text x="1337" y="568" font-size="14" fill="#605C5C">placeholders only;</text>
-  <text x="1337" y="590" font-size="14" fill="#605C5C">free tier hit 429/503</text>
+  <text x="1337" y="568" font-size="14" fill="#605C5C">needs SYNTHETIC_ONLY=true</text>
+  <text x="1337" y="590" font-size="14" fill="#605C5C">placeholders only</text>
   <path d="M1214 540 H1313" stroke="#64748B" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#g)"/>
 
   <!-- vault + restore -->
@@ -103,18 +107,18 @@
 
     <rect x="434" y="660" width="330" height="110" rx="4" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
     <text x="454" y="690" font-size="16" font-weight="700" fill="#115E59">Restore</text>
-    <text x="454" y="714">tolerant: [NAME_1], NAME_1, [name 1]</text>
-    <text x="454" y="734">invented placeholders flagged,</text>
-    <text x="454" y="754">never guessed</text>
+    <text x="454" y="714">restore role only · every restore audited</text>
+    <text x="454" y="734">tolerant: [NAME_1], NAME_1, [name 1]</text>
+    <text x="454" y="754">invented or unnumbered: flagged</text>
 
     <rect x="44" y="660" width="330" height="110" rx="4" fill="#FFFFFF" stroke="#2B2828"/>
     <text x="64" y="690" font-size="16" font-weight="700" fill="#2B2828">Restored reply</text>
     <text x="64" y="714">"Dear Rajesh Kumar, … account</text>
     <text x="64" y="734">ending 4521 …"</text>
-    <text x="64" y="754">shown in the UI inside the network</text>
+    <text x="64" y="754">for the case officer, inside the network</text>
   </g>
-  <path d="M894 310 V440 H600 V484" stroke="#0D9488" stroke-width="2" fill="none" marker-end="url(#r)"/>
-  <text x="700" y="458" font-size="13" fill="#0D9488">mapping</text>
+  <path d="M894 310 V466 H600 V484" stroke="#0D9488" stroke-width="2" fill="none" marker-end="url(#r)"/>
+  <text x="700" y="482" font-size="13" fill="#0D9488">real values</text>
   <path d="M600 600 V654" stroke="#0D9488" stroke-width="2" marker-end="url(#r)"/>
   <path d="M1009 640 V715 H770" stroke="#1F5BF0" stroke-width="2" fill="none" marker-end="url(#a)"/>
   <text x="800" y="706" font-size="13" fill="#1F5BF0">reply with placeholders</text>
@@ -122,7 +126,7 @@
 
   <!-- evaluation strip -->
   <rect x="44" y="790" width="1186" height="36" rx="4" fill="#FFFFFF" stroke="#C7DAFF"/>
-  <text x="64" y="814" font-size="14" fill="#605C5C"><tspan font-weight="700" fill="#2B2828">Offline evaluation:</tspan> datagen/ (2,000 synthetic letters, sealed test templates) &gt; evaluation/run.py (A vs B vs C, recall by type and language, bootstrap CIs) &gt; docs/results/</text>
+  <text x="64" y="814" font-size="14" fill="#605C5C"><tspan font-weight="700" fill="#2B2828">Offline evaluation:</tspan> datagen/ (2,000 synthetic letters, sealed test split) &gt; evaluation/run.py (A · B · C · D) &gt; eval/: report with bootstrap CIs, privacy run, review curve &gt; docs/results/</text>
 
   <!-- left column note for detect source -->
   <text x="44" y="470" font-size="14" font-weight="700" fill="#2B2828">Covered</text>
