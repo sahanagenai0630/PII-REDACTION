@@ -11,6 +11,7 @@ from __future__ import annotations
 import os
 import re
 import threading
+from typing import Any
 
 from pipeline.rules import RawSpan
 
@@ -71,12 +72,12 @@ _model = None
 _lock = threading.Lock()
 
 
-def get_model():
+def get_model() -> Any:
     global _model
     if _model is None:
         with _lock:
             if _model is None:
-                from gliner import GLiNER
+                from gliner import GLiNER  # type: ignore[import-untyped]
 
                 _model = GLiNER.from_pretrained(MODEL_ID)
                 _model.eval()

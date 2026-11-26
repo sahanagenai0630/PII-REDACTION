@@ -2,6 +2,10 @@
 
 Detectors run on the normalised text; spans are mapped back so that
 original[span.start:span.end] is always exactly the detected characters.
+
+Digits from any script (Devanagari ०-९, Arabic-Indic, full-width ...) become ASCII 0-9, one
+character for one character, so "आधार ७३९४ २६१८ ०५३३" is checked like "7394 2618 0533".
+NFKC alone leaves Devanagari digits as they are, and the ID patterns only match 0-9.
 """
 
 from __future__ import annotations
@@ -32,6 +36,8 @@ def normalise(text: str) -> Normalised:
             continue
         if ch == " " or ch == " ":
             ch = " "
+        if ord(ch) > 127 and unicodedata.decimal(ch, None) is not None:
+            ch = str(unicodedata.decimal(ch))  # any script's digit -> ASCII digit, same length
         norm = unicodedata.normalize("NFKC", ch) if ord(ch) > 127 else ch
         for c in norm:
             out.append(c)

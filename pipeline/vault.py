@@ -27,8 +27,9 @@ class Vault:
         self._store: dict[str, tuple[float, bytes, bytes]] = {}
         self._lock = threading.Lock()
 
-    def put(self, mapping: dict[str, str]) -> str:
-        request_id = str(uuid.uuid4())
+    def put(self, mapping: dict[str, str], request_id: str | None = None) -> str:
+        """Store a placeholder map; pass `request_id` to replace an existing request's map (human review)."""
+        request_id = request_id or str(uuid.uuid4())
         nonce = os.urandom(12)
         blob = self._aes.encrypt(nonce, json.dumps(mapping, ensure_ascii=False).encode(), request_id.encode())
         with self._lock:
@@ -43,7 +44,8 @@ class Vault:
         if item is None:
             return None
         _, nonce, blob = item
-        return json.loads(self._aes.decrypt(nonce, blob, request_id.encode()))
+        mapping: dict[str, str] = json.loads(self._aes.decrypt(nonce, blob, request_id.encode()))
+        return mapping
 
     def delete(self, request_id: str) -> None:
         with self._lock:

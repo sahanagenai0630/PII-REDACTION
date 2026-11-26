@@ -22,6 +22,7 @@ import re
 import time
 
 import httpx
+from typing import Any
 
 from pipeline import rules
 
@@ -83,11 +84,22 @@ class EgressBlocked(Exception):
 
 
 def egress_guard(prompt: str) -> None:
-    hits = sorted(
-        {s.type for s in rules.detect_ids(prompt) if s.type in GUARD_TYPES and (s.validated or s.validated is None)}
-    )
+    """Block if the rules still see any structured ID in the outgoing prompt (hard rule 6).
+
+    Shape-only matches (validated=False, e.g. a PAN whose holder-type letter is wrong) block too:
+    a mistyped ID is still somebody's ID (hard rule 5). Placeholders are never matched by the rules.
+    """
+    hits = sorted({s.type for s in rules.detect_ids(prompt) if s.type in GUARD_TYPES})
     if hits:
         raise EgressBlocked(hits)
+
+
+class SyntheticOnlyRequired(RuntimeError):
+    """Gemini's free tier may use prompts to improve Google's products: synthetic data only (hard rule 7)."""
+
+
+def synthetic_only() -> bool:
+    return os.environ.get("SYNTHETIC_ONLY", "").strip().lower() == "true"
 
 
 def gemini_available() -> bool:
@@ -109,7 +121,7 @@ def _stub(task: str, prompt: str) -> str:
     )
 
 
-def _get(url: str) -> dict | None:
+def _get(url: str) -> dict[str, Any] | None:
     try:
         r = httpx.get(url, timeout=1.5)
         return r.json() if r.status_code == 200 else None
@@ -117,9 +129,27 @@ def _get(url: str) -> dict | None:
         return None
 
 
-def ollama_available() -> bool:
+# If the configured model is not pulled, use the closest installed Qwen3.5 (4b first, then 2b as the
+# CPU fallback named in CLAUDE.md 11). Never a model from another family without the user choosing it.
+OLLAMA_FALLBACKS = ("qwen3.5:4b", "qwen3.5:2b", "qwen3.5:9b", "qwen3.5:0.8b")
+
+
+def ollama_model() -> str | None:
+    """The Ollama model the round trip will use, or None if Ollama or every candidate is missing."""
+    global OLLAMA_MODEL
     tags = _get(f"{OLLAMA_URL}/api/tags")
-    return bool(tags) and any(m.get("name") == OLLAMA_MODEL for m in tags.get("models", []))
+    if not tags:
+        return None
+    installed = {m.get("name") for m in tags.get("models", [])}
+    for name in (OLLAMA_MODEL, *OLLAMA_FALLBACKS):
+        if name in installed:
+            OLLAMA_MODEL = name
+            return name
+    return None
+
+
+def ollama_available() -> bool:
+    return ollama_model() is not None
 
 
 def llamacpp_model() -> str | None:
@@ -152,7 +182,7 @@ def describe(provider: str) -> str:
 _THINK_RE = re.compile(r"<think>.*?</think>\s*", re.S)
 
 
-def _messages(prompt: str) -> list[dict]:
+def _messages(prompt: str) -> list[dict[str, str]]:
     return [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": prompt}]
 
 
@@ -230,6 +260,8 @@ def complete(task: str, redacted_text: str, provider: str | None = None) -> tupl
     if provider in ("llamacpp", "local"):
         return _llamacpp(prompt)
     if provider == "gemini":
+        if not synthetic_only():
+            raise SyntheticOnlyRequired("Gemini is refused unless SYNTHETIC_ONLY=true is set in .env")
         if not gemini_available():
             raise RuntimeError("GEMINI_API_KEY is not set (.env.secrets)")
         return _gemini(prompt)

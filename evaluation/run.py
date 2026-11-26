@@ -26,7 +26,8 @@ from collections import defaultdict
 from pathlib import Path
 
 from contracts.dataset import DatasetRecord
-from contracts.entities import MUST_MASK
+from contracts.entities import MUST_MASK, EntityType
+from contracts.span import Source, Span
 from eval.guard import assert_path_allowed, assert_split_allowed
 from pipeline import model as model_det
 from pipeline.detect import SYSTEMS, raw_detect
@@ -177,6 +178,7 @@ def run(split: str, limit: int | None = None, systems: tuple[str, ...] = SYSTEMS
     per_system: dict[str, list[dict]] = {s: [] for s in systems}
     latency: dict[str, float] = {s: 0.0 for s in systems}
     misses: dict[str, list[dict]] = {s: [] for s in systems}
+    predictions: dict[str, list[dict]] = {s: [] for s in systems}
     for i, rec in enumerate(recs):
         norm = normalise(rec.text)
         model_cache = None
@@ -197,6 +199,7 @@ def run(split: str, limit: int | None = None, systems: tuple[str, ...] = SYSTEMS
                 spans.append(r)
             d = score_doc(rec, spans)
             per_system[s].append(d)
+            predictions[s].append({"doc_id": rec.doc_id, "spans": [_contract_span(rec, r) for r in spans]})
             for g, e in zip(rec.entities, d["ents"]):
                 if not e["masked"] and len(misses[s]) < examples:
                     ctx_s, ctx_e = max(0, g.start - 30), min(len(rec.text), g.end + 30)
@@ -226,7 +229,33 @@ def run(split: str, limit: int | None = None, systems: tuple[str, ...] = SYSTEMS
         agg["latency_ms_per_letter"] = latency[s] / len(recs)
         agg["misses"] = misses[s]
         result["systems"][s] = agg
+    result["_predictions"] = predictions
     return result
+
+
+def _contract_span(rec: DatasetRecord, r) -> dict:
+    """A detected span in the shared Span format (contracts/span.py), for eval.report."""
+    return Span(
+        start=r.start,
+        end=r.end,
+        type=EntityType(r.type),
+        text=rec.text[r.start : r.end],
+        source=Source.RULE if r.source == "rule" else Source.MODEL,
+        score=round(min(max(r.score, 0.0), 1.0), 3),
+        lang=rec.lang,
+        validated=r.validated if r.source == "rule" else None,
+    ).model_dump(mode="json")
+
+
+def write_predictions(split: str, predictions: dict[str, list[dict]]) -> Path:
+    """runs/<split>/<SYSTEM>.jsonl, one letter per line: the input of `python -m eval.report`."""
+    out = ROOT / "runs" / split
+    out.mkdir(parents=True, exist_ok=True)
+    for system, rows in predictions.items():
+        with (out / f"{system}.jsonl").open("w", encoding="utf-8", newline="\n") as fh:
+            for row in rows:
+                fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+    return out
 
 
 def _hardware() -> str:
@@ -315,6 +344,9 @@ def main() -> None:
     ap.add_argument("--systems", default="ABC")
     args = ap.parse_args()
     res = run(args.split, args.limit, tuple(args.systems))
+    predictions = res.pop("_predictions")
+    if not args.limit:
+        print(f"predictions written to {write_predictions(args.split, predictions)}")
     out = ROOT / "docs" / "results"
     out.mkdir(parents=True, exist_ok=True)
     suffix = "" if not args.limit else f"_n{args.limit}"

@@ -309,9 +309,9 @@ def detect_ids(text: str, lang: str | None = None) -> list[RawSpan]:
         # 11 digits pass ISO 7064 by chance ~1 in 10: outside German letters require a cue
         # Masking needs only the ISO 7064 check digit; `validated` also needs the official digit-repetition
         # rule, so an IdNr that breaks only that rule is still masked, as shape-only (fail closed).
-        digits = re.sub(r"\D", "", m.group())
-        check_ok = eu.de_taxid_check_digit(digits[:10]) == digits[10]
-        ok = eu.validate_de_taxid(digits)
+        idnr = re.sub(r"\D", "", m.group())
+        check_ok = eu.de_taxid_check_digit(idnr[:10]) == idnr[10]
+        ok = eu.validate_de_taxid(idnr)
         cue = _cue_before(text, m.start(), CUE_TAXID)
         if (check_ok and (lang in (None, "de") or cue)) or cue:
             add(RawSpan(m.start(), m.end(), "DE_TAXID", 0.95 if ok else 0.75, validated=ok))

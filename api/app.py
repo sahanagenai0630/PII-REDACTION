@@ -1,8 +1,11 @@
 """Gateway API (CLAUDE.md section 6.3): /redact, /restore, /roundtrip, /health.
 
-Run locally with the stub pipeline:
+Run locally:
 
-    python -m uvicorn api.app:app --port 8000
+    DETECTOR_MODE=pipeline PROXY_MODE=pipeline python -m uvicorn api.app:app --port 8000   # real pipeline
+    python -m uvicorn api.app:app --port 8000                                              # stub pipeline
+
+`make demo` starts the real pipeline with the product UI (ui/dist) on http://localhost:8000.
 
 Rules this file enforces:
 - Errors are always {"error": {"code", "message"}} and never echo the input
@@ -17,16 +20,19 @@ from __future__ import annotations
 import logging
 import os
 import time
+from pathlib import Path
 from collections.abc import Awaitable, Callable
-from typing import Annotated, Any
+from typing import Any
 
-from fastapi import Depends, FastAPI, Header, Request
+from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.responses import Response
 
-from api.auth import Caller, KeyRing, UnknownKeyError
+from api.auth import Caller, KeyRing
+from api.deps import ApiError, CallerDep
 from api.ports import AuditPort, DetectorPort, ProxyPort, RestoreAuditRow, UnknownRequestError
 from api.safe_log import safe_log
 from api.stub import MemoryAudit, StubDetector, StubProxy
@@ -41,11 +47,6 @@ from contracts import (
     RoundtripRequest,
     RoundtripResponse,
 )
-
-
-class ApiError(Exception):
-    def __init__(self, status: int, code: str, message: str) -> None:
-        self.status, self.code, self.message = status, code, message
 
 
 def _error(status: int, code: str, message: str) -> JSONResponse:
@@ -65,17 +66,6 @@ def _validation_message(exc: RequestValidationError) -> str:
 _RANK = {ComponentStatus.OK: 0, ComponentStatus.DEGRADED: 1, ComponentStatus.DOWN: 2}
 
 _ERRORS: dict[int | str, dict[str, Any]] = {code: {"model": ErrorResponse} for code in (401, 403, 404, 409, 422, 500)}
-
-
-def _caller(request: Request, x_api_key: Annotated[str | None, Header()] = None) -> Caller:
-    keys: KeyRing = request.app.state.keys
-    try:
-        return keys.resolve(x_api_key)
-    except UnknownKeyError:
-        raise ApiError(401, "unknown_api_key", "the X-API-Key header matches no known caller") from None
-
-
-CallerDep = Annotated[Caller, Depends(_caller)]
 
 
 def create_app(
@@ -146,10 +136,34 @@ def create_app(
         )
         return result
 
+    async def _complete(request_id: Any, redacted_text: str, task: Any) -> str:
+        """Call the proxy; map its refusals to the one error shape. Never retries with other text."""
+        from api.pipeline_adapter import EgressBlockedError, LlmUnavailableError
+        from pipeline.llm import SyntheticOnlyRequired
+
+        try:
+            return await proxy.complete(request_id, redacted_text, task)
+        except EgressBlockedError as e:
+            safe_log("egress_blocked", request_id=request_id, entity_types=e.types)
+            raise ApiError(409, "egress_blocked", "outgoing text still had " + ", ".join(e.types)) from None
+        except SyntheticOnlyRequired:
+            raise ApiError(503, "synthetic_only_required", "Gemini needs SYNTHETIC_ONLY=true") from None
+        except LlmUnavailableError as e:
+            safe_log("llm_unavailable", request_id=request_id, code=str(e).lower())
+            raise ApiError(503, "llm_unavailable", "the LLM did not answer") from None
+
+    async def _detect(req: RedactRequest) -> RedactResponse:
+        from api.pipeline_adapter import SystemNotBuiltError
+
+        try:
+            return await detector.redact(req)
+        except SystemNotBuiltError:
+            raise ApiError(422, "system_not_built", f"system {req.system} is planned but not built") from None
+
     # ---- endpoints ----------------------------------------------------------------------
     @app.post("/redact", response_model=RedactResponse)
     async def redact(req: RedactRequest, c: CallerDep) -> RedactResponse:
-        result = await detector.redact(req)
+        result = await _detect(req)
         safe_log(
             "redact",
             request_id=result.request_id,
@@ -170,12 +184,12 @@ def create_app(
 
     @app.post("/roundtrip", response_model=RoundtripResponse)
     async def roundtrip(req: RoundtripRequest, c: CallerDep) -> RoundtripResponse:
-        red = await detector.redact(RedactRequest(text=req.text, system=req.system, lang_hint=req.lang_hint))
+        red = await _detect(RedactRequest(text=req.text, system=req.system, lang_hint=req.lang_hint))
         if red.held:
             # fail closed: a held letter waits for human review and is not sent out automatically
             safe_log("roundtrip_held", request_id=red.request_id, hold_reasons=red.hold_reasons)
             raise ApiError(409, "held_for_review", "the letter is held for human review and was not sent to the LLM")
-        reply = await proxy.complete(red.request_id, red.redacted_text, req.task)
+        reply = await _complete(red.request_id, red.redacted_text, req.task)
         out = RoundtripResponse(
             request_id=red.request_id,
             spans=red.spans,
@@ -200,24 +214,63 @@ def create_app(
     return app
 
 
+def _ensure_demo_keys() -> str:
+    """DEMO_MODE: two generated keys (case officer = restore role, viewer = redact role), new each start."""
+    import secrets
+
+    officer, viewer = secrets.token_urlsafe(24), secrets.token_urlsafe(24)
+    os.environ["DEMO_OFFICER_KEY"], os.environ["DEMO_VIEWER_KEY"] = officer, viewer
+    return f"{officer}:demo-officer:restore,{viewer}:demo-viewer:redact"
+
+
 def app_from_env() -> FastAPI:
-    """Build the app from environment variables. Only the stub pipeline exists so far."""
+    """Build the app from environment variables (DETECTOR_MODE / PROXY_MODE = stub | pipeline)."""
     pii_logger = logging.getLogger("pii")
     if not pii_logger.handlers:  # safe_log lines go to stderr as JSON, one per line
         handler = logging.StreamHandler()
         handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s"))
         pii_logger.addHandler(handler)
         pii_logger.setLevel(os.environ.get("LOG_LEVEL", "INFO"))
+    _load_env_files()
     detector_mode = os.environ.get("DETECTOR_MODE", "stub")
     proxy_mode = os.environ.get("PROXY_MODE", "stub")
-    if detector_mode != "stub" or proxy_mode != "stub":
-        raise RuntimeError("only DETECTOR_MODE=stub and PROXY_MODE=stub exist until the detector and proxy are built")
-    return create_app(
-        detector=StubDetector(),
-        proxy=StubProxy(),
-        audit=MemoryAudit(),
-        keys=KeyRing.parse(os.environ.get("GATEWAY_API_KEYS", "")),
-    )
+    if detector_mode not in ("stub", "pipeline") or proxy_mode not in ("stub", "pipeline"):
+        raise RuntimeError("DETECTOR_MODE and PROXY_MODE must be stub or pipeline")
+    key_spec = os.environ.get("GATEWAY_API_KEYS", "")
+    if os.environ.get("DEMO_MODE", "").lower() == "true":
+        key_spec = ",".join(filter(None, [key_spec, _ensure_demo_keys()]))
+    keys = KeyRing.parse(key_spec)
+    if detector_mode == "stub" and proxy_mode == "stub":
+        return create_app(detector=StubDetector(), proxy=StubProxy(), audit=MemoryAudit(), keys=keys)
+
+    from api.pipeline_adapter import PipelineDetector, PipelineProxy
+    from api.product import build_router
+
+    detector = PipelineDetector()
+    proxy = PipelineProxy()
+    app = create_app(detector=detector, proxy=proxy, audit=MemoryAudit(), keys=keys)
+    app.include_router(build_router(detector, proxy))
+    if os.environ.get("PII_SKIP_WARMUP") != "1":
+        from pipeline import model as model_det
+
+        model_det.get_model()  # load the NER model once, before the first request
+    ui = Path(__file__).resolve().parent.parent / "ui" / "dist"
+    if ui.is_dir():
+        app.mount("/", StaticFiles(directory=ui, html=True), name="ui")
+    return app
+
+
+def _load_env_files() -> None:
+    """.env then .env.secrets, without overriding real environment variables. Values are never logged."""
+    root = Path(__file__).resolve().parent.parent
+    for name in (".env", ".env.secrets"):
+        p = root / name
+        if p.exists():
+            for line in p.read_text(encoding="utf-8").splitlines():
+                line = line.strip()
+                if line and not line.startswith("#") and "=" in line:
+                    k, v = line.split("=", 1)
+                    os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
 
 
 app = app_from_env()

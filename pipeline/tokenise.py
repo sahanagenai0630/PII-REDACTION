@@ -3,6 +3,12 @@
 Same value in one request -> same placeholder: "Rajesh Kumar" twice is [NAME_1] twice.
 Values are compared after light canonicalisation (case, spaces, hyphens), so
 "7394 2618 0533" and "739426180533" share a placeholder.
+
+Placeholder injection: a letter can already contain placeholder-looking text ("[NAME_1]"), by accident
+or on purpose. If our own numbering reused that number, the LLM would echo it and the restorer would
+put a real person's value where the customer wrote a literal token. So numbers already present in the
+letter are reserved: our placeholders skip them, and the literal token is left alone on restore (it is
+not in the map, so it is reported as invented and never filled in).
 """
 
 from __future__ import annotations
@@ -28,37 +34,74 @@ class Redaction:
     span_tokens: list[str]  # placeholder for each span, in start order
 
 
-def redact(text: str, spans: list[Span]) -> Redaction:
-    counters: dict[str, int] = {}
-    by_value: dict[tuple[str, str], str] = {}
-    mapping: dict[str, str] = {}
+_LABELS = sorted(LABEL_TYPES, key=len, reverse=True)
+_LABEL_ALT = "|".join(_LABELS)
+# Tolerant forms (CLAUDE.md 4, restorer): [NAME_1], NAME_1, [name_1], [NAME 1], [ NAME_1 ], (NAME-1), {NAME_1}.
+# Without brackets only the underscore form counts, so ordinary prose ("claim 1 of 2") is never touched.
+TOLERANT_RE = re.compile(
+    rf"[\[\(\{{<]\s*({_LABEL_ALT})[ _\-]?(\d{{1,3}})\s*[\]\)\}}>]|(?<![A-Za-z0-9_])({_LABEL_ALT})_(\d{{1,3}})(?![0-9])",
+    re.I,
+)
+# A placeholder with no number, e.g. "[NAME]": it could mean any of this request's names.
+BARE_RE = re.compile(rf"[\[\{{<]\s*({_LABEL_ALT})\s*[\]\}}>]", re.I)
+
+
+def _match_token(m: re.Match[str]) -> tuple[str, int]:
+    label = m.group(1) or m.group(3)
+    number = m.group(2) or m.group(4)
+    return label.upper(), int(number)
+
+
+def _reserved_numbers(text: str, spans: list[Span]) -> dict[str, set[int]]:
+    """Placeholder numbers that already appear in the letter outside any detected span."""
+    reserved: dict[str, set[int]] = {}
+    for m in TOLERANT_RE.finditer(text):
+        if any(s.start < m.end() and m.start() < s.end for s in spans):
+            continue
+        label, n = _match_token(m)
+        reserved.setdefault(label, set()).add(n)
+    return reserved
+
+
+@dataclass
+class Scope:
+    """Placeholder numbering shared by every letter in one prompt group (CLAUDE.md 4, tokeniser).
+
+    With a shared scope, [NAME_1] means one person across all the letters, so two letters in one
+    prompt can never both have a different [NAME_1].
+    """
+
+    counters: dict[str, int] = field(default_factory=dict)
+    by_value: dict[tuple[str, str], str] = field(default_factory=dict)
+    mapping: dict[str, str] = field(default_factory=dict)
+
+
+def redact(text: str, spans: list[Span], scope: Scope | None = None) -> Redaction:
+    """Replace spans with placeholders. Pass the same `scope` for letters that share one prompt."""
+    scope = scope if scope is not None else Scope()
     tokens: list[str] = []
     spans = sorted(spans, key=lambda x: x.start)
+    reserved = _reserved_numbers(text, spans)
     for s in spans:
         tmp = placeholder(s.type, 1)
         label = tmp[1:].rsplit("_", 1)[0]
         key = (label, _canon(s))
-        if key not in by_value:
-            counters[label] = counters.get(label, 0) + 1
-            tok = placeholder(s.type, counters[label])
-            by_value[key] = tok
-            mapping[tok] = s.text
-        tokens.append(by_value[key])
+        if key not in scope.by_value:
+            n = scope.counters.get(label, 0) + 1
+            while n in reserved.get(label, ()):
+                n += 1
+            scope.counters[label] = n
+            tok = placeholder(s.type, n)
+            scope.by_value[key] = tok
+            scope.mapping[tok] = s.text
+        tokens.append(scope.by_value[key])
     out, pos = [], 0
     for s, tok in zip(spans, tokens):
         out.append(text[pos : s.start])
         out.append(tok)
         pos = s.end
     out.append(text[pos:])
-    return Redaction("".join(out), mapping, tokens)
-
-
-_LABELS = sorted(LABEL_TYPES, key=len, reverse=True)
-# Tolerant: [NAME_1], NAME_1, [name 1], [ NAME-1 ], (NAME_1), {NAME_1}
-TOLERANT_RE = re.compile(
-    r"(?:[\[\(\{<]\s*)?\b(" + "|".join(_LABELS) + r")[ _\-]?(\d{1,3})\b(?:\s*[\]\)\}>])?",
-    re.I,
-)
+    return Redaction("".join(out), dict(scope.mapping), tokens)
 
 
 @dataclass
@@ -67,14 +110,17 @@ class Restoration:
     restored: list[str] = field(default_factory=list)
     unrestored: list[str] = field(default_factory=list)  # in the map but not found in the reply
     invented: list[str] = field(default_factory=list)  # placeholder-shaped, not in the map: flagged, never guessed
+    ambiguous: list[str] = field(default_factory=list)  # no number ("[NAME]"): could be anyone, never guessed
 
 
 def restore(text: str, mapping: dict[str, str]) -> Restoration:
     restored: set[str] = set()
     invented: set[str] = set()
+    ambiguous: set[str] = set()
 
     def sub(m: re.Match[str]) -> str:
-        tok = f"[{m.group(1).upper()}_{int(m.group(2))}]"
+        label, n = _match_token(m)
+        tok = f"[{label}_{n}]"
         if tok in mapping:
             restored.add(tok)
             return mapping[tok]
@@ -82,9 +128,12 @@ def restore(text: str, mapping: dict[str, str]) -> Restoration:
         return m.group(0)
 
     out = TOLERANT_RE.sub(sub, text)
+    for m in BARE_RE.finditer(out):
+        ambiguous.add(f"[{m.group(1).upper()}]")
     return Restoration(
         restored_text=out,
         restored=sorted(restored),
         unrestored=sorted(set(mapping) - restored),
         invented=sorted(invented),
+        ambiguous=sorted(ambiguous),
     )
