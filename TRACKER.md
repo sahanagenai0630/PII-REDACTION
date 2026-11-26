@@ -64,7 +64,7 @@ D1 to D8 come from section 11 of the dev spec; D9 to D11 we added. Approvals go 
 | P1-03 | Invented ACCOUNT/POLICY/CLAIM formats documented in idformats/internal.py | Suraj | 2026-11-24 | todo | P0-03 | Formats + generator + docstring | |
 | P1-04 | Letter templates per doc type and language, incl. hard-case variants | Suraj | 2026-11-25 | todo | P0-04 | 7 doc types x 6 languages, slots only, incl. partial-ID slots ("account ending", "a/c XX", "card ending") | Partial-ID slots added 23 Nov (Sahana) |
 | P1-05 | Gemini paraphrase step that keeps slots intact | Suraj | 2026-11-25 | todo | P1-04 | Slot-survival check passes on every output | Synthetic only |
-| P1-06 | Slot filling with offsets, perturbations, multi-letter groups, canaries | Suraj | 2026-11-26 | todo | P1-01, P1-02, P1-05 | 1,500 letters; offsets verified by re-slicing | |
+| P1-06 | Slot filling with offsets, perturbations, multi-letter groups, canaries | Suraj | 2026-11-26 | todo | P1-01, P1-02, P1-05 | 1,500 letters; offsets verified by re-slicing | Note from Sahana 26 Nov: Suraj confirmed dataset v1 by end of day 26 Nov |
 | P1-07 | Template-level 60/20/20 split, test hash committed, generated-data leak check | Suraj | 2026-11-26 | todo | P1-06 | G1 ready | Note from Sahana 25 Nov: please also write data/splits/manifest.json with the test split's counts (letters per language, entities per type) when writing test.jsonl, so the dataset card can report them without opening the test file |
 | P1-08 | Rules detector (system A) incl. split-ID handling, Hinglish and DOB cues, shape-only masking (`validated: false`) and partial IDs | Suraj | 2026-11-26 | todo | P1-01, P1-02 | System A scored on dev; unit test masks the brief's `ABCDE1234F` as PAN | Shape rule and partial IDs added 23 Nov (Sahana) |
 | P1-09 | Model bake-off (GLiNER2-PII vs OpenMed) on 200 dev letters | Suraj | 2026-11-26 | todo | P1-06 | Choice + numbers in decision log | |
@@ -84,7 +84,7 @@ D1 to D8 come from section 11 of the dev spec; D9 to D11 we added. Approvals go 
 | P2-03 | Hinglish fine-tune on train split (only if P1-10 says yes) | Suraj | 2026-11-28 | todo | P1-10 | Dev Hinglish NAME recall before vs after recorded | |
 | P2-04 | Merger (system C) | Suraj | 2026-11-28 | todo | P1-08, P2-02 | C scored on dev | |
 | P2-05 | Tokeniser: request-scoped placeholders using the label map (`[PHONE_1]`, `[ACCT_1]`), group numbering, HMAC same-value mapping | Suraj | 2026-11-28 | todo | P2-04 | No collisions on the 100 multi-letter groups | Label map added 23 Nov (CLAUDE.md 6.2) |
-| P2-06 | Vault: Postgres schema, AES-256-GCM, HMAC, 24h expiry job, DB roles | Suraj | 2026-11-28 | todo | P0-03 | Plaintext never in DB; expiry test passes | |
+| P2-06 | Vault: Postgres schema, AES-256-GCM, HMAC, 24h expiry job, DB roles | Suraj | 2026-11-28 | todo | P0-03 | Plaintext never in DB; expiry test passes | Note from Sahana 26 Nov: agreed Suraj keeps the backend (pipeline, vault, proxy) |
 | P2-07 | Restorer: tolerant matching on the short placeholder labels, invented/ambiguous flags | Suraj | 2026-11-29 | todo | P2-05, P2-06 | Variant-token tests pass | |
 | P2-08 | LLM proxy: Gemini + stub, egress guard, SYNTHETIC_ONLY check, `baseline_unredacted` eval mode | Suraj | 2026-11-27 | todo | P0-03 | Planted-PAN payload blocked; refuses to start without flag; baseline mode refused without SYNTHETIC_ONLY or outside eval runs, tags `X-Run-Mode: baseline`, logs separately, still blocks canaries | Baseline mode added 23 Nov (Sahana) |
 | P2-09 | Escalation (system D): Qwen3.5-4B via Ollama, JSON schema, fail-closed, thresholds tuned on dev | Suraj | 2026-11-29 | todo | P2-04 | D scored on dev; share of spans escalated recorded | |
@@ -155,7 +155,7 @@ Anything that changes a rule, contract, pass mark, model choice or scope goes he
 | Date | Item | Owner | Status |
 |---|---|---|---|
 | 2026-11-23 | Waiting on the leads for D1 to D9; we start on our proposals if no reply by 24 Nov morning | Sahana | open (building on our proposals since 24 Nov) |
-| 2026-11-25 | Repo skeleton, ID libraries and hardware check (Suraj) a day overdue; dataset freeze G1 (26 Nov) at risk | Suraj | open |
+| 2026-11-25 | Repo skeleton, ID libraries and hardware check (Suraj) a day overdue; dataset freeze G1 (26 Nov) at risk | Suraj | open (26 Nov: setup and India IDs done; EU IDs moved to Sahana and done; dataset promised by end of day) |
 
 ---
 
@@ -185,3 +185,4 @@ Newest at the bottom. Format: `YYYY-MM-DD · Name · ID · what changed`
 - 2026-11-26 · Sahana · P0-02 · D12 raised: MPL 2.0 licence policy (certifi, pathspec, Hypothesis) for the leads
 - 2026-11-26 · Sahana · P2-16 · Scorer v2: letter bootstrap CIs, paired C-A/D-A deltas, pass-mark groups, report generator (make report); 20 tests, 208 in total
 - 2026-11-26 · Sahana · P1-02 · EU ID library (IBAN, DE tax ID, FR NIR, ES DNI/NIE, EU phones), taken over from Suraj; 52 tests, 260 in total
+- 2026-11-26 · Sahana · P1-06 · Suraj confirmed dataset v1 by end of day; Suraj keeps the backend
