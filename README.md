@@ -1,291 +1,390 @@
-# PII Privacy Filter: redact personal data before it reaches an LLM
+# Privacy Gateway: redact personal data before it reaches an LLM
 
-A proof of concept for banks and insurers. A small **privacy filter runs inside the network**. Before a
-customer letter is sent to an LLM, it finds the personal data (names, phone numbers, PAN, Aadhaar, account
-numbers, IBANs, addresses and more) and swaps it for placeholders. The LLM answers using the placeholders,
-and the filter puts the real values back. The real values never leave the filter.
+A proof of concept (POC) by GenAI Protos for banks and insurers, built on **synthetic data only**.
+
+A privacy filter runs **inside the bank's network**. Before a customer letter goes to a large language
+model, the filter finds the personal data (names, addresses, dates of birth, PAN, Aadhaar, IBANs, account,
+card and phone numbers and more) and swaps each value for a placeholder. Only the placeholder text is sent
+to the LLM. When the reply comes back, the real values are put back in, for people allowed to see them.
 
 ```
-Before:    Dear Sir, I am Rajesh Kumar, PAN AKRPK4821M, Aadhaar 7394 2618 0533 ... account ending 4521 ...
-Sent out:  Dear Sir, I am [NAME_1], PAN [PAN_1], Aadhaar [AADHAAR_1] ... account ending [ACCT_1] ...
-LLM reply: Dear Mr./Ms. [NAME_1], ... the unauthorized debit from your account ending in [ACCT_1] ...
-Restored:  Dear Mr./Ms. Rajesh Kumar, ... the unauthorized debit from your account ending in 4521 ...
+Customer letter:  Dear Sir, I am Rajesh Kumar, PAN AKRPK4821M, call me on +91 98450 12763.
+Sent to the LLM:  Dear Sir, I am [NAME_1], PAN [PAN_1], call me on [PHONE_1].
+LLM reply:        Dear [NAME_1], we will call you on [PHONE_1] today.
+Restored reply:   Dear Rajesh Kumar, we will call you on +91 98450 12763 today.
 ```
 
-**The question the POC answers:** does a small local model catch enough personal data to sit in front of
-an LLM, and does it beat a plain rules-based approach? Missing one Aadhaar number is a leak, so the key
-measure is **recall**: how much of the personal data gets masked.
+**The question this POC answers:** can a small detector running locally catch personal data well enough
+to sit in front of an external LLM, and does it beat plain rules?
 
-All data in this repository is **synthetic**. No real customer data is used anywhere.
+Missing one Aadhaar number is a leak, while masking an order number by mistake only makes the answer
+slightly worse. So **recall** (how much personal data gets masked) is the main measure, and precision is a
+floor that must not drop too low. Every number below is broken down by identifier type and language in
+the full reports.
 
 ---
 
 ## Contents
 
-1. [Results](#results)
-2. [How it works](#how-it-works)
-3. [Quick start](#quick-start)
-4. [Using the demo](#using-the-demo)
-5. [API](#api)
-6. [Reproducing the evaluation](#reproducing-the-evaluation)
-7. [Configuration](#configuration)
-8. [Repository layout](#repository-layout)
-9. [Limitations](#limitations)
-10. [Documentation](#documentation)
+1. [Status at a glance](#status-at-a-glance)
+2. [Results](#results)
+3. [How it works](#how-it-works)
+4. [The product](#the-product)
+5. [Quick start](#quick-start)
+6. [Running the evaluation](#running-the-evaluation)
+7. [Safety rules and how they are enforced](#safety-rules-and-how-they-are-enforced)
+8. [API](#api)
+9. [Configuration](#configuration)
+10. [Tests and quality checks](#tests-and-quality-checks)
+11. [Dataset](#dataset)
+12. [Repository layout](#repository-layout)
+13. [Limitations and known issues](#limitations-and-known-issues)
+14. [Team and further documents](#team-and-further-documents)
+
+---
+
+## Status at a glance
+
+| Part | State |
+|---|---|
+| Four detection systems: **A** rules, **B** model, **C** hybrid, **D** hybrid + local LLM check | Built and evaluated on dev |
+| Placeholders, encrypted vault, restore with "invented" and "ambiguous" flags | Built |
+| Outbound check that blocks any identifier still visible | Built |
+| Hold for human review, review queue with audit | Built |
+| Restore role, restore audit, logs that never carry values | Built |
+| Product UI (live redaction, review queue, results, how it works) | Built |
+| Privacy run, review-layer curve, generated-data leak check | Built, run on dev |
+| Single final run on the sealed test split | Waiting for the leads (see [Results](#results)) |
+| Postgres vault, network isolation test, small-LLM-only system (B-LLM), round-trip quality study | Not built yet |
 
 ---
 
 ## Results
 
-Three detectors were compared on 2,000 synthetic letters in six languages. The **test split** (392 letters)
-uses sentence templates the rules were never written or tuned against, and it was run once with no tuning
-afterwards. CPU only (Intel i7-8665U, 8 threads, no GPU).
+All results below are on the **dev split**: 396 synthetic letters in six languages, CPU only (Intel
+i7-8665U, 8 threads, no GPU). Each number has a 95% confidence interval in
+[`docs/results/dev/report.md`](docs/results/dev/report.md).
 
-| | A · Rules | B · Small model | C · Hybrid |
+> **Read these as an upper bound.** The dev letters share sentence templates with the letters the rules
+> were written against. Letters in new wording are in the sealed test split. See
+> [About the test split](#about-the-test-split).
+
+### Headline numbers
+
+| | A · Rules | B · Model | C · Hybrid | D · Hybrid + LLM check |
+|---|---|---|---|---|
+| **Personal details masked** | 99.1% | 89.8% | **99.8%** | **99.8%** |
+| Names masked | 97.7% | 91.7% | **99.8%** | **99.8%** |
+| Addresses masked | 98.3% | 66.7% | 98.3% | 98.3% |
+| Precision (masks on real personal details) | 100.0% | 94.5% | 98.1% | 98.1% |
+| Letters with at least one detail not fully masked | 4.8% | 33.6% | **1.3%** | **1.3%** |
+| Time per letter (CPU) | 2 ms | 1.1 s | 1.1 s | 4.8 s |
+
+### What would actually have left the network
+
+The **privacy run** sends every dev letter through the real redacted path: the real tokeniser, the real
+hold logic, the real outgoing prompt and the real outbound check. A held letter or a blocked prompt never
+leaves. Every personal value in a letter is treated as a canary and searched for in what would be sent.
+
+| | A · Rules | B · Model | C · Hybrid | D · Hybrid + LLM check |
+|---|---|---|---|---|
+| **Personal values observed outbound** | 19 (names) | 30 | **0** | **0** |
+| Values left partly visible (for example a city with the street masked) | 1 | 7 | 2 | 4 |
+| Letters held for a human | 40% | 60% | 44% | **34%** |
+
+Source: [`docs/results/dev/privacy_run.md`](docs/results/dev/privacy_run.md).
+
+### Does the hybrid beat plain rules?
+
+Paired bootstrap, 1,000 resamples of letters, 95% interval:
+
+| Comparison | Names, exact spans | Names, characters covered | Addresses |
 |---|---|---|---|
-| **Masked recall** (value fully hidden) | 68.7% | 87.9% | **93.4%** |
-| Names | 35.3% | 88.9% | **89.9%** |
-| Letters with at least one leak | 83.7% | 38.8% | **23.7%** |
-| Precision | 97.9% | 94.5% | 96.5% |
-| Latency per letter | 1 ms | 470 ms | 471 ms |
+| C − A | **+1.7 points** (0.6 to 2.9) | **+2.1 points** (1.1 to 3.2) | no clear difference |
+| D − A | **+1.7 points** (0.6 to 2.9) | **+2.1 points** (1.1 to 3.2) | no clear difference |
 
-**What this shows**
+So the hybrid beats rules on names, with an interval that excludes zero. On addresses it does not.
 
-- **Rules only work on wording they have seen.** On the dev split (the wording they were tuned on) rules
-  reach 99.1%. On unseen wording they fall to 68.7%, mostly by missing names (35%) and partial account
-  numbers (41%).
-- **The small model generalises**, but it misses structured IDs that rules catch with checksums.
-- **The hybrid is best overall.** It reaches 100% on PAN, Aadhaar, IBAN, IFSC, UPI, phones, email, policy
-  and claim numbers, and on the German, French and Spanish national IDs.
-- **It is not safe as the only control yet.** 23.7% of test letters still leak at least one value. The weak
-  spots are Hindi in Devanagari (68% recall, about half the names missed) and partial account numbers in
-  unfamiliar phrasing (79%).
+### What the local LLM check (D) adds
 
-Full tables by identifier type and language, with 95% bootstrap confidence intervals, are in
-[`docs/results/test_results.md`](docs/results/test_results.md) and
-[`docs/results/dev_results.md`](docs/results/dev_results.md). Discussion and next steps are in
-[`docs/findings.md`](docs/findings.md).
+On dev, D sent 118 uncertain spans to the local Qwen model. It confirmed 117, unmasked 1, and failed on
+none. So D catches nothing that C misses. Its value is **review workload**: because confirmed spans are
+no longer "uncertain", D holds 34% of letters for a human instead of 44%, still with 0 values outbound. It
+costs about 4× the time per letter on CPU.
 
-**LLM round trip:** all 7 demo letters went through the local LLM (Qwen3.5-4B via Ollama). No real value
-appeared in any prompt or reply, no placeholders were invented, and every placeholder the LLM used was
-restored. It took 21–61 s per letter on CPU.
+### Where it is weakest
+
+- **Hindi in Devanagari**: 9.6% of Hindi letters still have a detail not fully masked under C and D (all
+  other languages: 0%). The model alone finds only 34% of Hindi names.
+- **Held share**: a third or more of letters are held for review, mostly because the synthetic letters
+  contain deliberate look-alike numbers (order and transaction numbers shaped like Aadhaar). The real
+  mix of such numbers is unknown.
+
+### About the test split
+
+The test split (392 letters) uses sentence templates the rules were never written against. Under the
+project rules it is scored **once**, after the pass marks are frozen (30 Nov). A run was made on 26 Nov
+with an earlier version of the code, before that freeze. It suggested that rules drop sharply on unseen
+wording (about 69% of details masked) while the hybrid holds up better. That run is **provisional**: the
+leads will decide whether it counts, and the code has changed since. Its tables are in
+[`docs/results/test_results.md`](docs/results/test_results.md).
 
 ---
 
 ## How it works
 
-![Architecture](docs/architecture/arch.svg)
-
 ```
-letter ─► normalise ─► detect (A | B | C) ─► placeholders ─► egress guard ─► LLM ─► reply with placeholders
-                                                  │                                        │
-                                   encrypted vault (AES-256-GCM, 24 h) ───────► restore ◄──┘
+                    INSIDE THE NETWORK                                          │  OUTSIDE (or local)
+                                                                                │
+ letter ─► normalise ─► detect ─► placeholders ─► hold? ─► outbound check ─────► LLM
+             │          A rules                │       │          │             │
+             │          B model                │       ▼          ▼             │
+             │          C hybrid               │   review     blocked           │
+             │          D hybrid + local LLM   │   queue                        │
+             │                                 ▼                                │
+             │                    encrypted vault (24 h)                         │
+             │                                 │                                │
+ restored reply ◄──── restore (restore role, audited) ◄──────── reply ◄─────────┘
 ```
 
 | Step | What it does | Code |
 |---|---|---|
-| Normalise | Unicode NFKC, removes zero-width characters, keeps an offset map back to the original text | `pipeline/normalise.py` |
-| **A · Rules** | Regex plus checksums (Verhoeff, Luhn, IBAN mod-97, ISO 7064, DNI mod-23, NIR key) plus cue words. A shape match whose checksum fails is still masked when a cue word is near ("fail closed") | `pipeline/rules.py` |
-| **B · Model** | [GLiNER multi-PII](https://huggingface.co/urchade/gliner_multi_pii-v1): mDeBERTa-v3, about 300M parameters, multilingual, zero-shot, CPU-only, runs offline | `pipeline/model.py` |
-| **C · Hybrid** | Rules for structured IDs, the model for names, addresses and dates of birth, merged by priority | `pipeline/detect.py` |
-| Placeholders | `[NAME_1]`, `[PAN_1]`, `[ACCT_1]` … The same value always gets the same placeholder within a request | `pipeline/tokenise.py` |
-| Vault | Per-request map, AES-256-GCM encrypted, 24 h expiry, in memory, never logged | `pipeline/vault.py` |
-| Egress guard | Re-scans the outgoing prompt and blocks the call if any structured ID is still visible | `pipeline/llm.py` |
-| LLM | Picked automatically, local first (see [Configuration](#configuration)) | `pipeline/llm.py` |
-| Restore | Puts values back. Accepts `[NAME_1]`, `NAME_1`, `[name 1]`. Flags placeholders the LLM invented and never guesses them | `pipeline/tokenise.py` |
+| Normalise | Unicode NFKC, removes zero-width characters, turns digits from any script (Devanagari ७३९४, full-width) into 0-9, and keeps an exact offset map back to the original | `pipeline/normalise.py` |
+| **A · Rules** | Patterns plus checksums (Verhoeff, Luhn, IBAN mod-97, ISO 7064, NIR key, DNI mod-23) plus cue words in six languages. An ID that fails its checksum is still masked when its shape is distinctive or a cue word is near | `pipeline/rules.py` |
+| **B · Model** | [GLiNER multi-PII](https://huggingface.co/urchade/gliner_multi_pii-v1) (mDeBERTa-v3 backbone, about 300M parameters, Apache-2.0), CPU only, offline, long letters split into chunks | `pipeline/model.py` |
+| **C · Hybrid** | Rules for structured IDs, the model for names, addresses and dates of birth, merged by priority and length | `pipeline/detect.py` |
+| **D · Hybrid + LLM check** | C, then model spans scored 0.50-0.85 go to a local Qwen3.5 model (Ollama) with 200 characters of context, thinking off, a fixed JSON schema. It can only unmask. A timeout, invalid JSON or unknown type keeps the mask | `pipeline/escalate.py` |
+| Placeholders | `[NAME_1]`, `[PAN_1]`, `[ACCT_1]`, `[PHONE_1]` … The same value gets the same placeholder. Placeholder-like text already in the letter is never reused | `pipeline/tokenise.py` |
+| Vault | Placeholder map per request, AES-256-GCM encrypted, 24 h expiry, in memory, never logged | `pipeline/vault.py` |
+| Hold | Holds a letter for a human if a model span is uncertain, something personal-looking is still visible after redaction, a Hinglish name was found with low confidence, or an ID-shaped number fails its checksum with no cue | `pipeline/hold.py` |
+| Outbound check | Re-scans the exact outgoing prompt; any identifier still visible blocks the call | `pipeline/llm.py` |
+| LLM | Local first: Ollama Qwen3.5, then llama.cpp, then an offline stub. Gemini only on request and only with `SYNTHETIC_ONLY=true` | `pipeline/llm.py` |
+| Restore | Puts values back for the restore role only, with an audit row. Accepts `[NAME_1]`, `NAME_1`, `[name 1]`, `[ NAME-1 ]`. Placeholders the model invented (`[DATE_1]`) or without a number (`[NAME]`) are flagged, never guessed | `pipeline/tokenise.py`, `api/` |
+| Gateway | Contract endpoints, roles, restore and review audit, one error format that never echoes the input, logging through an allow-list | `api/` |
 
-**Covered identifiers (18 types):** name, address, date of birth · India: PAN, Aadhaar, IFSC, UPI ID,
-mobile · EU: IBAN, German tax ID, French NIR, Spanish DNI/NIE, phone · both: card number, email, account
-number (including partial ones such as "account ending 4521"), policy number, claim number.
+**Identifiers covered (18 types).** Name, address, date of birth. India: PAN, Aadhaar, IFSC, UPI ID,
+mobile. EU: IBAN, German tax ID, French social security number (NIR), Spanish DNI/NIE, phone. Both: card
+number, email, account number (including partial ones such as "account ending 4521"), policy number,
+claim number.
 
-**Languages:** English, Hindi (Devanagari), Hinglish (romanised Hindi), German, French, Spanish.
+**Languages.** English, Hindi (Devanagari), Hinglish (romanised Hindi), German, French, Spanish. Hindi
+and Hinglish are always reported as separate rows.
+
+---
+
+## The product
+
+The gateway serves a React UI on <http://localhost:8000>.
+
+- **Live redaction.** Pick a synthetic sample letter (or edit one) and a system, A to D, then run it. An
+  animated pipeline shows each step and where the network boundary is. Four linked panels show the
+  original letter with every detail highlighted, the text sent to the LLM, the LLM's reply and the
+  restored reply. Hover over any detail to see its type, which detector found it, its confidence and
+  whether its checksum passed. A table below lists every placeholder.
+- **Case officer and viewer.** The switch at the top right signs you in as one of two demo roles. A case
+  officer (restore role) sees the restored reply, and every restore is audited. A viewer can use the LLM
+  but never gets real values back: the restored panel stays locked.
+- **Review queue.** Held letters wait here. A reviewer can unmask a wrong highlight, select missed text to
+  mask it, then approve and send, or reject. Every action goes to an audit trail that never contains
+  values.
+- **Results.** The dev results: headline numbers per system, hybrid versus rules, what would have left
+  the network, share of details masked per type with intervals (chart or table), and a per-language view.
+- **How it works.** The flow, the guarantees and the limitations.
 
 ---
 
 ## Quick start
 
-Requirements: Linux or macOS, Python 3.11 or 3.12, [uv](https://docs.astral.sh/uv/), about 3 GB of free
-disk space, and [Ollama](https://ollama.com) for the LLM step (optional; without it the demo uses an
-offline stub).
+**You need:** Python 3.11 or 3.12, [uv](https://docs.astral.sh/uv/), Node 20+ (for the UI), about 3 GB of
+disk, and [Ollama](https://ollama.com) for the LLM step. Without Ollama the demo uses an offline stub and
+says so.
 
 ```sh
-git clone -b suraj git@github.com:sahanagenai0630/PII-REDACTION.git
+git clone https://github.com/sahanagenai0630/PII-REDACTION.git
 cd PII-REDACTION
-make setup                 # Python dependencies (CPU-only PyTorch)
-make model                 # downloads the detector model once (~1.1 GB); afterwards it runs offline
-ollama pull qwen3.5:4b     # the local LLM (~3.4 GB), one time
-make demo                  # opens the API and UI on http://localhost:8000
+uv sync --locked --all-groups          # Python dependencies (CPU-only PyTorch)
+uv run python -c "from gliner import GLiNER; GLiNER.from_pretrained('urchade/gliner_multi_pii-v1')"
+                                       # the detector model, once (about 1.1 GB); afterwards it runs offline
+ollama pull qwen3.5:4b                 # the local LLM, once; on small CPUs qwen3.5:2b also works
+uv run python scripts/demo.py          # builds the UI on first run, then serves http://localhost:8000
 ```
 
-Then open <http://localhost:8000>.
+With `make` (Linux, macOS, or Windows with make installed) the same steps are `make setup`, `make model`
+and `make demo`.
 
-`make test` runs the 125 unit, contract and API tests. They need no model and no network.
+`scripts/demo.py` starts the gateway on the real pipeline with `DEMO_MODE=true`. It generates new keys for
+the two demo roles at every start and hands them to the page only on localhost.
 
 ---
 
-## Using the demo
+## Running the evaluation
 
-**Live demo tab**
+| Command | What it does | Output |
+|---|---|---|
+| `uv run python -m evaluation.run --split dev --systems ABCD` | Scores the four systems (about 35 min on CPU, mostly system D) and saves every prediction | `docs/results/dev_results.*`, `runs/dev/{A,B,C,D}.jsonl` |
+| `make report SPLIT=dev` | Full report: strict, lenient and character recall, precision, 95% intervals, pass-mark groups, C − A and D − A | `docs/results/dev/report.*` |
+| `make review-curve SPLIT=dev` | Share of letters held versus leaks a reviewer would catch, at several thresholds | `docs/results/dev/review_curve_*` |
+| `uv run python -m eval.privacy_run --split dev` | What would leave the network on the redacted path | `docs/results/dev/privacy_run.*` |
+| `uv run python -m eval.data_check --splits train,dev` | Checksum-valid IDs in a letter that are not labelled (currently 0 of 1,608 letters) | printed |
+| `uv run python -m eval.label_review sample --splits train,dev --n 200` | Sample sheet for the human label review | `data/scratch/label_review/` |
 
-1. Pick a sample letter (English, Hindi, Hinglish, German, French, Spanish, plus a hard case with OCR
-   noise and a split Aadhaar) or paste your own synthetic text.
-2. Pick the detector: **C · Hybrid** (default), **B · Model** or **A · Rules**.
-3. Pick the LLM task: draft a reply, summarise, or classify intent.
-4. Click **Redact → ask LLM → restore**. Four panels show:
-   1. the detected personal data, highlighted (hover for type, source and confidence);
-   2. the prompt that goes to the LLM, with placeholders only, and the egress guard result;
-   3. the LLM reply, still with placeholders;
-   4. the restored reply, with the real values back.
-5. The table below the panels lists every placeholder, its value, which detector found it, its confidence,
-   and whether a checksum passed. The pills under panel 1 show how many spans A, B and C each found.
+Every evaluation command refuses the test split unless `ALLOW_TEST_SPLIT=G3` is set **and** gate G2 is
+marked passed in `TRACKER.md`. The dataset generator refuses to overwrite `data/splits/test.jsonl`.
 
-**Detect only** skips the LLM and returns instantly.
+**Metrics.** Never one average: everything is per identifier type and per language.
 
-**Evaluation tab:** the result tables for the test and dev splits, with bars, confidence intervals, a
-per-language view and examples of what each system missed.
+| Metric | Meaning |
+|---|---|
+| Details masked (primary) | the value is fully covered by masks of any type, so it did not leak |
+| Strict recall | same start, end and type |
+| Lenient recall | overlaps a mask of the same type |
+| Character recall | share of the value's characters covered by any mask |
+| Precision | share of masks that overlap a real personal detail |
+| Letters with a leak | letters with at least one must-mask detail not fully covered |
+| False masking | masked characters outside every personal detail |
+
+Intervals: bootstrap over letters, 1,000 resamples, fixed seed. Rows with fewer than 50 examples are
+marked low confidence.
+
+---
+
+## Safety rules and how they are enforced
+
+| Rule | How the code enforces it |
+|---|---|
+| No real personal data | All letters come from the generator; IDs are synthetic but checksum-valid. `eval/data_check.py` looks for unlabelled IDs |
+| The test split stays sealed until the final run | One guard (`eval/guard.py`) used by every loader; the generator will not overwrite it; its SHA-256 is committed |
+| Logs never carry values | `api/safe_log.py` keeps only allow-listed fields (ids, types, counts, timings); a test checks that no letter value reaches the logs |
+| Fail closed | Checksum failures with a distinctive shape stay masked; D keeps the mask on any LLM failure; uncertain letters are held |
+| Only placeholders leave | The outbound check re-scans the exact prompt and blocks on any identifier, including shape-only ones |
+| Gemini only with synthetic data | Refused unless `SYNTHETIC_ONLY=true` |
+| Restore is privileged | Restore role only (403 otherwise); every restore and review action writes an audit row without values |
 
 ---
 
 ## API
 
-FastAPI, documented at <http://localhost:8000/docs>.
+Interactive docs at <http://localhost:8000/docs>. Callers send `X-API-Key`; with no key a caller is
+anonymous (may redact, never gets values back). Keys and roles come from `GATEWAY_API_KEYS` in
+`.env.secrets` as `key:caller:role`.
 
 | Endpoint | Body | Returns |
 |---|---|---|
-| `POST /api/redact` | `{"text", "system": "A"\|"B"\|"C", "lang"?}` | `request_id`, `redacted_text`, `spans` (offsets, type, source, score, placeholder) |
-| `POST /api/restore` | `{"request_id", "text"}` | `restored_text`, `restored`, `unrestored`, `invented` |
-| `POST /api/roundtrip` | `{"text", "system", "task", "lang"?}` | everything above, plus `llm_reply`, `provider`, `restored_text`; `blocked: true` if the egress guard stopped it |
-| `GET /api/health` | | detector model, the LLM in use, vault size |
-| `GET /api/samples` | | demo letters |
-| `GET /api/results` | | evaluation results for dev and test |
+| `POST /redact` | `{text, system: "A"\|"B"\|"C"\|"D", lang_hint?, group_id?}` | `request_id`, `redacted_text`, `spans` (with placeholders), `held`, `hold_reasons` |
+| `POST /restore` | `{request_id, text}` (restore role) | `restored_text`, `restored`, `unrestored`, `invented`, `ambiguous` |
+| `POST /roundtrip` | `{text, system, task: "summarise"\|"classify_intent"\|"draft_reply"}` | every stage; the restored text only for the restore role. A held letter returns 409 and is not sent |
+| `GET /health` | | detector, model, Ollama, vault and proxy status |
+| `GET /review/queue`, `POST /review/{id}`, `GET /review/audit` | (restore role) | held letters; approve, reject, unmask or mark missed; the audit trail |
+| `GET /demo/info`, `/demo/samples`, `/demo/results` | | live LLM and model, sample letters, dev results |
 
-`lang` is one of `en`, `hi`, `hi-Latn`, `de`, `fr`, `es`; it is guessed if left out. `task` is one of
-`draft_reply`, `summarise`, `classify_intent`. Error responses never echo the input text.
+Errors are always `{"error": {"code", "message"}}` and never contain the input text. Letters that share
+one prompt can pass the same `group_id`, so `[NAME_1]` can never mean two people.
 
 ```sh
-curl -s localhost:8000/api/redact -H 'Content-Type: application/json' \
+curl -s localhost:8000/redact -H "Content-Type: application/json" \
   -d '{"text":"I am Rajesh Kumar, PAN AKRPK4821M","system":"C"}'
 ```
 
 ---
 
-## Reproducing the evaluation
-
-```sh
-make data              # regenerate 2,000 letters (seed 42) into data/splits/; the test hash must match
-make eval SPLIT=dev    # A, B and C on the dev split, about 4 min on CPU
-make eval SPLIT=test   # the sealed test split; run once and don't tune afterwards
-```
-
-Outputs go to `docs/results/<split>_results.{md,json}` and appear in the UI's Evaluation tab.
-The test split's SHA-256 is committed in `data/splits/test.sha256` (`efe84a67e9d55c4d…`).
-
-**Metrics.** Every metric is reported per identifier type and per language, never as one average.
-
-| Metric | Meaning |
-|---|---|
-| Masked recall (primary) | the gold value is fully covered by placeholders of any type, so it did not leak |
-| Typed recall | overlaps a predicted span of the same type |
-| Strict recall | exact offsets and type |
-| Character recall | share of sensitive characters masked |
-| Precision | predicted spans that overlap some gold value |
-| Letter leak rate | share of letters with at least one value not fully masked |
-
-95% bootstrap confidence intervals resample letters. Cells with fewer than 50 entities are flagged as low
-confidence.
-
-**Dataset.** 2,000 letters: complaints, claims, detail updates, disputes, mail threads, chat messages and
-forwarded mails, with exact character offsets for every value. Names and addresses come from Faker per
-locale; IDs are fake but checksum-valid. 35% of letters carry hard cases: IDs split by spaces, hyphens or
-line breaks, OCR noise, lowercase IDs, initials and honorifics, third parties (spouse, nominee), names that
-are common words, addresses without postcodes, and 12-digit reference numbers that look like Aadhaar.
-See [`docs/dataset_card.md`](docs/dataset_card.md).
-
----
-
 ## Configuration
 
-Settings go in `.env` and secrets go in `.env.secrets`. Both are ignored by git; see `.env.example`.
-
-**LLM.** The gateway picks the LLM itself, local first (`LLM_PROVIDER=auto`):
-
-1. **Ollama with `qwen3.5:4b`** (default). Ollama runs as a system service and loads the model on demand:
-   no API keys, quotas or rate limits.
-2. **llama.cpp `llama-server`** with any GGUF, if Ollama is not running:
-   `make llm LLAMA_SERVER=/path/to/llama-server LLM_GGUF=/path/to/model.gguf`.
-3. **Offline stub** if no local LLM is up. The UI labels it clearly.
-
-Gemini is never picked automatically. Opt in with `LLM_PROVIDER=gemini` and `GEMINI_API_KEY` in
-`.env.secrets`. In testing the free tier hit its quota (429) and "high demand" errors (503).
-
-Why `qwen3.5:4b` (bake-off on the Hindi and Spanish demo letters, CPU):
-
-| Model | Time per reply | Result |
-|---|---|---|
-| llama.cpp Qwen3-1.7B Q4_K_M | 8–11 s | replied in English; rewrote the Hindi letter as the customer |
-| Ollama Qwen3.5-0.8B | 10–15 s | right language, but wrote as the customer |
-| **Ollama Qwen3.5-4B** | 26–65 s | right language, written as the bank, placeholders kept |
+Settings go in `.env` and secrets in `.env.secrets` (both git-ignored; see `.env.example`).
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `LLM_PROVIDER` | `auto` | `auto`, `ollama`, `llamacpp`, `stub` or `gemini` |
-| `OLLAMA_MODEL` | `qwen3.5:4b` | use `qwen3.5:0.8b` for faster but weaker replies |
-| `OLLAMA_URL` | `http://127.0.0.1:11434` | |
-| `LLAMACPP_URL` | `http://127.0.0.1:8081` | |
-| `LLM_MAX_TOKENS` | `350` | reply length cap |
-| `GEMINI_MODEL` | `gemini-3.8-flash` | with fallbacks on 429/503 |
-| `PII_MODEL_ID` | `urchade/gliner_multi_pii-v1` | detector model |
-| `PII_MODEL_THRESHOLD` | `0.35` | detector confidence threshold |
-| `VAULT_KEY` | random per start | 64 hex chars to keep the vault key across restarts |
-| `VAULT_TTL_SECONDS` | `86400` | vault expiry |
+| `DETECTOR_MODE`, `PROXY_MODE` | `stub` | `pipeline` runs the real detector and LLM (`scripts/demo.py` sets this) |
+| `DEMO_MODE` | off | `true` creates the two demo roles and serves their keys to localhost only |
+| `GATEWAY_API_KEYS` | none | `key:caller:role` entries; roles `redact` or `restore` |
+| `SYNTHETIC_ONLY` | `true` in `.env.example` | must be `true` before Gemini can be used |
+| `LLM_PROVIDER` | `auto` | `auto` (Ollama, then llama.cpp, then stub), `ollama`, `llamacpp`, `stub` or `gemini` |
+| `OLLAMA_MODEL` | `qwen3.5:4b` | if not installed, the closest installed Qwen3.5 is used (2b on small CPUs) |
+| `PII_MODEL_ID`, `PII_MODEL_THRESHOLD` | `urchade/gliner_multi_pii-v1`, `0.35` | detector model and its threshold |
+| `ESCALATE_LOW`, `ESCALATE_HIGH` | `0.50`, `0.85` | the band system D sends to the local LLM |
+| `HOLD_LOW`, `HOLD_HIGH` | `0.50`, `0.70` | the uncertain band that holds a letter (proposed from the dev review curve, frozen at G2) |
+| `VAULT_KEY`, `VAULT_TTL_SECONDS` | random per start, `86400` | vault key (64 hex characters) and expiry |
 
-Run with `HF_HUB_OFFLINE=1` (the Make targets do this) so the detector never reaches the internet.
+At runtime the detector runs with `HF_HUB_OFFLINE=1`, so it never reaches the internet.
+
+---
+
+## Tests and quality checks
+
+```sh
+uv run pytest                                   # 342 tests: unit, contract, gateway, evaluation; no model or network needed
+uv run ruff check . && uv run ruff format --check .
+uv run mypy --strict contracts idformats api eval pipeline
+cd ui && npm test && npm run build              # UI tests (code-point highlighting, placeholders) and type-checked build
+```
+
+`make test` and `make lint` run the Python checks; CI runs them on every push. The product UI was also
+walked through in headless Chrome at desktop and phone widths with no console errors.
+
+---
+
+## Dataset
+
+2,000 synthetic letters (train 1,212, dev 396, test 392) in six languages and seven document types, with
+exact character offsets for every value. Names and addresses come from Faker per locale; IDs are
+checksum-valid but belong to nobody. 35% of letters carry hard cases: split IDs, OCR noise, lowercase
+IDs, initials and honorifics, third parties, names that are common words, addresses without postcodes,
+and look-alike numbers. Test letters use their own sealed templates. Details and known gaps are in
+[`docs/dataset_card.md`](docs/dataset_card.md).
 
 ---
 
 ## Repository layout
 
 ```
-app/              FastAPI gateway (main.py) and the single-page UI (static/)
-pipeline/         normalise, rules (A), model (B), detect + merge (C), tokenise/restore, vault, llm
-idformats/        generators and validators: india.py, eu.py, internal.py (account/policy/claim formats)
-datagen/          synthetic letter generator, main templates and sealed test-only templates
-evaluation/       scorer and report generator (run.py)
-contracts/        shared Pydantic contracts: spans, entity types, placeholder labels, dataset records
-data/splits/      train/dev/test JSONL (committed) and the test hash
-docs/             findings, dataset card, results, contracts, explain-back, architecture, project brief
-tests/            unit, contract and API tests
-ui/               earlier React prototype (preview mode); the demo now lives in app/static/
+api/            gateway: contract endpoints, roles, audit, safe logging, product and review endpoints
+pipeline/       normalise, rules (A), model (B), detect and merge (C), escalate (D), tokenise and restore,
+                vault, hold, LLM adapter with the outbound check
+idformats/      ID generators and validators: india.py, eu.py, internal.py (account, policy, claim)
+contracts/      shared Pydantic contracts: spans, entity types, placeholder labels, dataset records, API
+datagen/        synthetic letter generator and templates (main and sealed test-only)
+evaluation/     run.py: scores the systems and saves predictions
+eval/           report, bootstrap, pass marks, review curve, privacy run, data check, label review, guard
+ui/             the product UI (React, TypeScript, Vite)
+app/            the earlier single-page demo (make demo-lite)
+data/splits/    train, dev and test JSONL (committed) and the test hash
+docs/           results, dataset card, contracts, findings, architecture, project brief
+tests/          unit, contract, gateway and evaluation tests
+scripts/        demo.py (start the product), status.py (tracker status)
 ```
 
 ---
 
-## Limitations
+## Limitations and known issues
 
-- **Synthetic data only.** The results are not a claim about real traffic. Real letters need validation in
-  a client-controlled environment.
-- Placeholders are reversible, so the placeholder map is still **personal data under GDPR and the DPDP
-  Act**. The vault is part of the design, not a compliance claim.
-- **Indirect identifiers** (job title plus town, rare events) are out of scope.
-- The test templates were written by the same team that wrote the rules. They are a fair check of unseen
-  wording, not of truly independent text.
-- Not built yet from the original plan: escalation of uncertain spans to a local LLM (system D), the
-  small-LLM-only detector (B-LLM), the human review hold, the Postgres vault with audit, the network
-  isolation test, the round-trip utility study, and the robustness perturbation sets.
-  See [`docs/findings.md`](docs/findings.md).
+- **All data is synthetic.** Results are not evidence of performance on real traffic. Real letters are
+  longer, messier and less evenly mixed.
+- **Placeholders are still personal data under GDPR** (and the DPDP Act), because the vault can reverse
+  them. The encrypted vault is a design choice, not a compliance claim.
+- **Indirect identifiers are out of scope.** A rare job title plus a small town can identify someone
+  without any labelled detail.
+- **Drift.** New ID formats or new letter types need re-testing before anyone relies on these numbers.
+- **Dev numbers are optimistic**, because the rules were written against the same templates. The sealed
+  test split is the fair measure and is still to be run under the final rules.
+- **The vault lives in memory.** The planned design is Postgres with per-value encryption and an expiry
+  job; restore and review audits are in memory too.
+- **Not built yet:** network isolation test, small-LLM-only system (B-LLM), round-trip quality study,
+  robustness sets (spelled-out digits, script mixing).
+- **Dataset gaps found while building:** account numbers are never 10 digits, so the "account number
+  shaped like a mobile number" case is fixed in code but not measured; 5 of 101 German tax IDs in train
+  and dev break the official digit-repetition rule (they are still masked, as shape-only).
+- **Speed:** on a laptop CPU the local LLM takes 20-60 s per reply and system D about 5 s per letter.
 
 ---
 
-## Documentation
+## Team and further documents
+
+Built by Sahana Ganeshvel and Suraj Surve, reviewed by Prajakta and Siddhant (GenAI Protos).
 
 | Document | What |
 |---|---|
-| [`docs/findings.md`](docs/findings.md) | results, what leaks, residual risk, next steps |
-| [`docs/dataset_card.md`](docs/dataset_card.md) | how the synthetic data was made, counts, known gaps |
-| [`docs/results/`](docs/results/) | full result tables (Markdown and JSON) |
+| [`docs/results/dev/report.md`](docs/results/dev/report.md) | full dev results with intervals |
+| [`docs/results/dev/privacy_run.md`](docs/results/dev/privacy_run.md) | what would have left the network |
+| [`docs/dataset_card.md`](docs/dataset_card.md) | how the data was made, counts, known gaps |
 | [`docs/contracts.md`](docs/contracts.md) | span, entity, placeholder and API contracts |
-| [`docs/explain_back.md`](docs/explain_back.md) | one letter traced through every stage, with real output |
-| [`docs/architecture/arch.svg`](docs/architecture/arch.svg) | architecture as built |
-| [`docs/project_brief.md`](docs/project_brief.md) | the original plan, with an as-built status section |
 | [`LICENSES.md`](LICENSES.md) | licences of the models and key dependencies |
 | [`TRACKER.md`](TRACKER.md) | tasks, gates, decisions, changelog |
