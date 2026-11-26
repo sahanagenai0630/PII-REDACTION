@@ -1,10 +1,14 @@
 # Explain-back: PII redaction before LLM (P0-06)
 
-For Prajakta and Siddhant · Sahana and Suraj · 23 Nov 2026 · **Nothing here is built or measured yet. This is the expected behaviour we are asking you to confirm.**
+For Prajakta and Siddhant · Sahana and Suraj · first written 23 Nov 2026 as *expected* behaviour ·
+**updated 26 Nov 2026 with real output from the build** (system C, local LLM Qwen3.5-4B via Ollama).
 
-**In one line:** a filter inside the network finds personal data in a customer letter, swaps it for placeholders, sends only the placeholder version to the external LLM, and puts the real values back into the reply for an authorised user. The POC measures how much personal data it catches (recall), by ID type and language, and whether a small local model beats plain rules.
+**In one line:** a filter inside the network finds personal data in a customer letter, swaps it for
+placeholders, sends only the placeholder version to the LLM, and puts the real values back into the reply.
+The POC measures how much personal data it catches (recall) by ID type and language, and whether a small
+local model beats plain rules.
 
-## 1. Input: one synthetic complaint (all values made up; the Aadhaar has a valid checksum only)
+## 1. Input: one synthetic complaint (all values made up)
 
 ```
 Dear Sir,
@@ -12,21 +16,26 @@ I am Rajesh Kumar, PAN AKRPK4821M, Aadhaar 7394 2618 0533. Rs 45,000 was debited
 Mera naam Rajesh Kumar hai, please meri patni Sunita ji ko bhi +91 98450 12763 par call karein.
 ```
 
-## 2. Detected spans (expected, system C)
+## 2. Detected spans (actual output, system C)
 
-| Text | Type | Offsets | Found by | Note |
-|---|---|---|---|---|
-| Rajesh Kumar | NAME | 15–27 | model | |
-| AKRPK4821M | PAN | 33–43 | rules | pattern + holder-type check passes |
-| 7394 2618 0533 | AADHAAR | 53–67 | rules | Verhoeff checksum passes |
-| 4521 | ACCOUNT_NO | 114–118 | rules | partial ID: cue "account ending" + digits |
-| Rajesh Kumar | NAME | 158–170 | model + "mera naam" cue | same person → same placeholder |
-| Sunita | NAME | 194–200 | model | Hinglish third party; likely an uncertain span (system D asks the local LLM) |
-| +91 98450 12763 | PHONE_IN | 211–226 | rules | |
+| Text | Type | Offsets | Found by | Score | Note |
+|---|---|---|---|---|---|
+| Rajesh Kumar | NAME | 15–27 | model | 1.00 | |
+| AKRPK4821M | PAN | 33–43 | rules | 0.98 | pattern and holder-type check pass |
+| 7394 2618 0533 | AADHAAR | 53–67 | rules | 0.80 | Verhoeff checksum **fails**; masked anyway because "Aadhaar" is right before it (`validated: false`, fail closed) |
+| 4521 | ACCOUNT_NO | 114–118 | rules | 0.85 | partial ID: cue "account ending" plus digits |
+| Rajesh Kumar | NAME | 158–170 | model | 1.00 | same person, so same placeholder |
+| Sunita | NAME | 194–200 | model | 0.88 | Hinglish third party; "ji" left visible |
+| +91 98450 12763 | PHONE_IN | 211–226 | rules | 0.90 | |
 
-Kept visible on purpose: **Rs 45,000** and **3 Nov**. The LLM needs them, and they don't identify anyone on their own.
+All offsets match what we predicted on 23 Nov. Rules alone (A) find the same 7 spans in this letter
+because it uses phrasing they were written for. On unseen phrasing they miss far more (see
+[findings.md](findings.md)).
 
-## 3. Redacted text (the only thing that leaves the network)
+Kept visible on purpose: **Rs 45,000** and **3 Nov**. The LLM needs them, and they don't identify anyone
+on their own.
+
+## 3. Redacted text (the only thing that goes to the LLM)
 
 ```
 Dear Sir,
@@ -34,28 +43,54 @@ I am [NAME_1], PAN [PAN_1], Aadhaar [AADHAAR_1]. Rs 45,000 was debited from my a
 Mera naam [NAME_1] hai, please meri patni [NAME_2] ji ko bhi [PHONE_1] par call karein.
 ```
 
+Before sending, the egress guard re-scanned this text for PAN, Aadhaar, card, IBAN, phone and similar
+shapes and found none.
+
 ## 4. LLM reply (task: draft a reply; the model only ever sees placeholders)
 
-```
-Dear [NAME_1], we have raised a dispute for the Rs 45,000 debit on your account ending [ACCT_1]. We will call you and [NAME_2] ji on [PHONE_1] within two working days.
-```
-
-## 5. Restored reply (only for callers with the restore role; every restore is audited)
+Actual reply from Qwen3.5-4B, running locally:
 
 ```
-Dear Rajesh Kumar, we have raised a dispute for the Rs 45,000 debit on your account ending 4521. We will call you and Sunita ji on +91 98450 12763 within two working days.
+Dear Mr./Ms. [NAME_1],
+
+Thank you for bringing this matter to our attention regarding the unauthorized debit of Rs 45,000 from
+your account ending in [ACCT_1] on November 3rd. We sincerely apologize for any inconvenience caused and
+are currently investigating the transaction with priority.
+
+As requested, we will place a call to your wife at [PHONE_1]. ...
+
+Sincerely,
+[Bank Name] Customer Service Team
 ```
 
-Callers without the role get the step 4 version. A placeholder the LLM made up (e.g. `[NAME_3]`) is flagged, never guessed. The real values sit in an encrypted local vault for 24 hours.
+## 5. Restored reply
 
-## 6. The four systems we compare (same pipeline, only detection changes)
+```
+Dear Mr./Ms. Rajesh Kumar,
 
-- **A. Rules:** patterns + checksums. Expected to catch PAN, Aadhaar, phone and the partial account number here, and to miss most names (it may catch the one after "mera naam"). **B. Model:** a small local NER model alone.
-- **C. Hybrid:** rules for IDs, model for names, addresses and DOB, merged (the table above).
-- **D. Hybrid + escalation:** C, plus a local Qwen3.5-4B second opinion on uncertain spans such as "Sunita ji". If it fails or is unsure, the span stays masked.
+Thank you for bringing this matter to our attention regarding the unauthorized debit of Rs 45,000 from
+your account ending in 4521 on November 3rd. ...
 
-## Please confirm
+As requested, we will place a call to your wife at +91 98450 12763. ...
+```
 
-1. Is this the right understanding of the POC: recall by ID type and language, A to D, synthetic letters, real data never leaves?
-2. Placeholder style `[ACCT_1]`, `[PHONE_1]` (following the brief), and partial IDs such as "account ending 4521" counted as must-mask?
-3. Amounts and ordinary dates stay visible; only dates of birth are masked?
+Restore report: `[NAME_1]`, `[ACCT_1]` and `[PHONE_1]` were restored, and no placeholders were invented.
+`[Bank Name]` is the LLM's own filler, not one of our placeholders, so it is left as is. A placeholder the
+LLM made up, such as `[NAME_3]`, is flagged and never guessed. The real values sit in an encrypted
+in-memory vault for 24 hours.
+
+## 6. The systems
+
+- **A. Rules** (built): patterns, checksums and cue words.
+- **B. Model** (built): GLiNER multi-PII, a small multilingual NER model, alone.
+- **C. Hybrid** (built): rules for IDs, the model for names, addresses and DOB, merged (the table above).
+- **D. Hybrid + escalation** (not built): C plus a local Qwen3.5-4B second opinion on uncertain spans such
+  as "Sunita ji". Qwen3.5-4B is already running locally as the round-trip LLM.
+
+## Still to confirm with the leads
+
+1. Pass marks per identifier type (project brief §9), now that real numbers exist.
+2. Whether a human review hold for uncertain letters should be built next. Recommended: test-split leak
+   rate is 23.7% of letters for C.
+3. Placeholder style `[ACCT_1]`, `[PHONE_1]`, and partial IDs such as "account ending 4521" counted as
+   must-mask. Both are implemented this way.
