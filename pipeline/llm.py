@@ -1,6 +1,12 @@
-"""External LLM adapter: Gemini (google-genai) with an offline stub fallback.
+"""LLM adapter with three providers; only placeholder text ever reaches any of them.
 
-Only placeholder text ever reaches this module. Before every call an egress
+  local   llama.cpp `llama-server` (OpenAI-compatible API) running a quantized GGUF,
+          e.g. Qwen3-1.7B-Instruct Q4_K_M, on this machine (default)
+  gemini  Google Gemini via google-genai (external; synthetic data only)
+  stub    deterministic offline reply, for tests and CI
+
+The redaction still matters with a local LLM: in production the "LLM" may be any
+external endpoint, and the egress guard is the same either way. Before every call an egress
 guard re-scans the outgoing prompt with the rules detector; if any structured ID
 is still visible the call is blocked (fail closed).
 """
@@ -9,10 +15,26 @@ from __future__ import annotations
 
 import os
 import re
+import time
+
+import httpx
 
 from pipeline import rules
 
-GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+LLM_PROVIDER = os.environ.get("LLM_PROVIDER", "local")
+LOCAL_LLM_URL = os.environ.get("LOCAL_LLM_URL", "http://127.0.0.1:8081")
+LOCAL_LLM_TIMEOUT = float(os.environ.get("LOCAL_LLM_TIMEOUT", "180"))
+PROVIDERS = ("local", "gemini", "stub")
+
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
+# Tried in order when the main model is overloaded (503) or rate-limited (429).
+FALLBACK_MODELS = [
+    m.strip()
+    for m in os.environ.get("GEMINI_FALLBACK_MODELS", "gemini-3.7-flash,gemini-3.5-flash,gemini-flash-latest").split(
+        ","
+    )
+    if m.strip()
+]
 
 SYSTEM_PROMPT = (
     "You are an assistant for a bank / insurance customer-service team. "
@@ -79,20 +101,79 @@ def _stub(task: str, prompt: str) -> str:
     )
 
 
-def complete(task: str, redacted_text: str, use_stub: bool = False) -> tuple[str, str]:
-    """Return (reply, provider). The egress guard runs first; raises EgressBlocked on a leak."""
-    instruction = TASKS.get(task, TASKS["draft_reply"])
-    prompt = f'{instruction}\n\nCustomer letter:\n"""\n{redacted_text}\n"""'
-    egress_guard(prompt)
-    if use_stub or not gemini_available():
-        return _stub(task, redacted_text), "stub (offline)"
+def local_available() -> bool:
+    try:
+        return httpx.get(f"{LOCAL_LLM_URL}/health", timeout=1.5).status_code == 200
+    except httpx.HTTPError:
+        return False
+
+
+def local_model_name() -> str | None:
+    try:
+        data = httpx.get(f"{LOCAL_LLM_URL}/v1/models", timeout=1.5).json().get("data", [])
+        return data[0]["id"] if data else None
+    except (httpx.HTTPError, ValueError, KeyError):
+        return None
+
+
+_THINK_RE = re.compile(r"<think>.*?</think>\s*", re.S)
+
+
+def _local(prompt: str) -> tuple[str, str]:
+    resp = httpx.post(
+        f"{LOCAL_LLM_URL}/v1/chat/completions",
+        json={
+            "messages": [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": prompt}],
+            "temperature": 0.3,
+            "max_tokens": 400,
+            # Qwen3: answer directly, no thinking block
+            "chat_template_kwargs": {"enable_thinking": False},
+        },
+        timeout=LOCAL_LLM_TIMEOUT,
+    )
+    resp.raise_for_status()
+    j = resp.json()
+    text = _THINK_RE.sub("", j["choices"][0]["message"].get("content") or "").strip()
+    return text, f"local:{j.get('model') or local_model_name() or 'llama.cpp'}"
+
+
+def _gemini(prompt: str) -> tuple[str, str]:
     from google import genai
     from google.genai import types
 
     client = genai.Client(api_key=os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY"))
-    resp = client.models.generate_content(
-        model=GEMINI_MODEL,
-        contents=prompt,
-        config=types.GenerateContentConfig(system_instruction=SYSTEM_PROMPT, temperature=0.3),
-    )
-    return (resp.text or "").strip(), f"gemini:{GEMINI_MODEL}"
+    config = types.GenerateContentConfig(system_instruction=SYSTEM_PROMPT, temperature=0.3)
+    last_err: Exception | None = None
+    # Only the already-redacted prompt is ever retried or sent to a fallback model.
+    for model_name in [GEMINI_MODEL, *[m for m in FALLBACK_MODELS if m != GEMINI_MODEL]]:
+        for attempt in range(2):
+            try:
+                resp = client.models.generate_content(model=model_name, contents=prompt, config=config)
+                return (resp.text or "").strip(), f"gemini:{model_name}"
+            except Exception as e:  # 429 / 5xx: brief backoff, then the next model
+                last_err = e
+                code = getattr(e, "code", None)
+                if code not in (429, 500, 503, 504):
+                    break
+                time.sleep(1.5 * (attempt + 1))
+    raise last_err or RuntimeError("no Gemini model answered")
+
+
+def complete(task: str, redacted_text: str, provider: str | None = None) -> tuple[str, str]:
+    """Return (reply, provider label). The egress guard runs first; raises EgressBlocked on a leak.
+
+    No silent fallback between providers: if the chosen one fails, the caller sees the error.
+    """
+    instruction = TASKS.get(task, TASKS["draft_reply"])
+    prompt = f'{instruction}\n\nCustomer letter:\n"""\n{redacted_text}\n"""'
+    egress_guard(prompt)
+    provider = provider or LLM_PROVIDER
+    if provider == "stub":
+        return _stub(task, redacted_text), "stub (offline)"
+    if provider == "gemini":
+        if not gemini_available():
+            raise RuntimeError("GEMINI_API_KEY is not set (.env.secrets)")
+        return _gemini(prompt)
+    if provider == "local":
+        return _local(prompt)
+    raise ValueError(f"unknown LLM provider {provider!r}")

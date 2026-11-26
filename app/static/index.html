@@ -35,7 +35,13 @@
           <option value="classify_intent">Classify intent</option>
         </select>
       </label>
-      <label class="check"><input type="checkbox" id="stub" /> Offline stub (no Gemini call)</label>
+      <label>LLM
+        <select id="provider">
+          <option value="local">Local · llama.cpp (Qwen3 GGUF)</option>
+          <option value="gemini">External · Gemini API</option>
+          <option value="stub">Offline stub</option>
+        </select>
+      </label>
     </div>
     <textarea id="input" rows="9" spellcheck="false"></textarea>
     <div class="row end">
@@ -53,7 +59,7 @@
       <div id="compare" class="compare"></div>
     </div>
     <div class="panel card out">
-      <h3><b>2</b> Prompt sent to external LLM <em id="guard"></em></h3>
+      <h3><b>2</b> Prompt sent to the LLM <em id="guard"></em></h3>
       <div id="p-redacted" class="text empty">—</div>
     </div>
     <div class="panel card out">

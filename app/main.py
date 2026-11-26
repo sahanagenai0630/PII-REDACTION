@@ -79,7 +79,8 @@ class RestoreIn(BaseModel):
 
 class RoundtripIn(RedactIn):
     task: TaskT = "draft_reply"
-    stub: bool = False
+    provider: Literal["local", "gemini", "stub"] | None = None  # None -> LLM_PROVIDER env (default local)
+    stub: bool = False  # kept for compatibility: same as provider="stub"
 
 
 @app.exception_handler(RequestValidationError)
@@ -142,7 +143,7 @@ def api_restore(body: RestoreIn) -> dict:
 def api_roundtrip(body: RoundtripIn) -> dict:
     red = _redact(body)
     try:
-        reply, provider = llm.complete(body.task, red["redacted_text"], use_stub=body.stub)
+        reply, provider = llm.complete(body.task, red["redacted_text"], provider="stub" if body.stub else body.provider)
     except llm.EgressBlocked as e:
         return {**red, "blocked": True, "blocked_types": e.types, "llm_reply": None, "provider": None}
     except Exception as e:  # LLM/network failure: surface it, never retry with raw text
@@ -171,7 +172,12 @@ def health() -> dict:
         "status": "ok",
         "model": model_det.MODEL_ID,
         "model_loaded": model_det.is_loaded(),
-        "llm": f"gemini:{llm.GEMINI_MODEL}" if llm.gemini_available() else "stub (set GEMINI_API_KEY in .env.secrets)",
+        "llm_default": llm.LLM_PROVIDER,
+        "llm_providers": {
+            "local": f"llama.cpp:{llm.local_model_name()}" if llm.local_available() else None,
+            "gemini": f"gemini:{llm.GEMINI_MODEL}" if llm.gemini_available() else None,
+            "stub": "offline stub",
+        },
         "vault_entries": len(vault),
     }
 

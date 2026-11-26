@@ -1,4 +1,4 @@
-.PHONY: setup test lint up down data model eval demo
+.PHONY: setup test lint up down data model eval demo llm
 
 setup:
 	@test -f .env || cp .env.example .env
@@ -32,3 +32,10 @@ eval:  ## score A/B/C on a split: make eval SPLIT=dev | SPLIT=test (test = seale
 
 demo:  ## web UI + API on http://localhost:8000
 	HF_HUB_OFFLINE=1 uv run uvicorn app.main:app --port 8000
+
+# Local LLM: llama.cpp server with a quantized GGUF (OpenAI-compatible API on 127.0.0.1:8081)
+LLAMA_SERVER ?= llama-server
+LLM_GGUF ?= models/qwen3-1.7b-instruct-q4_k_m.gguf
+
+llm:  ## make llm LLAMA_SERVER=/path/to/llama-server LLM_GGUF=/path/to/model.gguf
+	"$(LLAMA_SERVER)" -m "$(LLM_GGUF)" --host 127.0.0.1 --port 8081 -c 4096 --reasoning off --alias qwen3-1.7b

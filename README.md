@@ -13,7 +13,7 @@ personal data and swaps it for placeholders; the LLM answers using the placehold
 real values back. Real values never leave the process.
 
 ```
-letter ─► normalise ─► detect (A | B | C) ─► placeholders ─► egress guard ─► Gemini (sees [NAME_1], [PAN_1] …)
+letter ─► normalise ─► detect (A | B | C) ─► placeholders ─► egress guard ─► LLM (sees [NAME_1], [PAN_1] …)
                                                 │                                     │
                                   encrypted vault (AES-GCM, TTL)  ◄── restore ◄── reply with placeholders
 ```
@@ -36,8 +36,19 @@ make model        # download the local model once (~1.1 GB); afterwards everythi
 make demo         # UI + API on http://localhost:8000
 ```
 
-For a real LLM call add `GEMINI_API_KEY=...` to `.env.secrets` (ignored by git). Without a key the demo uses an
-offline stub that behaves the same way (placeholders in, placeholders out).
+The LLM step has three providers, switchable in the UI (`LLM_PROVIDER` sets the default):
+
+| Provider | What | Setup |
+|---|---|---|
+| `local` (default) | llama.cpp `llama-server` with a quantized GGUF, e.g. Qwen3-1.7B-Instruct Q4_K_M (1.1 GB), on 127.0.0.1:8081 | `make llm LLAMA_SERVER=/path/to/llama-server LLM_GGUF=/path/to/qwen3-1.7b-instruct-q4_k_m.gguf` |
+| `gemini` | Google Gemini API (external; synthetic data only), default `gemini-3.8-flash` with fallbacks on 429/503 | `GEMINI_API_KEY=...` in `.env.secrets` (ignored by git) |
+| `stub` | deterministic offline reply for tests | none |
+
+Every provider gets only the redacted prompt and the same egress guard. There is no silent fallback from
+one provider to another. Measured on the 7 demo letters with Qwen3-1.7B on CPU (i7-8665U): 5–19 s per
+round trip, 0 real values in prompts or replies, 0 invented placeholders, every placeholder the model
+used was restored. The 1.7B model is weaker than Gemini: it answered Hindi and Spanish letters in English
+and sometimes adds template filler such as `[Your Name]` (left as is, it is not one of our placeholders).
 
 ```sh
 make data             # regenerate the 2,000 synthetic letters (seed 42) -> data/splits/

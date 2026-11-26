@@ -132,3 +132,26 @@ def test_rules_detect_runs_on_all_sample_letters():
     samples = json.loads((Path(__file__).resolve().parents[2] / "app" / "static" / "samples.json").read_text())
     for s in samples:
         assert rules.detect(s["text"], s["lang"])
+
+
+def test_local_provider_strips_think_and_never_sees_raw_values(monkeypatch):
+    sent = {}
+
+    class Resp:
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {"model": "qwen3-1.7b", "choices": [{"message": {"content": "<think>x</think>\nDear [NAME_1]"}}]}
+
+    def fake_post(url, json, timeout):
+        sent["body"] = json
+        return Resp()
+
+    monkeypatch.setattr(llm.httpx, "post", fake_post)
+    reply, provider = llm.complete("draft_reply", "I am [NAME_1], PAN [PAN_1].", provider="local")
+    assert reply == "Dear [NAME_1]"
+    assert provider == "local:qwen3-1.7b"
+    assert "[PAN_1]" in sent["body"]["messages"][1]["content"]
+    with pytest.raises(llm.EgressBlocked):
+        llm.complete("draft_reply", "I am [NAME_1], PAN ABCPK1234F.", provider="local")

@@ -76,7 +76,7 @@ async function run(full) {
     if (!full) {
       renderDetect(await api("/api/redact", body));
     } else {
-      const res = await api("/api/roundtrip", { ...body, task: $("task").value, stub: $("stub").checked });
+      const res = await api("/api/roundtrip", { ...body, task: $("task").value, provider: $("provider").value });
       renderDetect(res);
       if (res.blocked) {
         $("guard").innerHTML = `<span class="pill err">egress guard BLOCKED: ${res.blocked_types.join(", ")}</span>`;
@@ -173,6 +173,14 @@ $("sample").addEventListener("change", () => { const s = samples.find((x) => x.i
   samples = await api("/api/samples");
   $("sample").innerHTML = samples.map((s) => `<option value="${s.id}">${esc(s.title)}</option>`).join("") + '<option value="custom">— paste your own —</option>';
   $("input").value = samples[0].text;
-  api("/api/health").then((h) => { $("health").textContent = `model: ${h.model} · LLM: ${h.llm}`; if (!h.llm.startsWith("gemini")) $("stub").checked = true; }).catch(() => ($("health").textContent = "API offline"));
+  api("/api/health").then((h) => {
+    const p = h.llm_providers;
+    for (const opt of $("provider").options) {
+      opt.disabled = !p[opt.value];
+      if (p[opt.value] && opt.value !== "stub") opt.textContent = opt.textContent.split(" · ")[0] + " · " + p[opt.value];
+    }
+    $("provider").value = p[h.llm_default] ? h.llm_default : ["local", "gemini", "stub"].find((k) => p[k]);
+    $("health").textContent = `detector: ${h.model} · LLM: ${p[$("provider").value]}`;
+  }).catch(() => ($("health").textContent = "API offline"));
   results = await api("/api/results").catch(() => null);
 })();

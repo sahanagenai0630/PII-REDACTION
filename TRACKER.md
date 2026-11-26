@@ -167,3 +167,4 @@ Newest at the bottom. Format: `YYYY-MM-DD · Name · ID · what changed`
 - 2026-11-25 · Suraj · P0-03 · Added uv project, Make targets, CI, local environment setup, and isolated Postgres Compose service
 - 2026-11-26 · Suraj · P1-01 · Added India ID generators, validators, and deterministic property checks
 - 2026-11-26 · Suraj · - · Complete POC built end to end: EU/internal idformats, synthetic generator (2,000 letters, sealed test templates), rules (A), GLiNER model (B), hybrid (C), tokeniser/vault/restorer, Gemini adapter with egress guard, FastAPI + single-page UI, evaluation on dev and test (docs/results/)
+- 2026-11-26 · Suraj · - · Local LLM provider: llama.cpp llama-server + Qwen3-1.7B Q4_K_M GGUF (default), Gemini kept as option with model fallbacks, provider switch in the UI; 7/7 demo letters round-tripped locally with no leaks
