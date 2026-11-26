@@ -36,19 +36,28 @@ make model        # download the local model once (~1.1 GB); afterwards everythi
 make demo         # UI + API on http://localhost:8000
 ```
 
-The LLM step has three providers, switchable in the UI (`LLM_PROVIDER` sets the default):
+**LLM (no API keys, no quotas):** the gateway picks the LLM itself, local first (`LLM_PROVIDER=auto`):
 
-| Provider | What | Setup |
+1. **Ollama + `qwen3.5:4b`** (default). Ollama runs as a system service and loads the model on demand.
+   Install once: `ollama pull qwen3.5:4b`.
+2. **llama.cpp `llama-server`** with any GGUF, if Ollama isn't running:
+   `make llm LLAMA_SERVER=/path/to/llama-server LLM_GGUF=/path/to/model.gguf`.
+3. **Offline stub** if no local LLM is up (labelled clearly in the UI).
+
+Gemini is never picked automatically. To use it, set `LLM_PROVIDER=gemini` and put `GEMINI_API_KEY` in
+`.env.secrets`. In testing it failed: the free key ran out of quota (429) and the model returned "high
+demand" errors (503). The external-API path also adds network, quota and availability risk.
+
+Why `qwen3.5:4b`: a bake-off on the Hindi and Spanish demo letters (CPU, i7-8665U):
+
+| Model | Speed per reply | Result |
 |---|---|---|
-| `local` (default) | llama.cpp `llama-server` with a quantized GGUF, e.g. Qwen3-1.7B-Instruct Q4_K_M (1.1 GB), on 127.0.0.1:8081 | `make llm LLAMA_SERVER=/path/to/llama-server LLM_GGUF=/path/to/qwen3-1.7b-instruct-q4_k_m.gguf` |
-| `gemini` | Google Gemini API (external; synthetic data only), default `gemini-3.8-flash` with fallbacks on 429/503 | `GEMINI_API_KEY=...` in `.env.secrets` (ignored by git) |
-| `stub` | deterministic offline reply for tests | none |
+| llama.cpp Qwen3-1.7B Q4_K_M | 8–11 s | replied in English; rewrote the Hindi letter as the customer |
+| Ollama Qwen3.5-0.8B | 10–15 s | right language, but wrote as the customer |
+| **Ollama Qwen3.5-4B** | 26–65 s | right language, right role, placeholders kept |
 
-Every provider gets only the redacted prompt and the same egress guard. There is no silent fallback from
-one provider to another. Measured on the 7 demo letters with Qwen3-1.7B on CPU (i7-8665U): 5–19 s per
-round trip, 0 real values in prompts or replies, 0 invented placeholders, every placeholder the model
-used was restored. The 1.7B model is weaker than Gemini: it answered Hindi and Spanish letters in English
-and sometimes adds template filler such as `[Your Name]` (left as is, it is not one of our placeholders).
+All 7 demo letters with Qwen3.5-4B: 0 real values in prompts or replies, 0 invented placeholders, every
+used placeholder restored, 21–61 s per round trip on CPU. For faster demos set `OLLAMA_MODEL=qwen3.5:0.8b`.
 
 ```sh
 make data             # regenerate the 2,000 synthetic letters (seed 42) -> data/splits/

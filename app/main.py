@@ -61,6 +61,16 @@ async def lifespan(_: FastAPI):
 app = FastAPI(title="PII redaction gateway (POC)", version="1.0", lifespan=lifespan)
 vault = Vault()
 
+
+@app.middleware("http")
+async def _no_cache(request: Request, call_next):
+    # demo UI changes often: never let the browser run a stale page against a newer API
+    response = await call_next(request)
+    if request.url.path == "/" or request.url.path.startswith("/static/"):
+        response.headers["Cache-Control"] = "no-cache"
+    return response
+
+
 Lang = Literal["en", "hi", "hi-Latn", "de", "fr", "es"]
 SystemT = Literal["A", "B", "C"]
 TaskT = Literal["draft_reply", "summarise", "classify_intent"]
@@ -79,8 +89,9 @@ class RestoreIn(BaseModel):
 
 class RoundtripIn(RedactIn):
     task: TaskT = "draft_reply"
-    provider: Literal["local", "gemini", "stub"] | None = None  # None -> LLM_PROVIDER env (default local)
-    stub: bool = False  # kept for compatibility: same as provider="stub"
+    # Normally omitted: the gateway picks the provider itself (LLM_PROVIDER, default auto = local first).
+    provider: Literal["auto", "ollama", "llamacpp", "stub", "gemini"] | None = None
+    stub: bool = False  # same as provider="stub" (tests)
 
 
 @app.exception_handler(RequestValidationError)
@@ -172,12 +183,7 @@ def health() -> dict:
         "status": "ok",
         "model": model_det.MODEL_ID,
         "model_loaded": model_det.is_loaded(),
-        "llm_default": llm.LLM_PROVIDER,
-        "llm_providers": {
-            "local": f"llama.cpp:{llm.local_model_name()}" if llm.local_available() else None,
-            "gemini": f"gemini:{llm.GEMINI_MODEL}" if llm.gemini_available() else None,
-            "stub": "offline stub",
-        },
+        "llm": llm.describe(llm.choose_provider()),
         "vault_entries": len(vault),
     }
 

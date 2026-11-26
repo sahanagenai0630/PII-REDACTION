@@ -1,14 +1,18 @@
-"""LLM adapter with three providers; only placeholder text ever reaches any of them.
+"""LLM adapter. Only placeholder text ever reaches any provider.
 
-  local   llama.cpp `llama-server` (OpenAI-compatible API) running a quantized GGUF,
-          e.g. Qwen3-1.7B-Instruct Q4_K_M, on this machine (default)
-  gemini  Google Gemini via google-genai (external; synthetic data only)
-  stub    deterministic offline reply, for tests and CI
+The provider is chosen automatically (LLM_PROVIDER=auto, the default), local first:
 
-The redaction still matters with a local LLM: in production the "LLM" may be any
-external endpoint, and the egress guard is the same either way. Before every call an egress
-guard re-scans the outgoing prompt with the rules detector; if any structured ID
-is still visible the call is blocked (fail closed).
+  ollama    Ollama on this machine, default model qwen3.5:4b (Q4 GGUF). Runs as a system service,
+            loads the model on demand: no API keys, quotas, rate limits or outages. Chosen because it
+            was the only local option that answered in the letter's language and in the bank's voice
+            (bake-off in README).
+  llamacpp  llama.cpp `llama-server` (OpenAI-compatible API) with any GGUF, used if Ollama is not running
+  stub      deterministic offline reply; used only if no local LLM is reachable (and in tests)
+  gemini    Google Gemini (external). Never auto-selected: opt in with LLM_PROVIDER=gemini.
+
+Before every call an egress guard re-scans the outgoing prompt with the rules detector; if any
+structured ID is still visible the call is blocked (fail closed). The redaction still matters with a
+local LLM: in production the LLM may be any external endpoint.
 """
 
 from __future__ import annotations
@@ -21,10 +25,13 @@ import httpx
 
 from pipeline import rules
 
-LLM_PROVIDER = os.environ.get("LLM_PROVIDER", "local")
-LOCAL_LLM_URL = os.environ.get("LOCAL_LLM_URL", "http://127.0.0.1:8081")
-LOCAL_LLM_TIMEOUT = float(os.environ.get("LOCAL_LLM_TIMEOUT", "180"))
-PROVIDERS = ("local", "gemini", "stub")
+LLM_PROVIDER = os.environ.get("LLM_PROVIDER", "auto")
+OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://127.0.0.1:11434")
+OLLAMA_MODEL = os.environ.get("OLLAMA_MODEL", "qwen3.5:4b")
+LLAMACPP_URL = os.environ.get("LLAMACPP_URL", os.environ.get("LOCAL_LLM_URL", "http://127.0.0.1:8081"))
+LOCAL_LLM_TIMEOUT = float(os.environ.get("LOCAL_LLM_TIMEOUT", "300"))
+MAX_TOKENS = int(os.environ.get("LLM_MAX_TOKENS", "350"))
+PROVIDERS = ("auto", "ollama", "llamacpp", "stub", "gemini")
 
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
 # Tried in order when the main model is overloaded (503) or rate-limited (429).
@@ -37,7 +44,8 @@ FALLBACK_MODELS = [
 ]
 
 SYSTEM_PROMPT = (
-    "You are an assistant for a bank / insurance customer-service team. "
+    "You are an assistant for a bank / insurance customer-service team. You write AS THE BANK, "
+    "to or about the customer; never write as if you were the customer. "
     "Personal data in the customer's message has been replaced with placeholders such as [NAME_1], [PAN_1], "
     "[ACCT_1], [PHONE_1]. Rules: (1) copy placeholders exactly as written, including the square brackets; "
     "(2) never invent new placeholders or guess the hidden values; (3) never ask for the hidden values. "
@@ -101,40 +109,86 @@ def _stub(task: str, prompt: str) -> str:
     )
 
 
-def local_available() -> bool:
+def _get(url: str) -> dict | None:
     try:
-        return httpx.get(f"{LOCAL_LLM_URL}/health", timeout=1.5).status_code == 200
-    except httpx.HTTPError:
-        return False
-
-
-def local_model_name() -> str | None:
-    try:
-        data = httpx.get(f"{LOCAL_LLM_URL}/v1/models", timeout=1.5).json().get("data", [])
-        return data[0]["id"] if data else None
-    except (httpx.HTTPError, ValueError, KeyError):
+        r = httpx.get(url, timeout=1.5)
+        return r.json() if r.status_code == 200 else None
+    except (httpx.HTTPError, ValueError):
         return None
+
+
+def ollama_available() -> bool:
+    tags = _get(f"{OLLAMA_URL}/api/tags")
+    return bool(tags) and any(m.get("name") == OLLAMA_MODEL for m in tags.get("models", []))
+
+
+def llamacpp_model() -> str | None:
+    if _get(f"{LLAMACPP_URL}/health") is None:
+        return None
+    data = (_get(f"{LLAMACPP_URL}/v1/models") or {}).get("data", [])
+    return data[0]["id"] if data else "llama.cpp"
+
+
+def choose_provider() -> str:
+    """Resolve LLM_PROVIDER=auto to the first local LLM that is up; stub if none."""
+    if LLM_PROVIDER != "auto":
+        return LLM_PROVIDER
+    if ollama_available():
+        return "ollama"
+    if llamacpp_model():
+        return "llamacpp"
+    return "stub"
+
+
+def describe(provider: str) -> str:
+    return {
+        "ollama": f"local · Ollama {OLLAMA_MODEL}",
+        "llamacpp": f"local · llama.cpp {llamacpp_model() or ''}".strip(),
+        "gemini": f"external · Gemini {GEMINI_MODEL}",
+        "stub": "offline stub (no local LLM running)",
+    }.get(provider, provider)
 
 
 _THINK_RE = re.compile(r"<think>.*?</think>\s*", re.S)
 
 
-def _local(prompt: str) -> tuple[str, str]:
+def _messages(prompt: str) -> list[dict]:
+    return [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": prompt}]
+
+
+def _ollama(prompt: str) -> tuple[str, str]:
     resp = httpx.post(
-        f"{LOCAL_LLM_URL}/v1/chat/completions",
+        f"{OLLAMA_URL}/api/chat",
         json={
-            "messages": [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": prompt}],
+            "model": OLLAMA_MODEL,
+            "messages": _messages(prompt),
+            "think": False,
+            "stream": False,
+            "keep_alive": "30m",  # keep the model in RAM between demo calls
+            "options": {"temperature": 0.3, "num_predict": MAX_TOKENS},
+        },
+        timeout=LOCAL_LLM_TIMEOUT,
+    )
+    resp.raise_for_status()
+    text = _THINK_RE.sub("", resp.json().get("message", {}).get("content") or "").strip()
+    return text, f"ollama:{OLLAMA_MODEL}"
+
+
+def _llamacpp(prompt: str) -> tuple[str, str]:
+    resp = httpx.post(
+        f"{LLAMACPP_URL}/v1/chat/completions",
+        json={
+            "messages": _messages(prompt),
             "temperature": 0.3,
-            "max_tokens": 400,
-            # Qwen3: answer directly, no thinking block
-            "chat_template_kwargs": {"enable_thinking": False},
+            "max_tokens": MAX_TOKENS,
+            "chat_template_kwargs": {"enable_thinking": False},  # Qwen3: answer directly
         },
         timeout=LOCAL_LLM_TIMEOUT,
     )
     resp.raise_for_status()
     j = resp.json()
     text = _THINK_RE.sub("", j["choices"][0]["message"].get("content") or "").strip()
-    return text, f"local:{j.get('model') or local_model_name() or 'llama.cpp'}"
+    return text, f"llama.cpp:{j.get('model') or 'gguf'}"
 
 
 def _gemini(prompt: str) -> tuple[str, str]:
@@ -162,18 +216,21 @@ def _gemini(prompt: str) -> tuple[str, str]:
 def complete(task: str, redacted_text: str, provider: str | None = None) -> tuple[str, str]:
     """Return (reply, provider label). The egress guard runs first; raises EgressBlocked on a leak.
 
-    No silent fallback between providers: if the chosen one fails, the caller sees the error.
+    `provider=None` or "auto" picks the first local LLM that is up. No silent fallback after a
+    chosen provider fails: the caller sees the error.
     """
     instruction = TASKS.get(task, TASKS["draft_reply"])
     prompt = f'{instruction}\n\nCustomer letter:\n"""\n{redacted_text}\n"""'
     egress_guard(prompt)
-    provider = provider or LLM_PROVIDER
+    provider = choose_provider() if provider in (None, "auto") else provider
     if provider == "stub":
         return _stub(task, redacted_text), "stub (offline)"
+    if provider == "ollama":
+        return _ollama(prompt)
+    if provider in ("llamacpp", "local"):
+        return _llamacpp(prompt)
     if provider == "gemini":
         if not gemini_available():
             raise RuntimeError("GEMINI_API_KEY is not set (.env.secrets)")
         return _gemini(prompt)
-    if provider == "local":
-        return _local(prompt)
     raise ValueError(f"unknown LLM provider {provider!r}")

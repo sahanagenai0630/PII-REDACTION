@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>PII Privacy Filter · POC</title>
 <link rel="icon" href="/static/favicon.png" />
-<link rel="stylesheet" href="/static/style.css" />
+<link rel="stylesheet" href="/static/style.css?v=3" />
 </head>
 <body>
 <header class="top">
@@ -35,13 +35,7 @@
           <option value="classify_intent">Classify intent</option>
         </select>
       </label>
-      <label>LLM
-        <select id="provider">
-          <option value="local">Local · llama.cpp (Qwen3 GGUF)</option>
-          <option value="gemini">External · Gemini API</option>
-          <option value="stub">Offline stub</option>
-        </select>
-      </label>
+      <div class="llm-badge">LLM<span id="llm-name">checking…</span></div>
     </div>
     <textarea id="input" rows="9" spellcheck="false"></textarea>
     <div class="row end">
@@ -97,6 +91,6 @@
 </section>
 </main>
 
-<script src="/static/app.js"></script>
+<script src="/static/app.js?v=3"></script>
 </body>
 </html>

@@ -149,9 +149,20 @@ def test_local_provider_strips_think_and_never_sees_raw_values(monkeypatch):
         return Resp()
 
     monkeypatch.setattr(llm.httpx, "post", fake_post)
-    reply, provider = llm.complete("draft_reply", "I am [NAME_1], PAN [PAN_1].", provider="local")
+    reply, provider = llm.complete("draft_reply", "I am [NAME_1], PAN [PAN_1].", provider="llamacpp")
     assert reply == "Dear [NAME_1]"
-    assert provider == "local:qwen3-1.7b"
+    assert provider == "llama.cpp:qwen3-1.7b"
     assert "[PAN_1]" in sent["body"]["messages"][1]["content"]
     with pytest.raises(llm.EgressBlocked):
-        llm.complete("draft_reply", "I am [NAME_1], PAN ABCPK1234F.", provider="local")
+        llm.complete("draft_reply", "I am [NAME_1], PAN ABCPK1234F.", provider="llamacpp")
+
+
+def test_auto_provider_prefers_local_then_stub(monkeypatch):
+    monkeypatch.setattr(llm, "LLM_PROVIDER", "auto")
+    monkeypatch.setattr(llm, "ollama_available", lambda: True)
+    assert llm.choose_provider() == "ollama"
+    monkeypatch.setattr(llm, "ollama_available", lambda: False)
+    monkeypatch.setattr(llm, "llamacpp_model", lambda: "qwen3-1.7b")
+    assert llm.choose_provider() == "llamacpp"
+    monkeypatch.setattr(llm, "llamacpp_model", lambda: None)
+    assert llm.choose_provider() == "stub"  # never silently switches to the external API
