@@ -58,7 +58,7 @@ D1 to D8 come from section 11 of the dev spec; D9 to D11 we added. Approvals go 
 
 | ID | Task | Owner | Due | Status | Depends | Done when | Notes |
 |---|---|---|---|---|---|---|---|
-| P1-01 | idformats India: PAN, Aadhaar (Verhoeff), IFSC, PHONE_IN, UPI, CARD (Luhn), EMAIL | Suraj | 2026-11-24 | todo | P0-03 | Generators + validators + property tests pass | |
+| P1-01 | idformats India: PAN, Aadhaar (Verhoeff), IFSC, PHONE_IN, UPI, CARD (Luhn), EMAIL | Suraj | 2026-11-24 | doing | P0-03 | Generators + validators + property tests pass | Implemented in idformats/india.py; 103 tests pass, pending review/merge |
 | P1-02 | idformats EU: IBAN (mod-97), DE_TAXID, FR_NIR, ES_DNI/NIE, PHONE_EU | Suraj | 2026-11-25 | todo | P0-03 | Test vectors + property tests pass | |
 | P1-03 | Invented ACCOUNT/POLICY/CLAIM formats documented in idformats/internal.py | Suraj | 2026-11-24 | todo | P0-03 | Formats + generator + docstring | |
 | P1-04 | Letter templates per doc type and language, incl. hard-case variants | Suraj | 2026-11-25 | todo | P0-04 | 7 doc types x 6 languages, slots only, incl. partial-ID slots ("account ending", "a/c XX", "card ending") | Partial-ID slots added 23 Nov (Sahana) |
@@ -165,3 +165,4 @@ Newest at the bottom. Format: `YYYY-MM-DD · Name · ID · what changed`
 - 2026-11-23 · Sahana · P0-04 · Shared contracts as code (contracts/: entities + label map, Span with validated, dataset record, API models) and docs/contracts.md; 66 tests pass, ruff and mypy --strict clean; waiting for Suraj's review
 - 2026-11-23 · Sahana · P1-13 · Demo UI in preview mode (ui/, React + Vite + TS): network-boundary layout, boundary check, hover tracing across panels, A to D switch, entity table with confidence; 8 UI tests pass, build clean; checked at desktop and phone width
 - 2026-11-25 · Suraj · P0-03 · Added uv project, Make targets, CI, local environment setup, and isolated Postgres Compose service
+- 2026-11-26 · Suraj · P1-01 · Added India ID generators, validators, and deterministic property checks
