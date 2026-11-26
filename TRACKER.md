@@ -47,7 +47,7 @@ D1 to D8 come from section 11 of the dev spec; D9 to D11 we added. Approvals go 
 |---|---|---|---|---|---|---|---|
 | P0-01 | Write plan doc and send to Siddhant | Sahana | 2026-11-22 | done | | Doc sent | Sent 22 Nov with Suraj's review |
 | P0-02 | Get the leads' answers on D1 to D9 (D10, D11 non-blocking) | Sahana | 2026-11-23 | doing | P0-01 | All decisions `confirmed` or `changed` | Approvals go to Prajakta and Siddhant |
-| P0-03 | Repo skeleton: uv project, ruff, pytest, Makefile, docker-compose with core (internal) and edge networks, .env.example, CI | Suraj | 2026-11-24 | todo |  | `make setup test lint up` all work on a clean clone | Note from Sahana 23 Nov: contracts/ and tests/contract/ exist with no pyproject yet; please include them (deps: pydantic, pytest, hypothesis; ruff line length 120 used so far); Note from Sahana 25 Nov: api/ needs fastapi, uvicorn, httpx; eval/ needs numpy and nervaluate==1.2.1 (see eval/REQUIREMENTS.txt); ruff known-first-party: api, contracts, eval |
+| P0-03 | Repo skeleton: uv project, ruff, pytest, Makefile, docker-compose with core (internal) and edge networks, .env.example, CI | Suraj | 2026-11-24 | done | | `make setup test lint up` all work on a clean clone | Verified 88 tests, Ruff checks, and healthy Postgres startup; Hypothesis deferred per licence restriction; Note from Sahana 23 Nov: contracts/ and tests/contract/ exist with no pyproject yet; please include them (deps: pydantic, pytest, hypothesis; ruff line length 120 used so far); Note from Sahana 25 Nov: api/ needs fastapi, uvicorn, httpx; eval/ needs numpy and nervaluate==1.2.1 (see eval/REQUIREMENTS.txt); ruff known-first-party: api, contracts, eval |
 | P0-04 | Shared contracts as code: Span, entity enum, dataset record, API models (Pydantic) + docs/contracts.md | Sahana | 2026-11-24 | doing | | Both agree; contract tests import them | Built 23 Nov: contracts/ + docs/contracts.md, 66 contract tests pass (system Python 3.12 until P0-03); waiting for Suraj's review; 25 Nov: RedactedSpan (span + placeholder) proposed for API responses, now 73 contract tests; also needs Suraj's agreement |
 | P0-05 | Confirm hardware and access (CPU, RAM, GPU, Docker, Gemini API key); ask the leads for anything missing | Suraj | 2026-11-24 | todo | | Specs in D5 notes; key in .env.secrets | |
 | P0-06 | Explain the project back to the leads with a sample input and expected output | Sahana | 2026-11-24 | doing | P0-01 | Leads agree understanding is right | docs/explain_back.md drafted 23 Nov (PAN, Aadhaar, partial account no., phone, Hinglish line); done once the leads have seen it; Suraj joins; 25 Nov: the leads have seen it; waiting for their confirmation |
@@ -58,7 +58,7 @@ D1 to D8 come from section 11 of the dev spec; D9 to D11 we added. Approvals go 
 
 | ID | Task | Owner | Due | Status | Depends | Done when | Notes |
 |---|---|---|---|---|---|---|---|
-| P1-01 | idformats India: PAN, Aadhaar (Verhoeff), IFSC, PHONE_IN, UPI, CARD (Luhn), EMAIL | Suraj | 2026-11-24 | todo | P0-03 | Generators + validators + property tests pass | |
+| P1-01 | idformats India: PAN, Aadhaar (Verhoeff), IFSC, PHONE_IN, UPI, CARD (Luhn), EMAIL | Suraj | 2026-11-24 | doing | P0-03 | Generators + validators + property tests pass | Implemented in idformats/india.py; 103 tests pass, pending review/merge |
 | P1-02 | idformats EU: IBAN (mod-97), DE_TAXID, FR_NIR, ES_DNI/NIE, PHONE_EU | Suraj | 2026-11-25 | todo | P0-03 | Test vectors + property tests pass | |
 | P1-03 | Invented ACCOUNT/POLICY/CLAIM formats documented in idformats/internal.py | Suraj | 2026-11-24 | todo | P0-03 | Formats + generator + docstring | |
 | P1-04 | Letter templates per doc type and language, incl. hard-case variants | Suraj | 2026-11-25 | todo | P0-04 | 7 doc types x 6 languages, slots only, incl. partial-ID slots ("account ending", "a/c XX", "card ending") | Partial-ID slots added 23 Nov (Sahana) |
@@ -176,3 +176,5 @@ Newest at the bottom. Format: `YYYY-MM-DD · Name · ID · what changed`
 - 2026-11-25 · Sahana · P1-15 · Dataset card drafted; dataset_stats command for the counts
 - 2026-11-25 · Sahana · P0-07 · docs/design_review.md prepared for the review with the leads
 - 2026-11-25 · Sahana · P2-12 · Restore role check and per-call audit row in the gateway (in memory until the vault exists)
+- 2026-11-25 · Suraj · P0-03 · Added uv project, Make targets, CI, local environment setup, and isolated Postgres Compose service
+- 2026-11-26 · Suraj · P1-01 · Added India ID generators, validators, and deterministic property checks
