@@ -12,8 +12,6 @@ import pytest
 from idformats.eu import (
     ES_DNI_LETTERS,
     IBAN_LENGTHS,
-    _es_control_digit,
-    _fr_rib_key,
     de_taxid_check_digit,
     es_dni_letter,
     fr_nir_key,
@@ -60,27 +58,20 @@ def test_iban_reference_vectors(iban: str) -> None:
 def test_generated_ibans_validate_and_every_digit_change_fails(country: str) -> None:
     rng = random.Random(201)
     for _ in range(N // 5):
-        iban = generate_iban(rng, country=country)
+        iban = generate_iban(country, rng, grouped=False)
         assert len(iban) == IBAN_LENGTHS[country] and validate_iban(iban)
+        assert validate_iban(generate_iban(country, rng))  # grouped in fours
         assert all(validate_iban(form) for form in _split_forms(iban))
         for changed in _mutations(iban):
             assert is_iban_shape(changed)
             assert not validate_iban(changed)
 
 
-def test_generated_french_and_spanish_bbans_are_nationally_valid() -> None:
-    rng = random.Random(202)
-    for _ in range(N):
-        fr = generate_iban(rng, country="FR")[4:]
-        assert _fr_rib_key(fr[:5], fr[5:10], fr[10:21]) == fr[21:]
-        es = generate_iban(rng, country="ES")[4:]
-        assert es[8] == _es_control_digit("00" + es[:8]) and es[9] == _es_control_digit(es[10:])
-
-
 def test_iban_wrong_length_or_unknown_country_fails_but_keeps_its_shape() -> None:
     assert not validate_iban("DE89 3704 0044 0532 0130 0")  # one short
-    at = "AT61 1904 3002 3457 3201"  # valid Austrian IBAN shape; Austria is not in our length table
-    assert is_iban_shape(at) and not validate_iban(at)
+    ch = "CH93 0076 2011 6238 5295 7"  # valid Swiss IBAN; Switzerland is not in our length table
+    assert is_iban_shape(ch) and not validate_iban(ch)
+    assert validate_iban("AT61 1904 3002 3457 3201")  # Austria is
     assert not is_iban_shape("DE89 3704")
 
 
@@ -124,8 +115,8 @@ def test_generated_de_taxids_validate_and_every_digit_change_fails() -> None:
     rng = random.Random(203)
     triples = 0
     for _ in range(N):
-        idnr = generate_de_taxid(rng)
-        assert validate_de_taxid(idnr)
+        idnr = generate_de_taxid(rng, grouped=False)
+        assert validate_de_taxid(idnr) and validate_de_taxid(generate_de_taxid(rng))
         assert all(validate_de_taxid(form) for form in _split_forms(idnr))
         triples += max(idnr[:10].count(d) for d in "0123456789") == 3
         for changed in _mutations(idnr):
@@ -139,7 +130,7 @@ def test_generated_de_taxids_validate_and_every_digit_change_fails() -> None:
 def test_fr_nir_key_makes_the_number_divisible_by_97() -> None:
     rng = random.Random(204)
     for _ in range(N):
-        nir = generate_fr_nir(rng)
+        nir = generate_fr_nir(rng, grouped=False)
         numeric = nir[:5] + {"2A": "19", "2B": "18"}.get(nir[5:7], nir[5:7]) + nir[7:13]
         assert (int(numeric) + int(nir[13:])) % 97 == 0
 
@@ -154,19 +145,16 @@ def test_fr_nir_corsica_codes_are_read_as_19_and_18() -> None:
 
 def test_generated_fr_nirs_validate_and_every_digit_change_fails() -> None:
     rng = random.Random(205)
-    corsica = 0
     for _ in range(N):
-        nir = generate_fr_nir(rng)
-        assert len(nir) == 15 and validate_fr_nir(nir)
+        nir = generate_fr_nir(rng, grouped=False)
+        assert len(nir) == 15 and validate_fr_nir(nir) and validate_fr_nir(generate_fr_nir(rng))
         assert all(validate_fr_nir(form) for form in _split_forms(nir))
-        corsica += nir[5:7] in ("2A", "2B")
         for changed in _mutations(nir):
             assert not validate_fr_nir(changed)
-    assert corsica > 0
 
 
 def test_fr_nir_shape_is_separate_from_the_key() -> None:
-    nir = generate_fr_nir(random.Random(206))
+    nir = generate_fr_nir(random.Random(206), grouped=False)
     wrong = nir[:13] + f"{(int(nir[13:]) + 1) % 100:02d}"
     assert is_fr_nir_shape(wrong) and not validate_fr_nir(wrong)
     bad_first = "5" + nir[1:13]  # first character must be 1, 2, 3, 4, 7 or 8, even with a correct key
@@ -212,7 +200,7 @@ def test_es_dni_shape_is_separate_from_the_letter() -> None:
 def test_generated_eu_phones_validate(country: str, international: bool) -> None:
     rng = random.Random(208)
     for _ in range(N // 5):
-        phone = generate_phone_eu(rng, country=country, international=international)
+        phone = generate_phone_eu(country, rng, international=international)
         assert validate_phone_eu(phone) and validate_phone_eu(phone, country)
 
 
@@ -240,4 +228,4 @@ def test_eu_phone_rejects_wrong_lengths_and_prefixes() -> None:
     with pytest.raises(ValueError):
         validate_phone_eu("+33 6 12 34 56 78", "IT")
     with pytest.raises(ValueError):
-        generate_phone_eu(country="IT")
+        generate_phone_eu("IT")

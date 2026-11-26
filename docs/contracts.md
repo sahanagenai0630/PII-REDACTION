@@ -64,6 +64,31 @@ Numbering is per label within a request (or across a `group_id`). `placeholder(t
 
 ## 4. Gateway API
 
+### 4.1 As built (26 Nov 2026, `app/main.py`)
+
+The sections above (span, entity types, placeholder labels, dataset record) are implemented exactly. Detection
+returns contract `Span` objects, and the dataset files validate as `DatasetRecord`. The gateway was built
+smaller than the planned contract in 4.2: one process, no roles, no hold logic.
+
+| Endpoint | Request | Response |
+|---|---|---|
+| `POST /api/redact` | `text`, `system` (`A`, `B`, `C`), `lang?` | `request_id`, `system`, `lang`, `latency_ms`, `redacted_text`, `spans` (each: `start`, `end`, `type`, `text`, `source`, `score`, `validated`, `placeholder`) |
+| `POST /api/restore` | `request_id`, `text` | `restored_text`, `restored`, `unrestored`, `invented` (lists of placeholders) |
+| `POST /api/roundtrip` | `text`, `system`, `task` (`draft_reply`, `summarise`, `classify_intent`), `lang?`, `provider?` (`auto`, `ollama`, `llamacpp`, `stub`, `gemini`; normally omitted, default `auto`) | the redact fields, plus `blocked`, `provider`, `llm_reply`, `restored_text`, `restore`; on a guard hit `blocked: true` and `blocked_types`; on an LLM failure `llm_error` |
+| `GET /api/health` | | `status`, `model`, `model_loaded`, `llm` (the LLM in use), `vault_entries` |
+| `GET /api/samples`, `GET /api/results` | | demo letters; evaluation results |
+
+Differences from 4.2:
+- Paths are under `/api/`.
+- `lang` replaces `lang_hint`.
+- No `group_id`, no `held` or `hold_reasons`, no restore role or `X-API-Key`, and no `ambiguous` list.
+- Span `text` is returned to the in-network UI so it can show the entity table. It is never sent to the LLM.
+- The 50,000-character limit and the error shape `{"error": {"code", "message"}}`, which never echoes the
+  input, are kept.
+
+### 4.2 Planned contract (not yet built)
+
+
 | Endpoint | Request | Response |
 |---|---|---|
 | `POST /redact` | `text`, `system` (`A`, `B`, `C`, `D`, or stretch `BLLM`), `lang_hint?`, `group_id?` | `request_id`, `redacted_text`, `spans`, `held`, `hold_reasons` |

@@ -22,6 +22,29 @@ Work type: **POC**. Objective, deliverables and due dates are in section 10 and 
 
 ---
 
+## As built: status on 26 Nov 2026 (read this first)
+
+The rest of this brief is the **plan** and is kept as written. This section records what was actually
+built (by Suraj, on branch `suraj`) and where it differs from the plan. Results are in
+`docs/findings.md`, and how to run everything is in the README.
+
+| Area | Plan | As built |
+|---|---|---|
+| Systems | A, B, C, D, stretch B-LLM | **A, B, C built and evaluated.** D and B-LLM not built |
+| NER model | bake-off (GLiNER2-PII vs OpenMed) | `urchade/gliner_multi_pii-v1` (Apache-2.0), zero-shot, CPU-only; no bake-off |
+| Data | 1,500 letters, Gemini paraphrase | **2,000 letters**, 6 languages, 18 types, 35% hard cases; hand-written templates, no paraphrase; **test split built from sealed test-only templates**; hash committed |
+| Evaluation | nervaluate, 1,000 bootstraps | own scorer (`evaluation/run.py`): masked, typed, strict and character recall, precision, letter leak rate; 300 bootstraps over letters; dev and test runs committed in `docs/results/` |
+| Vault | Postgres, AES-256-GCM, HMAC, roles, audit | in-memory, AES-256-GCM per request, 24 h TTL; no Postgres, roles or audit |
+| LLM | Gemini via `llm-proxy` service | **local first, chosen automatically**: Ollama `qwen3.5:4b`, then llama.cpp server, then stub; Gemini opt-in (free tier hit 429/503). Egress guard on every call |
+| Services | Docker Compose: detector, gateway, proxy, ollama, postgres | one FastAPI process (`app/main.py`) plus the Ollama system service; Compose still has only Postgres |
+| UI | React + Vite in `ui/` | single-page HTML/JS served by FastAPI (`app/static/`); the React prototype in `ui/` is unchanged |
+| Hold / review layer, isolation test, round-trip utility study, robustness sets | planned | not built |
+
+Headline (test split, 392 letters, CPU): masked recall **A 68.7% · B 87.9% · C 93.4%**; letters with a
+leak 83.7% · 38.8% · 23.7%. Gates G1 to G3 still need a human to mark them in `TRACKER.md`.
+
+---
+
 ## 0. Team playbook (applies to everything below)
 
 The R&D team playbook is required reading. What it means for this repo:

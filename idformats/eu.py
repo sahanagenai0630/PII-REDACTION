@@ -3,15 +3,17 @@
 Same conventions as idformats/india.py: `is_<type>_shape` says whether a string has the shape
 (the rules detector masks distinctive shapes even when the check fails, hard rule 5),
 `validate_<type>` runs the full check, and `generate_<type>` makes a valid synthetic value.
-Pass a seeded `random.Random` to the generators so the dataset is reproducible. Validators
+Pass a seeded `random.Random` to the generators so the dataset is reproducible. The generators
+are the ones that made dataset v1 (datagen/generate.py, seed 42): their signatures and the order
+in which they draw random numbers must not change, or `make data` no longer rebuilds the
+committed splits. Validators
 ignore whitespace (spaces, tabs, line breaks) and hyphens inside an identifier, and accept
 lower case.
 
 Sources for the checks:
 - IBAN: ISO 13616 mod-97 (move the first four characters to the end, letters to numbers,
-  remainder 1). Lengths per country from CLAUDE.md 7.1. The French RIB key and the Spanish
-  control digits are computed by the generator so generated BBANs are also nationally valid;
-  the validator only checks length and mod-97.
+  remainder 1). Lengths per country from CLAUDE.md 7.1 plus BE, AT, PT, IE and LU (ISO 13616
+  registry). Generated BBANs are random digits: valid IBANs, but not nationally valid accounts.
 - DE_TAXID (steuerliche Identifikationsnummer, IdNr): ELSTER "Prüfung der Steuer- und
   Steueridentifikationsnummer", Stand 02.09.2026, section 2.2 and the check-digit box on page 8
   (ISO 7064 MOD 11,10). Rules: 11 digits, no leading zero (except test IdNr, which we reject);
@@ -52,8 +54,20 @@ def _digits(rng: random.Random, n: int) -> str:
 
 # ---------------------------------------------------------------------------- IBAN
 
-IBAN_LENGTHS: dict[str, int] = {"DE": 22, "FR": 27, "ES": 24, "NL": 18, "IT": 27, "GB": 22}
-"""Total IBAN length per country (CLAUDE.md 7.1). Other countries are not validated."""
+IBAN_LENGTHS: dict[str, int] = {
+    "DE": 22,
+    "FR": 27,
+    "ES": 24,
+    "NL": 18,
+    "IT": 27,
+    "GB": 22,
+    "BE": 16,
+    "AT": 20,
+    "PT": 25,
+    "IE": 22,
+    "LU": 20,
+}
+"""Total IBAN length per country (ISO 13616). Other countries are not validated."""
 
 _IBAN_SHAPE_RE = re.compile(r"[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}")
 
@@ -80,41 +94,21 @@ def iban_check_digits(country: str, bban: str) -> str:
     return f"{98 - _iban_number(bban.upper() + country.upper() + '00') % 97:02d}"
 
 
-def _fr_rib_key(bank: str, branch: str, account: str) -> str:
-    return f"{97 - (89 * int(bank) + 15 * int(branch) + 3 * int(account)) % 97:02d}"
+def _group4(value: str) -> str:
+    return " ".join(value[i : i + 4] for i in range(0, len(value), 4))
 
 
-_ES_WEIGHTS = (1, 2, 4, 8, 5, 10, 9, 7, 3, 6)
-
-
-def _es_control_digit(ten: str) -> str:
-    r = 11 - sum(w * int(d) for w, d in zip(_ES_WEIGHTS, ten, strict=True)) % 11
-    return str({11: 0, 10: 1}.get(r, r))
-
-
-def _bban(country: str, rng: random.Random) -> str:
-    if country == "DE":  # 8-digit bank code + 10-digit account
-        return _digits(rng, 18)
-    if country == "FR":  # 5 bank + 5 branch + 11 account + 2 RIB key
-        bank, branch, account = _digits(rng, 5), _digits(rng, 5), _digits(rng, 11)
-        return bank + branch + account + _fr_rib_key(bank, branch, account)
-    if country == "ES":  # 4 bank + 4 branch + 2 control digits + 10 account
-        bank, branch, account = _digits(rng, 4), _digits(rng, 4), _digits(rng, 10)
-        return bank + branch + _es_control_digit("00" + bank + branch) + _es_control_digit(account) + account
-    if country == "NL":  # 4-letter bank code + 10 digits
-        return "".join(rng.choice(string.ascii_uppercase) for _ in range(4)) + _digits(rng, 10)
-    if country == "IT":  # CIN letter + 5 ABI + 5 CAB + 12 account
-        return rng.choice(string.ascii_uppercase) + _digits(rng, 10) + _digits(rng, 12)
-    if country == "GB":  # 4-letter bank code + 6-digit sort code + 8-digit account
-        return "".join(rng.choice(string.ascii_uppercase) for _ in range(4)) + _digits(rng, 14)
-    raise ValueError(f"country must be one of {', '.join(sorted(IBAN_LENGTHS))}")
-
-
-def generate_iban(rng: random.Random | None = None, *, country: str = "DE") -> str:
-    """A synthetic, mod-97-valid IBAN, without spaces."""
+def generate_iban(country: str = "DE", rng: random.Random | None = None, *, grouped: bool = True) -> str:
+    """A synthetic, mod-97-valid IBAN, in groups of four (`grouped=False` for one block)."""
     source = _rng(rng)
-    bban = _bban(country, source)
-    return country + iban_check_digits(country, bban) + bban
+    country = country.upper()
+    length = IBAN_LENGTHS[country]
+    if country in ("NL", "GB"):
+        bban = "".join(source.choice(string.ascii_uppercase) for _ in range(4)) + _digits(source, length - 8)
+    else:
+        bban = _digits(source, length - 4)
+    iban = country + iban_check_digits(country, bban) + bban
+    return _group4(iban) if grouped else iban
 
 
 # ---------------------------------------------------------------------------- DE_TAXID
@@ -155,18 +149,18 @@ def validate_de_taxid(value: str) -> bool:
     return de_taxid_check_digit(number[:10]) == number[10]
 
 
-def generate_de_taxid(rng: random.Random | None = None) -> str:
-    """A synthetic IdNr: one digit doubled (or tripled, never three in a row), valid check digit."""
+def generate_de_taxid(rng: random.Random | None = None, *, grouped: bool = True) -> str:
+    """A synthetic IdNr: one digit doubled or tripled (never three in a row), valid check digit.
+
+    Grouped as written on German letters, `12 345 678 901`, unless `grouped=False`.
+    """
     source = _rng(rng)
     while True:
-        times = source.choice((2, 2, 3))
-        repeated = source.choice(string.digits)
-        others = source.sample([d for d in string.digits if d != repeated], 10 - times)
-        body = [repeated] * times + others
-        source.shuffle(body)
-        first_ten = "".join(body)
-        if first_ten[0] != "0" and _de_taxid_digits_ok(first_ten):
-            return first_ten + de_taxid_check_digit(first_ten)
+        first_ten = source.choice("123456789") + _digits(source, 9)
+        if _de_taxid_digits_ok(first_ten):
+            break
+    number = first_ten + de_taxid_check_digit(first_ten)
+    return f"{number[:2]} {number[2:5]} {number[5:8]} {number[8:]}" if grouped else number
 
 
 # ---------------------------------------------------------------------------- FR_NIR
@@ -174,7 +168,6 @@ def generate_de_taxid(rng: random.Random | None = None) -> str:
 # month: 01-12, or the INSEE special codes 20-42 and 50-99
 _FR_NIR_RE = re.compile(r"[1-478][0-9]{2}(?:0[1-9]|1[0-2]|[23][0-9]|4[0-2]|[5-9][0-9])(?:[0-9]{2}|2[AB])[0-9]{8}")
 _FR_NIR_SHAPE_RE = re.compile(r"[1-478][0-9]{4}(?:[0-9]{2}|2[AB])[0-9]{8}")
-_FR_DEPARTMENTS = [f"{d:02d}" for d in range(1, 96) if d != 20] + ["2A", "2B"]
 
 
 def fr_nir_key(first_thirteen: str) -> str:
@@ -199,18 +192,21 @@ def validate_fr_nir(value: str) -> bool:
     return fr_nir_key(nir[:13]) == nir[13:]
 
 
-def generate_fr_nir(rng: random.Random | None = None) -> str:
-    """A synthetic NIR without spaces: sex, year, month 01-12, department (incl. 2A/2B), commune, order, key."""
+def generate_fr_nir(rng: random.Random | None = None, *, grouped: bool = True) -> str:
+    """A synthetic NIR: sex, year, month 01-12, department 01-95, commune, order, key.
+
+    Grouped as on a carte Vitale, `1 85 05 78 006 084 36`, unless `grouped=False`.
+    """
     source = _rng(rng)
-    first = (
-        source.choice("12")
-        + _digits(source, 2)
-        + f"{source.randint(1, 12):02d}"
-        + source.choice(_FR_DEPARTMENTS)
-        + f"{source.randint(1, 990):03d}"
-        + f"{source.randint(1, 999):03d}"
-    )
-    return first + fr_nir_key(first)
+    sex = source.choice("12")
+    yy = f"{source.randint(40, 99):02d}"
+    mm = f"{source.randint(1, 12):02d}"
+    dept = f"{source.randint(1, 95):02d}"
+    commune = f"{source.randint(1, 999):03d}"
+    order = f"{source.randint(1, 999):03d}"
+    first = sex + yy + mm + dept + commune + order
+    key = fr_nir_key(first)
+    return f"{sex} {yy} {mm} {dept} {commune} {order} {key}" if grouped else first + key
 
 
 # ---------------------------------------------------------------------------- ES_DNI / NIE
@@ -281,16 +277,20 @@ def validate_phone_eu(value: str, country: str | None = None) -> bool:
     return False
 
 
-def generate_phone_eu(rng: random.Random | None = None, *, country: str = "DE", international: bool = True) -> str:
-    """A synthetic mobile number without spaces, e.g. +4915112345678 or 0612345678."""
+def generate_phone_eu(country: str = "DE", rng: random.Random | None = None, *, international: bool = True) -> str:
+    """A synthetic mobile number with spaces, e.g. `+49 151 12345678`, `06 12 34 56 78`, `612 345 678`."""
     source = _rng(rng)
+    country = country.upper()
     if country == "DE":
-        nsn = "1" + source.choice("567") + _digits(source, 8)
-        return ("+49" if international else "0") + nsn
+        mobile = source.choice(["151", "160", "170", "176", "157"])
+        return f"+49 {mobile} {_digits(source, 8)}" if international else f"0{mobile} {_digits(source, 8)}"
     if country == "FR":
-        nsn = source.choice("67") + _digits(source, 8)
-        return ("+33" if international else "0") + nsn
+        first = source.choice("67")
+        groups = " ".join(_digits(source, 2) for _ in range(4))
+        return f"+33 {first} {groups}" if international else f"0{first} {groups}"
     if country == "ES":
-        nsn = source.choice("67") + _digits(source, 8)
-        return ("+34" if international else "") + nsn
+        first = source.choice("67")
+        rest = _digits(source, 8)
+        national = f"{first}{rest[:2]} {rest[2:5]} {rest[5:]}"
+        return f"+34 {national}" if international else national
     raise ValueError(f"country must be one of {', '.join(PHONE_EU_COUNTRIES)}")

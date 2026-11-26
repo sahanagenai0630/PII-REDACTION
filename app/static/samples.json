@@ -1,0 +1,44 @@
+[
+ {
+  "id": "brief",
+  "title": "English + Hinglish complaint (from the brief)",
+  "lang": "en",
+  "text": "Dear Sir,\nI am Rajesh Kumar, PAN AKRPK4821M, Aadhaar 3588 1399 8697. Rs 45,000 was debited from my account ending 4521 on 3 Nov without my consent.\nMera naam Rajesh Kumar hai, please meri patni Sunita ji ko bhi +91 98450 12763 par call karein.\n\nRegards,\nRajesh Kumar\nrajesh.k@example.com"
+ },
+ {
+  "id": "claim",
+  "title": "Insurance claim email (English)",
+  "lang": "en",
+  "text": "To the Claims Team,\nMy name is Mrs. Priya Venkataraman, policy POL-IN-2023-0045871. I was admitted to hospital on 12/09/2026 and the bill is Rs 1,84,500. Claim reference CLM-2026-004817.\nMy date of birth is 14/02/1979. Please credit the amount to account 50100234567891, IFSC IDIB06EVF98, or via UPI s3jtbxx31f@paytm.\nMy husband Arjun Venkataraman is the nominee.\n\nThanks and regards,\nPriya Venkataraman\n22, Lakshmi Nagar, Coimbatore - 641004\n+91 94431 27765"
+ },
+ {
+  "id": "hindi",
+  "title": "हिन्दी शिकायत (Hindi)",
+  "lang": "hi",
+  "text": "महोदय,\nमेरा नाम सुनीता शर्मा है और मेरा आपके बैंक में बचत खाता (31245678901) है। सत्यापन के लिए मेरा पैन RXYLY9730T और आधार संख्या 9038 2653 8454 है। 05/10/2026 को मेरी सहमति के बिना ₹12,000 काट लिए गए।\nमुझसे 9876543210 पर संपर्क करें।\nधन्यवाद,\nसुनीता शर्मा"
+ },
+ {
+  "id": "dispute",
+  "title": "Card dispute, OCR noise + split Aadhaar (hard case)",
+  "lang": "en",
+  "text": "Hello team,\nI do not recognise transaction 482910375521 of Rs 8,999 on card 5326 2705 8602 1458. My PAN is GLLLU78l9J (scanned copy) and Aadhaar 9038 2653\n8454.\nPlease call me on 98450-12763.\nSincerely,\nS. K. Iyer"
+ },
+ {
+  "id": "de",
+  "title": "Deutsch: Adressänderung",
+  "lang": "de",
+  "text": "Sehr geehrte Damen und Herren,\nmein Name ist Dr. Jörg Lindau, ich bin Kunde mit dem Konto DE42 9871 6897 6846 9788 09. Meine Steuer-ID lautet 51 465 908 531. Geboren am 03.09.1975.\nBitte ändern Sie meine Adresse in Kambsgasse 17, 41409 Demmin.\nSie erreichen mich unter +49 151 56413953 oder per E-Mail an joerg.lindau@example.de.\nMit freundlichen Grüßen\nJörg Lindau"
+ },
+ {
+  "id": "fr",
+  "title": "Français : déclaration de sinistre",
+  "lang": "fr",
+  "text": "Madame, Monsieur,\nje m'appelle Mme Aurore Lefèvre et je suis titulaire du compte FR81 8012 9110 2859 4069 2566 636. Mon numéro de sécurité sociale est le 1 89 03 24 556 030 07. Je souhaite déclarer un sinistre survenu le 14/10/2026, le devis est de 2 300 EUR.\nVous pouvez me joindre au 06 50 71 46 11.\nCordialement,\nAurore Lefèvre\n8, avenue Manon Gillet, 75011 Paris"
+ },
+ {
+  "id": "es",
+  "title": "Español: cargo no reconocido",
+  "lang": "es",
+  "text": "Estimados señores:\nme llamo Sr. Eloy Barroso y soy titular de la cuenta ES64 8864 2300 4876 4529 1280. Mi DNI es 84585003L. No reconozco el cargo de 450 EUR del 02/11/2026 en mi tarjeta terminada en 7788.\nPueden contactarme en el +34 612 345 678 o en eloy.barroso@example.es.\nAtentamente,\nEloy Barroso"
+ }
+]
