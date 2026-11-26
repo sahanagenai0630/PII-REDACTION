@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import random
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -264,6 +265,8 @@ def test_order_numbers_glued_to_letters_are_not_aadhaar_but_are_held(text: str) 
         ("Please credit my account number 9845012763 today.", "[ACCT_1]"),
         ("My a/c no. 9845012763, please check.", "[ACCT_1]"),
         ("Mera khata 9845012763 hai.", "[ACCT_1]"),
+        ("Please credit my account number 98450 12763 today.", "[ACCT_1]"),
+        ("My a/c no. 98450-12763, please check.", "[ACCT_1]"),
         ("Call me on 9845012763 about my account.", "[PHONE_1]"),
         ("My mobile number is 9845012763.", "[PHONE_1]"),
         ("Reach me at +91 98450 12763 regarding account ending 4521.", "[PHONE_1]"),
@@ -273,5 +276,16 @@ def test_account_cue_decides_between_account_and_phone(text: str, label: str) ->
     # rules only, so CI needs no model download; system C was checked by hand on 26 Nov (same labels)
     spans, _ = detect(text, "A", "en")
     red = redact(text, spans)
-    assert "98450" not in red.redacted_text  # masked either way
+    assert "98450" not in red.redacted_text and "12763" not in red.redacted_text  # every digit masked
     assert label in red.redacted_text
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["savings account 3588 1399 8697 hai.", "account number 4111 1111 1111 1111 please", "a/c 358813998697."],
+)
+def test_account_cue_before_an_aadhaar_or_card_shape_masks_the_whole_number_as_account(text: str) -> None:
+    spans, _ = detect(text, "A", "en")
+    red = redact(text, spans)
+    assert "[ACCT_1]" in red.redacted_text
+    assert not re.search(r"\d{3}", red.redacted_text)  # no digits left behind

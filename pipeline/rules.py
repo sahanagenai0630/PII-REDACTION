@@ -265,7 +265,9 @@ def detect_ids(text: str, lang: str | None = None) -> list[RawSpan]:
     out: list[RawSpan] = []
     add = out.append
     # Digits right after an account cue ("account number 9845012763", "a/c no. ...") are an account
-    # number even when they have a mobile number's shape. A phone cue or no cue keeps the phone label.
+    # number even in the shape of a mobile, Aadhaar or card number: we follow the customer's words.
+    # The ACCOUNT_NO span then covers the WHOLE matched number, so "98450 12763" never leaves half
+    # unmasked (the cue pattern alone only captures the first block of digits).
     acct_digits = [m.span(1) for m in ACCT_CUE_RE.finditer(text)]
 
     def after_account_cue(start: int, end: int) -> bool:
@@ -285,6 +287,9 @@ def detect_ids(text: str, lang: str | None = None) -> list[RawSpan]:
         strict = india.validate_pan(v)
         add(RawSpan(m.start(), m.end(), "PAN", 0.98 if strict else 0.85, validated=strict))
     for m in AADHAAR_RE.finditer(text):
+        if after_account_cue(*m.span()):
+            add(RawSpan(m.start(), m.end(), "ACCOUNT_NO", 0.85))
+            continue
         ok = india.validate_aadhaar(re.sub(r"\s", "", m.group()))
         cue = _cue_before(text, m.start(), CUE_AADHAAR)
         if ok and not cue and _cue_before(text, m.start(), CUE_NOT_ID, 25):
@@ -292,6 +297,9 @@ def detect_ids(text: str, lang: str | None = None) -> list[RawSpan]:
         if ok or cue:
             add(RawSpan(m.start(), m.end(), "AADHAAR", 0.97 if ok else 0.8, validated=ok))
     for m in CARD_RE.finditer(text):
+        if after_account_cue(*m.span()):
+            add(RawSpan(m.start(), m.end(), "ACCOUNT_NO", 0.85))
+            continue
         ok = india.validate_card(m.group())
         if ok or _cue_before(text, m.start(), CUE_CARD, 30):
             add(RawSpan(m.start(), m.end(), "CARD", 0.97 if ok else 0.75, validated=ok))
@@ -315,7 +323,8 @@ def detect_ids(text: str, lang: str | None = None) -> list[RawSpan]:
             add(RawSpan(m.start(), m.end(), "IFSC", 0.97 if ok else 0.8, validated=ok))
     for m in PHONE_IN_RE.finditer(text):
         if after_account_cue(*m.span()):
-            continue  # labelled ACCOUNT_NO below; the digits are masked either way
+            add(RawSpan(m.start(), m.end(), "ACCOUNT_NO", 0.85))  # the whole number, every digit
+            continue
         add(RawSpan(m.start(), m.end(), "PHONE_IN", 0.9, validated=india.validate_phone_in(m.group())))
     for m in PHONE_EU_RE.finditer(text):
         add(RawSpan(m.start(), m.end(), "PHONE_EU", 0.9))
