@@ -1,4 +1,4 @@
-.PHONY: setup test lint up down
+.PHONY: setup test lint up down status
 
 setup:
 	@test -f .env || cp .env.example .env
@@ -11,6 +11,10 @@ test:
 lint:
 	uv run --locked ruff check .
 	uv run --locked ruff format --check .
+	uv run --locked mypy --strict contracts idformats api eval
+
+status:
+	python scripts/status.py $(if $(ME),--me $(ME))
 
 up:
 	docker compose --env-file .env --env-file .env.secrets up --detach --wait

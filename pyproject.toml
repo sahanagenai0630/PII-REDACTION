@@ -5,12 +5,20 @@ description = "Synthetic-data proof of concept for redacting PII before LLM call
 requires-python = ">=3.11,<3.13"
 dependencies = [
     "pydantic>=2.10,<3",
+    # gateway (api/)
+    "fastapi>=0.115,<1",
+    "uvicorn>=0.32,<1",
+    "httpx>=0.28,<1",
+    # scorer (eval/); nervaluate is pinned exactly because its offsets and matching rules are version-specific
+    "numpy>=2.1,<3",
+    "nervaluate==1.2.1",
 ]
 
 [dependency-groups]
 dev = [
     "pytest>=8.3,<9",
     "ruff>=0.14,<1",
+    "mypy>=1.13",
 ]
 
 [tool.uv]
