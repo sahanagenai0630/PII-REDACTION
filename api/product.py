@@ -125,6 +125,14 @@ def build_router(
             out["summary"] = json.loads(DEV_RESULTS.read_text(encoding="utf-8"))
         if DEV_REPORT.exists():
             out["report"] = json.loads(DEV_REPORT.read_text(encoding="utf-8"))
+        privacy = DEV_REPORT.parent / "privacy_run.json"
+        if privacy.exists():
+            out["privacy"] = json.loads(privacy.read_text(encoding="utf-8"))
+        curves = {}
+        for f in sorted(DEV_REPORT.parent.glob("review_curve_*.json")):
+            curves[f.stem.removeprefix("review_curve_")] = json.loads(f.read_text(encoding="utf-8"))
+        if curves:
+            out["review_curves"] = curves
         return out
 
     @router.get("/review/queue")

@@ -168,9 +168,33 @@ export interface ResultsSummary {
   systems: Record<string, SystemResult>;
 }
 
+export interface PrivacyRow {
+  system: string;
+  letters: number;
+  held: number;
+  blocked: number;
+  sent: number;
+  sent_with_leak: number;
+  values_outbound: number;
+  by_type: Record<string, number>;
+}
+
+export interface CurveRow {
+  setting: string;
+  letters: number;
+  held: number;
+  leaked: number;
+  leaked_and_held: number;
+  held_share: number;
+  leak_before: number;
+  leak_after: number;
+}
+
 export interface ResultsPayload {
   split: "dev";
   test: string;
   summary?: ResultsSummary;
   report?: unknown;
+  privacy?: PrivacyRow[];
+  review_curves?: Record<string, CurveRow[]>;
 }

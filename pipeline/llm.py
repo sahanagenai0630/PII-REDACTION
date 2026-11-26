@@ -258,14 +258,19 @@ def _gemini(prompt: str) -> tuple[str, str]:
     raise last_err or RuntimeError("no Gemini model answered")
 
 
+def build_prompt(task: str, redacted_text: str) -> str:
+    """The exact user prompt that leaves the network (the privacy run scans this same text)."""
+    instruction = TASKS.get(task, TASKS["draft_reply"])
+    return f'{instruction}\n\nCustomer letter:\n"""\n{redacted_text}\n"""'
+
+
 def complete(task: str, redacted_text: str, provider: str | None = None) -> tuple[str, str]:
     """Return (reply, provider label). The egress guard runs first; raises EgressBlocked on a leak.
 
     `provider=None` or "auto" picks the first local LLM that is up. No silent fallback after a
     chosen provider fails: the caller sees the error.
     """
-    instruction = TASKS.get(task, TASKS["draft_reply"])
-    prompt = f'{instruction}\n\nCustomer letter:\n"""\n{redacted_text}\n"""'
+    prompt = build_prompt(task, redacted_text)
     egress_guard(prompt)
     provider = choose_provider() if provider in (None, "auto") else provider
     if provider == "stub":

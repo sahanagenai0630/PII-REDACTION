@@ -299,3 +299,119 @@
     margin-left: 0;
   }
 }
+
+.privacyLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-bottom: 12px;
+  font-size: 12.5px;
+  color: var(--slate-600);
+}
+
+.privacyLegend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.privacyLegend i {
+  display: inline-block;
+  width: 12px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.privacy {
+  display: grid;
+  gap: 4px;
+}
+
+.privacyRow {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr) 150px 240px;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--slate-100);
+  animation: rise var(--t-med) var(--ease-out) both;
+}
+
+.privacyRow:last-child {
+  border-bottom: 0;
+}
+
+.privacyName {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.stack {
+  display: flex;
+  gap: 2px;
+  height: 14px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--slate-100);
+}
+
+.stack span {
+  display: block;
+  height: 100%;
+  transform-origin: left;
+  animation: grow var(--t-slow) var(--ease-out) both;
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.segClean {
+  background: #93b4f8;
+}
+
+.segLeak {
+  background: var(--err);
+}
+
+.segHeld {
+  background: #f59e0b;
+}
+
+.segBlocked {
+  background: var(--navy);
+}
+
+.privacyNum {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--slate-500);
+}
+
+.privacyNum strong {
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+.good {
+  color: var(--ok);
+}
+
+.privacyMeta {
+  font-size: 12.5px;
+  color: var(--slate-500);
+}
+
+@media (max-width: 1000px) {
+  .privacyRow {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+}

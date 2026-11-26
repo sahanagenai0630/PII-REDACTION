@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../api";
 import { Icon } from "../components/Icon";
 import { friendlyType } from "../entities";
-import type { EntityType, ResultsPayload, SystemResult } from "../types";
+import type { CurveRow, EntityType, PrivacyRow, ResultsPayload, SystemResult } from "../types";
 import ui from "../ui.module.css";
 import styles from "./Results.module.css";
 
@@ -170,6 +170,8 @@ export function Results() {
         </section>
       )}
 
+      {data?.privacy && data.privacy.length > 0 && <Privacy rows={data.privacy} curves={data.review_curves ?? {}} />}
+
       <section className={`${ui.card} ${ui.cardPad}`} aria-label="Recall by identifier type">
         <div className={ui.cardHead}>
           <div>
@@ -242,6 +244,68 @@ export function Results() {
         </div>
       </section>
     </div>
+  );
+}
+
+function Privacy({ rows, curves }: { rows: PrivacyRow[]; curves: Record<string, CurveRow[]> }) {
+  const sys = (id: string) => SYS.find((s) => s.id === id);
+  return (
+    <section className={`${ui.card} ${ui.cardPad}`} aria-label="Privacy run">
+      <div className={ui.cardHead}>
+        <div>
+          <h2 className={ui.cardTitle}>
+            <Icon name="shieldCheck" size={16} /> What would have left the network
+          </h2>
+          <p className={styles.sub}>
+            Every dev letter through the real redacted path: held letters and blocked prompts never leave. Every personal value in the letter acts as a
+            canary.
+          </p>
+        </div>
+      </div>
+      <div className={styles.privacyLegend}>
+        <span>
+          <i className={styles.segClean} /> Sent, nothing personal
+        </span>
+        <span>
+          <i className={styles.segLeak} /> Sent with a personal value
+        </span>
+        <span>
+          <i className={styles.segHeld} /> Held for a human
+        </span>
+        <span>
+          <i className={styles.segBlocked} /> Blocked at the boundary
+        </span>
+      </div>
+      <div className={styles.privacy}>
+        {rows.map((r, i) => {
+          const clean = r.sent - r.sent_with_leak;
+          const w = (n: number) => `${(100 * n) / Math.max(1, r.letters)}%`;
+          const curve = curves[r.system]?.[1] ?? curves[r.system]?.[0];
+          const s = sys(r.system);
+          return (
+            <div key={r.system} className={styles.privacyRow} style={{ animationDelay: `${i * 70}ms` }}>
+              <div className={styles.privacyName}>
+                <span className={styles.swatch} style={{ background: s?.color }} /> {r.system} · {s?.name ?? r.system}
+              </div>
+              <div className={styles.stack} role="img" aria-label={`${clean} sent clean, ${r.sent_with_leak} sent with a value, ${r.held} held, ${r.blocked} blocked`}>
+                <span className={styles.segClean} style={{ width: w(clean) }} title={`${clean} sent, nothing personal`} />
+                <span className={styles.segLeak} style={{ width: w(r.sent_with_leak) }} title={`${r.sent_with_leak} sent with a personal value`} />
+                <span className={styles.segHeld} style={{ width: w(r.held) }} title={`${r.held} held for a human`} />
+                <span className={styles.segBlocked} style={{ width: w(r.blocked) }} title={`${r.blocked} blocked at the boundary`} />
+              </div>
+              <div className={styles.privacyNum}>
+                <strong className={r.values_outbound ? styles.bad : styles.good}>{r.values_outbound}</strong>
+                <span>values out{r.values_outbound ? ` · ${Object.keys(r.by_type).map((t) => friendlyType(t as EntityType)).join(", ")}` : ""}</span>
+              </div>
+              <div className={styles.privacyMeta}>
+                {pct(r.held / Math.max(1, r.letters), 0)} held
+                {curve ? ` · leaks ${pct(curve.leak_before)} → ${pct(curve.leak_after)} after review` : ""}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
   );
 }
 
