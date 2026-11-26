@@ -92,13 +92,14 @@ export default function App() {
                 href={`#/${t.id}`}
                 className={styles.navItem}
                 aria-current={tab === t.id ? "page" : undefined}
+                title={t.label}
                 onClick={(e) => {
                   e.preventDefault();
                   go(t.id);
                 }}
               >
                 <Icon name={t.icon} size={16} />
-                <span>{t.label}</span>
+                <span className={styles.navLabel}>{t.label}</span>
                 {t.id === "review" && held > 0 && <span className={styles.count}>{held}</span>}
               </a>
             ))}

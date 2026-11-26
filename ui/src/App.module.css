@@ -20,7 +20,8 @@
   padding: 0 24px;
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 20px;
+  white-space: nowrap;
 }
 
 .brand {
@@ -66,12 +67,15 @@
 
 .nav {
   display: flex;
+  flex: none;
   gap: 2px;
-  margin-left: 8px;
+  margin-left: 4px;
 }
 
 .navItem {
   position: relative;
+  flex: none;
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -132,8 +136,9 @@
 .right {
   margin-left: auto;
   display: flex;
+  flex: none;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .role {
@@ -145,6 +150,7 @@
 }
 
 .role button {
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -224,12 +230,24 @@
   font-size: 11.5px;
 }
 
-@media (max-width: 1180px) {
-  .navItem span:not(.count) {
-    display: none;
+/* mid widths: tighten before anything can wrap */
+@media (max-width: 1400px) {
+  .topInner {
+    gap: 14px;
   }
   .navItem {
     padding: 0 10px;
+    gap: 6px;
+  }
+  .brand {
+    gap: 12px;
+  }
+}
+
+/* narrower: icons only in the nav (the label stays as the accessible name via title) */
+@media (max-width: 1260px) {
+  .navLabel {
+    display: none;
   }
 }
 
