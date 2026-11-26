@@ -1,4 +1,4 @@
-.PHONY: setup test lint up down
+.PHONY: setup test lint up down data model eval demo
 
 setup:
 	@test -f .env || cp .env.example .env
@@ -17,3 +17,18 @@ up:
 
 down:
 	docker compose --env-file .env --env-file .env.secrets down
+
+# ---- POC pipeline -------------------------------------------------------
+SPLIT ?= dev
+
+data:  ## regenerate the synthetic dataset (2,000 letters, seed 42)
+	uv run python -m datagen.generate --n 2000 --seed 42
+
+model:  ## download the local NER model once (then everything runs offline)
+	uv run python -c "from gliner import GLiNER; GLiNER.from_pretrained('urchade/gliner_multi_pii-v1')"
+
+eval:  ## score A/B/C on a split: make eval SPLIT=dev | SPLIT=test (test = sealed, run once)
+	HF_HUB_OFFLINE=1 uv run python -m evaluation.run --split $(SPLIT)
+
+demo:  ## web UI + API on http://localhost:8000
+	HF_HUB_OFFLINE=1 uv run uvicorn app.main:app --port 8000

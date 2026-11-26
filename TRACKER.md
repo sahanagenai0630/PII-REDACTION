@@ -166,3 +166,4 @@ Newest at the bottom. Format: `YYYY-MM-DD · Name · ID · what changed`
 - 2026-11-23 · Sahana · P1-13 · Demo UI in preview mode (ui/, React + Vite + TS): network-boundary layout, boundary check, hover tracing across panels, A to D switch, entity table with confidence; 8 UI tests pass, build clean; checked at desktop and phone width
 - 2026-11-25 · Suraj · P0-03 · Added uv project, Make targets, CI, local environment setup, and isolated Postgres Compose service
 - 2026-11-26 · Suraj · P1-01 · Added India ID generators, validators, and deterministic property checks
+- 2026-11-26 · Suraj · - · Complete POC built end to end: EU/internal idformats, synthetic generator (2,000 letters, sealed test templates), rules (A), GLiNER model (B), hybrid (C), tokeniser/vault/restorer, Gemini adapter with egress guard, FastAPI + single-page UI, evaluation on dev and test (docs/results/)
