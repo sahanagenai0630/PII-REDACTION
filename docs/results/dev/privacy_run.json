@@ -33,24 +33,12 @@
  {
   "system": "C",
   "letters": 396,
-  "held": 173,
+  "held": 165,
   "blocked": 0,
-  "sent": 223,
+  "sent": 231,
   "sent_with_leak": 0,
   "values_outbound": 0,
   "partly_visible": 2,
-  "by_type": {},
-  "blocked_types": {}
- },
- {
-  "system": "D",
-  "letters": 396,
-  "held": 136,
-  "blocked": 0,
-  "sent": 260,
-  "sent_with_leak": 0,
-  "values_outbound": 0,
-  "partly_visible": 4,
   "by_type": {},
   "blocked_types": {}
  }

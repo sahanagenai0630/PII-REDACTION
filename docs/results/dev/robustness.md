@@ -9,9 +9,9 @@ Names, addresses and dates are untouched. Synthetic letters only.
 | Zero-width characters inside | 100.0% | 91.2% | 100.0% |
 | Full-width digits | 100.0% | 91.2% | 100.0% |
 | Devanagari digits | 100.0% | 91.2% | 100.0% |
-| Extra hyphens | 23.8% | 92.2% | 85.5% |
-| Split over two lines | 2.6% | 90.3% | 62.9% |
-| Lowercase letters | 67.9% | 91.7% | 94.8% |
-| Look-alike letters (Cyrillic) | 24.5% | 92.4% | 79.3% |
+| Extra hyphens | 23.8% | 92.2% | 93.8% |
+| Split over two lines | 2.6% | 90.3% | 89.8% |
+| Lowercase letters | 67.9% | 91.7% | 97.6% |
+| Look-alike letters (Cyrillic) | 24.5% | 92.4% | 93.6% |
 
 421 identifiers per perturbation.

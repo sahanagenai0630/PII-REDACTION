@@ -47,27 +47,30 @@ Everything left of the outbound check runs on one machine and never opens a conn
   `docs/results/dev/robustness.md`. Shown in the UI under Results → Deeper analysis.
 - **Security tests**: `uv run pytest tests/security` (vault at rest, no egress, provider refusal).
 
-### Robustness result (dev, 120 letters, 421 IDs per row)
+### Robustness result (dev, 120 letters, 421 IDs per row; after the 29 Nov merge fix)
 
-| How the IDs were written | A · Rules | B · Model | C · Hybrid |
-|---|---|---|---|
-| Unchanged | 100% | 91.2% | 100% |
-| Zero-width characters, full-width or Devanagari digits | 100% | 91.2% | 100% |
-| Extra hyphens | 23.8% | 92.2% | 85.5% |
-| Split over two lines | 2.6% | 90.3% | 62.9% |
-| Lowercase | 67.9% | 91.7% | 94.8% |
-| Cyrillic look-alike letters | 24.5% | 92.4% | 79.3% |
+| How the IDs were written | A · Rules | B · Model | C · Hybrid | C before the fix |
+|---|---|---|---|---|
+| Unchanged | 100% | 91.2% | 100% | 100% |
+| Zero-width characters, full-width or Devanagari digits | 100% | 91.2% | 100% | 100% |
+| Extra hyphens | 23.8% | 92.2% | 93.8% | 85.5% |
+| Split over two lines | 2.6% | 90.3% | 89.8% | 62.9% |
+| Lowercase | 67.9% | 91.7% | 97.6% | 94.8% |
+| Cyrillic look-alike letters | 24.5% | 92.4% | 93.6% | 79.3% |
 
-The normaliser fully neutralises zero-width characters and foreign digits. **Open weakness:** for
-hyphenated, line-split and look-alike IDs the hybrid scores *below* the model alone. The rules match
-part of the ID, that partial span wins the merge, and the model's span covering the whole ID is
-dropped, so part of the ID stays visible. Proposed fix: in the hybrid merge, extend a kept rule span to
-the union with an overlapping model span (as is already done for names), then re-run the dev evaluation.
+The normaliser fully neutralises zero-width characters and foreign digits. **Fixed 29 Nov:** the hybrid
+used to score below the model alone on hyphenated, line-split and look-alike IDs, for two reasons. A rule
+matched part of the ID and won the merge, so the model's span over the whole ID was dropped; and the
+hybrid discarded the model's ID guesses below 0.6, where these rewritten IDs score (0.40-0.49). The merge
+now keeps the union of overlapping ID spans (`pipeline/detect.py`, tests in
+`tests/unit/test_hybrid_merge.py`) and keeps model ID guesses down to the model's own 0.35. Cost on dev:
+precision 98.1% to 96.8% (extra masked order and reference numbers); recall and leak rate unchanged,
+still 0 values outbound in the privacy run.
 
 ## Residual risk (known and accepted for the POC)
 
 - Detectors still miss some values. That's why the outbound check and the human review hold
-  exist; the review hold costs reviewer time (about 44% of dev letters held for system C).
+  exist; the review hold costs reviewer time (about 42% of dev letters held for system C).
 - The review queue is in memory: held letters are lost on restart. The vault is persistent.
 - The demo hands two role keys to the browser on localhost only (`DEMO_MODE`). Not for a shared host.
 - One key, no rotation, no KMS. Production: KMS-held key, Postgres vault on an internal network,

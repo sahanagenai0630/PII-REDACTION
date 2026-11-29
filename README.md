@@ -71,14 +71,20 @@ i7-8665U, 8 threads, no GPU). Each number has a 95% confidence interval in
 
 ### Headline numbers
 
-| | A · Rules | B · Model | C · Hybrid | D · Hybrid + LLM check |
+| | A · Rules | B · Model | C · Hybrid | D · Hybrid + LLM check † |
 |---|---|---|---|---|
-| **Personal details masked** | 99.1% | 89.8% | **99.8%** | **99.8%** |
-| Names masked | 97.7% | 91.7% | **99.8%** | **99.8%** |
+| **Personal details masked** | 99.1% | 89.8% | **99.8%** | 99.8% |
+| Names masked | 97.7% | 91.7% | **99.8%** | 99.8% |
 | Addresses masked | 98.3% | 66.7% | 98.3% | 98.3% |
-| Precision (masks on real personal details) | 100.0% | 94.5% | 98.1% | 98.1% |
-| Letters with at least one detail not fully masked | 4.8% | 33.6% | **1.3%** | **1.3%** |
-| Time per letter (CPU) | 2 ms | 1.1 s | 1.1 s | 4.8 s |
+| Precision (masks on real personal details) | 100.0% | 94.5% | 96.8% | 98.1% |
+| Letters with at least one detail not fully masked | 4.8% | 33.6% | **1.3%** | 1.3% |
+| Time per letter (CPU) | 2 ms | 0.7 s | 0.7 s | 4.8 s |
+
+† D was last evaluated on 26 Nov, before the 29 Nov hybrid merge fix (D builds on C). Its column is from
+that earlier code and will be refreshed when D is re-run. A, B and C are from 29 Nov.
+C's precision fell from 98.1% to 96.8% with the fix: it now keeps the model's lower-confidence ID guesses
+(down to 0.35), so it masks some order and reference numbers too. That is the price of masking IDs
+written with extra hyphens, line breaks or look-alike letters (see [Robustness](#robustness)).
 
 ### What would actually have left the network
 
@@ -86,11 +92,11 @@ The **privacy run** sends every dev letter through the real redacted path: the r
 hold logic, the real outgoing prompt and the real outbound check. A held letter or a blocked prompt never
 leaves. Every personal value in a letter is treated as a canary and searched for in what would be sent.
 
-| | A · Rules | B · Model | C · Hybrid | D · Hybrid + LLM check |
+| | A · Rules | B · Model | C · Hybrid | D · Hybrid + LLM check † |
 |---|---|---|---|---|
-| **Personal values observed outbound** | 19 (names) | 30 | **0** | **0** |
+| **Personal values observed outbound** | 19 (names) | 30 | **0** | 0 |
 | Values left partly visible (for example a city with the street masked) | 1 | 7 | 2 | 4 |
-| Letters held for a human | 40% | 60% | 44% | **34%** |
+| Letters held for a human | 40% | 60% | 42% | 34% |
 
 Source: [`docs/results/dev/privacy_run.md`](docs/results/dev/privacy_run.md).
 
@@ -101,7 +107,7 @@ Paired bootstrap, 1,000 resamples of letters, 95% interval:
 | Comparison | Names, exact spans | Names, characters covered | Addresses |
 |---|---|---|---|
 | C − A | **+1.7 points** (0.6 to 2.9) | **+2.1 points** (1.1 to 3.2) | no clear difference |
-| D − A | **+1.7 points** (0.6 to 2.9) | **+2.1 points** (1.1 to 3.2) | no clear difference |
+| D − A † | **+1.7 points** (0.6 to 2.9) | **+2.1 points** (1.1 to 3.2) | no clear difference |
 
 So the hybrid beats rules on names, with an interval that excludes zero. On addresses it does not.
 
@@ -109,8 +115,27 @@ So the hybrid beats rules on names, with an interval that excludes zero. On addr
 
 On dev, D sent 118 uncertain spans to the local Qwen model. It confirmed 117, unmasked 1, and failed on
 none. So D catches nothing that C misses. Its value is **review workload**: because confirmed spans are
-no longer "uncertain", D holds 34% of letters for a human instead of 44%, still with 0 values outbound. It
+no longer "uncertain", D held 34% of letters for a human instead of C's 44% (26 Nov code), still with 0 values outbound. It
 costs about 4× the time per letter on CPU.
+
+### Robustness
+
+IDs rewritten in tricky or hostile ways (120 dev letters, 421 IDs per row; `eval/robustness.py`). Share
+still fully masked:
+
+| How the IDs were written | A · Rules | B · Model | C · Hybrid |
+|---|---|---|---|
+| Unchanged | 100% | 91.2% | **100%** |
+| Zero-width characters, full-width or Devanagari digits | 100% | 91.2% | **100%** |
+| Extra hyphens | 23.8% | 92.2% | **93.8%** |
+| Split over two lines | 2.6% | **90.3%** | 89.8% |
+| Lowercase | 67.9% | 91.7% | **97.6%** |
+| Cyrillic look-alike letters | 24.5% | 92.4% | **93.6%** |
+
+Rules alone break on formatting they were not written for. Before the 29 Nov merge fix the hybrid fell
+to 62.9% on line-split IDs: a rule matched part of the ID, won the merge, and the model's span over the
+whole ID was dropped. The hybrid now keeps the union of both, and keeps the model's ID guesses down to
+the model's own threshold.
 
 ### Where it is weakest
 

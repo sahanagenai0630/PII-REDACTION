@@ -8,6 +8,7 @@ C  hybrid: rules for structured IDs, model for names/addresses/DOB, merged;
 
 from __future__ import annotations
 
+import re
 import time
 
 from contracts.entities import MASKED, EntityType
@@ -38,17 +39,22 @@ def _priority(s: RawSpan, system: str) -> tuple[int, int]:
 def merge(spans: list[RawSpan], system: str) -> list[RawSpan]:
     """Greedy: highest priority first, then longest; drop anything overlapping a kept span.
 
-    For context entities in system C, a rule span that overlaps a kept model span of the same
-    type extends it (union), so a partial model name + cue-based rule name still mask fully.
+    In system C an overlapping lower-priority span is not just dropped, it extends the kept span (union):
+    - context entities: a rule name overlapping a model name of the same type;
+    - structured IDs: a model ID overlapping a rule ID. A rule often matches only part of an ID that is
+      written with extra hyphens, a line break or look-alike letters; dropping the model's longer span
+      left the rest of the ID visible (eval/robustness.py). The kept span keeps the rule's type.
     """
     kept: list[RawSpan] = []
     for s in sorted(spans, key=lambda x: _priority(x, system), reverse=True):
         clash = [k for k in kept if s.start < k.end and k.start < s.end]
         if not clash:
             kept.append(s)
-        elif system == "C" and s.type in CONTEXT_TYPES:
+        elif system == "C":
             for k in clash:
-                if k.type == s.type:
+                same_context = s.type in CONTEXT_TYPES and k.type == s.type
+                both_ids = s.type not in CONTEXT_TYPES and k.type not in CONTEXT_TYPES
+                if same_context or both_ids:
                     k.start, k.end = min(k.start, s.start), max(k.end, s.end)
     kept.sort(key=lambda x: x.start)
     # a union can create new overlaps; collapse them
@@ -102,7 +108,72 @@ NOT_A_NAME = {
     "नमस्ते",
     "namaste",
 }
-MODEL_ID_MIN_SCORE = 0.6  # model-only structured IDs need more confidence in the hybrid (decoy reference numbers)
+# Words the model sometimes includes at the edge of an ID span ("PAN AKRPK4821M"). Stripped from model ID
+# spans in the hybrid, so the union with a rule span does not swallow the label the LLM needs to read.
+ID_CUE_WORDS = {
+    "pan",
+    "aadhaar",
+    "aadhar",
+    "adhar",
+    "uid",
+    "iban",
+    "ifsc",
+    "upi",
+    "card",
+    "account",
+    "acct",
+    "a/c",
+    "no",
+    "no.",
+    "nr",
+    "nr.",
+    "n°",
+    "number",
+    "num",
+    "id",
+    "policy",
+    "claim",
+    "tel",
+    "tel.",
+    "phone",
+    "mobile",
+    "mob",
+    "dni",
+    "nie",
+    "nir",
+    "steuer-id",
+    "idnr",
+    "konto",
+    "compte",
+    "cuenta",
+    "karte",
+    "carte",
+    "tarjeta",
+    "is",
+    "ending",
+    "पैन",
+    "आधार",
+    "कार्ड",
+    "खाता",
+}
+# Model-only structured IDs are kept in the hybrid down to the model's own threshold. 0.6 (the earlier value)
+# dropped IDs written with extra hyphens, line breaks or look-alike letters, which score 0.40-0.49, so the
+# hybrid did worse than the model alone (eval/robustness.py, 29 Nov). Dev cost: precision 98.1% -> 96.8%,
+# all from masking order and reference numbers (fail closed: a masked order number is the cheaper mistake).
+MODEL_ID_MIN_SCORE = 0.35
+
+
+def _trim_id_cues(text: str, s: RawSpan) -> RawSpan:
+    """Drop cue words and punctuation at the edges of a model ID span; never other letters of the ID."""
+    start, end = s.start, s.end
+    # leading words, one at a time, while each is a known cue word ("PAN", "account no.")
+    while (m := re.match(r"\s*(\S+)\s+", text[start:end])) and m.group(1).lower().strip(":.,#") in ID_CUE_WORDS:
+        start += m.end()
+    while end > start and text[end - 1] in " ,.;:\n\t":
+        end -= 1
+    while start < end and text[start] in " ,.;:#\n\t":
+        start += 1
+    return RawSpan(start, end, s.type, s.score, s.source, s.validated) if end > start else s
 
 
 def _is_noise_name(text: str) -> bool:
@@ -132,6 +203,7 @@ def raw_detect(text: str, system: str, lang: str = "en", model_cache: list[RawSp
         if s.type not in CONTEXT_TYPES and s.type not in ("EMAIL", "UPI"):
             if not any(c.isdigit() for c in frag) or s.score < MODEL_ID_MIN_SCORE:
                 continue
+            s = _trim_id_cues(text, s)
         kept.append(s)
     model_spans = kept
     return merge(rule_spans + model_spans, "C")
