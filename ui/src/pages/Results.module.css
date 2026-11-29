@@ -1,25 +1,29 @@
 .page {
   display: grid;
-  gap: 18px;
+  gap: 12px;
 }
 
-.hero {
-  padding: 6px 2px 4px;
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px 20px;
+  padding: 0 2px;
 }
 
 .h1 {
-  margin-top: 6px;
-  font-size: clamp(28px, 3.2vw, 40px);
-  line-height: 1.12;
+  font-size: 22px;
+  line-height: 1.25;
   font-weight: 700;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.015em;
 }
 
 .meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 18px;
-  margin-top: 12px;
+  gap: 4px 16px;
+  margin-top: 4px;
   font-size: 13.5px;
   color: var(--slate-500);
 }
@@ -413,5 +417,244 @@
   .privacyRow {
     grid-template-columns: 1fr;
     gap: 6px;
+  }
+}
+
+/* ---------- overview: verdict, scoreboard, findings ---------- */
+.verdict {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 16px;
+  border-color: #a7f3d0;
+  background: linear-gradient(90deg, #ecfdf5, var(--card) 60%);
+}
+
+.verdict p {
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+
+.verdictIcon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--ok, #059669);
+  color: #fff;
+}
+
+.verdictNote {
+  color: var(--slate-500);
+  font-size: 13px;
+}
+
+.overview {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.board {
+  padding: 4px 6px;
+  overflow-x: auto;
+}
+
+.boardTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+.boardTable th,
+.boardTable td {
+  padding: 9px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--slate-100);
+  vertical-align: middle;
+}
+
+.boardTable tbody tr:last-child th,
+.boardTable tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.boardTable thead th {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--slate-500);
+  white-space: nowrap;
+}
+
+.boardTable thead small {
+  display: block;
+  font-weight: 400;
+  color: var(--slate-400);
+  font-size: 11px;
+}
+
+.boardTable tbody th {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.boardTable td b {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.bestRow {
+  background: #f6fdf9;
+}
+
+.bestPill {
+  margin-left: 6px;
+  font-size: 10.5px;
+}
+
+.cellBest b {
+  color: var(--ok, #059669);
+}
+
+.meter {
+  height: 5px;
+  border-radius: 3px;
+  background: var(--slate-100);
+  margin-bottom: 4px;
+  max-width: 140px;
+  overflow: hidden;
+}
+
+.meter span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+}
+
+.meterGood {
+  background: var(--blue);
+}
+
+.meterBad {
+  background: #f59e0b;
+}
+
+.insights {
+  display: grid;
+  gap: 12px;
+}
+
+.insight {
+  padding: 12px 14px;
+}
+
+.insight h3 {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--slate-500);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+}
+
+.insight ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.insight li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13.5px;
+}
+
+.insight li b {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- deeper analysis: one collapsible card per topic ---------- */
+.deeper {
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--slate-500);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.fold {
+  padding: 0;
+}
+
+.fold > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 12px 16px;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 600;
+  font-size: 14.5px;
+}
+
+.fold > summary::-webkit-details-marker {
+  display: none;
+}
+
+.fold > summary::before {
+  content: "▸";
+  color: var(--blue);
+  transition: transform var(--t-fast, 120ms) ease;
+}
+
+.fold[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.fold > summary small {
+  font-weight: 400;
+  font-size: 12.5px;
+  color: var(--slate-500);
+}
+
+.fold > summary:hover {
+  background: var(--slate-50);
+}
+
+.foldBody {
+  padding: 4px 16px 16px;
+}
+
+.foldTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.method {
+  display: grid;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--slate-600);
+  max-width: 900px;
+}
+
+@media (max-width: 1000px) {
+  .overview {
+    grid-template-columns: 1fr;
+  }
+  .insights {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   }
 }

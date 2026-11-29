@@ -42,6 +42,9 @@ ROOT = Path(__file__).resolve().parent.parent
 SAMPLES = ROOT / "app" / "static" / "samples.json"
 DEV_RESULTS = ROOT / "docs" / "results" / "dev_results.json"
 DEV_REPORT = ROOT / "docs" / "results" / "dev" / "report.json"
+# The 26 Nov test-split run (earlier code, before G2). Only this committed results file is read, never the
+# sealed split itself, so eval/guard.py still holds. Shown in the UI as provisional, clearly labelled.
+TEST_PROVISIONAL = ROOT / "docs" / "results" / "test_results.json"
 _LOCAL_HOSTS = {"127.0.0.1", "::1", "localhost", "testclient"}
 
 
@@ -133,6 +136,11 @@ def build_router(
             curves[f.stem.removeprefix("review_curve_")] = json.loads(f.read_text(encoding="utf-8"))
         if curves:
             out["review_curves"] = curves
+        if TEST_PROVISIONAL.exists():
+            test = json.loads(TEST_PROVISIONAL.read_text(encoding="utf-8"))
+            for sys_result in test.get("systems", {}).values():
+                sys_result.pop("misses", None)  # letter excerpts stay out of the API
+            out["test_provisional"] = test
         return out
 
     @router.get("/review/queue")

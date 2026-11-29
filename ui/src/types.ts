@@ -198,4 +198,6 @@ export interface ResultsPayload {
   report?: unknown;
   privacy?: PrivacyRow[];
   review_curves?: Record<string, CurveRow[]>;
+  /** The 26 Nov test-split run on earlier code: provisional until the leads accept it as G3. */
+  test_provisional?: ResultsSummary;
 }

@@ -226,59 +226,29 @@ export function Live({
   return (
     <div className={styles.page}>
       <section className={styles.hero}>
-        <div>
-          <div className={ui.eyebrow}>Personal data never leaves the network</div>
-          <h1 className={styles.h1}>Redact before the LLM. Restore after.</h1>
-          <p className={styles.lede}>
-            Pick a synthetic customer letter and run it. The gateway finds personal details, sends only placeholders to the language model and puts the
-            real values back into the reply, for people allowed to see them.
-          </p>
-        </div>
+        <h1 className={styles.h1}>Redact before the LLM. Restore after.</h1>
+        <p className={styles.lede}>Personal details are swapped for placeholders inside the network; only placeholders reach the LLM.</p>
       </section>
 
       <section className={`${ui.card} ${styles.composer}`} aria-label="Letter">
-        <div className={styles.samples} role="tablist" aria-label="Sample letters">
-          {samples.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              role="tab"
-              aria-selected={s.id === sampleId}
-              className={styles.sample}
-              onClick={() => pick(s)}
-            >
-              <span className={styles.lang}>{LANG_LABEL[s.lang] ?? s.lang}</span>
-              {s.title}
-            </button>
-          ))}
-        </div>
-
-        <div className={styles.letterBox}>
-          {editing ? (
-            <textarea
-              className={styles.textarea}
-              value={text}
-              onChange={(e) => {
-                setText(e.target.value);
-                setSampleId("");
-                setRun({ phase: "idle" });
-              }}
-              rows={Math.min(14, Math.max(6, text.split("\n").length + 1))}
-              aria-label="Letter text"
-              spellCheck={false}
-              autoFocus
-            />
-          ) : (
-            <button type="button" className={styles.letterPreview} onClick={() => setEditing(true)} title="Click to edit">
-              <span>{text || "Pick a sample or write your own letter."}</span>
-              <span className={styles.editHint}>
-                <Icon name="marker" size={13} /> Edit
-              </span>
-            </button>
-          )}
-        </div>
-
         <div className={styles.controls}>
+          <select
+            className={`${ui.select} ${styles.sampleSelect}`}
+            value={sampleId}
+            onChange={(e) => {
+              const s = samples.find((x) => x.id === e.target.value);
+              if (s) pick(s);
+            }}
+            aria-label="Sample letter"
+            disabled={busy}
+          >
+            {sampleId === "" && <option value="">Your own letter</option>}
+            {samples.map((s) => (
+              <option key={s.id} value={s.id}>
+                {LANG_LABEL[s.lang] ?? s.lang} · {s.title}
+              </option>
+            ))}
+          </select>
           <div className={ui.segmented} role="group" aria-label="Detection system">
             {SYSTEMS.map((s) => {
               const planned = info ? info.systems.planned.includes(s.id) : s.id === "D";
@@ -311,6 +281,31 @@ export function Live({
             {!busy && <span className={ui.kbd}>Ctrl ↵</span>}
           </button>
         </div>
+        <div className={styles.letterBox}>
+          {editing ? (
+            <textarea
+              className={styles.textarea}
+              value={text}
+              onChange={(e) => {
+                setText(e.target.value);
+                setSampleId("");
+                setRun({ phase: "idle" });
+              }}
+              rows={Math.min(14, Math.max(6, text.split("\n").length + 1))}
+              aria-label="Letter text"
+              spellCheck={false}
+              autoFocus
+            />
+          ) : (
+            <button type="button" className={styles.letterPreview} onClick={() => setEditing(true)} title="Click to edit">
+              <span>{text || "Pick a sample or write your own letter."}</span>
+              <span className={styles.editHint}>
+                <Icon name="marker" size={13} /> Edit
+              </span>
+            </button>
+          )}
+        </div>
+
       </section>
 
       <Pipeline stages={stages} boundaryAfter={2} llmWhere={info?.llm.where ?? "on this machine"} />
@@ -472,17 +467,20 @@ export function Live({
       </section>
 
       {spans.length > 0 && (
-        <section className={`${ui.card} ${ui.cardPad} ${ui.enter}`} aria-label="Detected details">
-          <div className={ui.cardHead}>
-            <h2 className={ui.cardTitle}>
+        <details className={`${ui.card} ${styles.found} ${ui.enter}`} aria-label="Detected details">
+          <summary className={styles.foundHead}>
+            <span className={ui.cardTitle}>
               <Icon name="tag" size={16} /> What was found
-            </h2>
+            </span>
             <span className={`${ui.pill} ${ui.pillNeutral}`}>
               System {system} · {nDetails} placeholders · {spans.length} mentions
             </span>
+            <span className={styles.foundHint}>Show table</span>
+          </summary>
+          <div className={styles.foundBody}>
+            <EntityTable spans={spans} active={active} onHover={setActive} />
           </div>
-          <EntityTable spans={spans} active={active} onHover={setActive} />
-        </section>
+        </details>
       )}
     </div>
   );
