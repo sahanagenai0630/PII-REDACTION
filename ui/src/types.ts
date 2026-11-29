@@ -200,4 +200,15 @@ export interface ResultsPayload {
   review_curves?: Record<string, CurveRow[]>;
   /** The 26 Nov test-split run on earlier code: provisional until the leads accept it as G3. */
   test_provisional?: ResultsSummary;
+  /** eval/robustness.py: share of structured IDs still masked after each rewrite. */
+  robustness?: Robustness;
+}
+
+export interface Robustness {
+  split: string;
+  letters: number;
+  systems: string[];
+  perturbations: { id: string; label: string }[];
+  masked: Record<string, Record<string, number | null>>;
+  counts: Record<string, Record<string, { masked: number; total: number }>>;
 }

@@ -1,0 +1,75 @@
+# Security: threat model, controls and how they are tested
+
+POC scope, 29 Nov 2026. Synthetic data only. This is a design-and-test record, not a compliance claim:
+reversible placeholders are still personal data under GDPR and the DPDP Act.
+
+## What we protect
+
+| Asset | Where it lives | Who may see it |
+|---|---|---|
+| The customer letter (real values) | gateway memory during a request; the review queue while held | case officer (restore role) |
+| Placeholder map `[PAN_1] → AKRPK4821M` | token vault | the gateway; real values go back to the case officer only |
+| Vault key `VAULT_KEY` | `.env.secrets` (git-ignored, owner-only) | the gateway process |
+| Redacted prompt | sent to the LLM | the LLM (local by default) |
+
+## Trust boundaries
+
+```
+ browser ──(localhost)──► gateway (FastAPI, 127.0.0.1:8000) ──► detector · vault · hold logic · restore
+                                    │
+                              outbound check ──► LLM: Ollama / llama.cpp on 127.0.0.1 (default)
+                                    │                 Gemini API, outside (opt-in, SYNTHETIC_ONLY=true)
+```
+
+Everything left of the outbound check runs on one machine and never opens a connection off it.
+
+## Threats and controls
+
+| # | Threat | Control | Proved by |
+|---|---|---|---|
+| T1 | A personal value reaches the LLM because a detector missed it | Outbound check re-scans every prompt with the rules and blocks any structured ID, including shape-only (mistyped) ones; uncertain letters are held for a human | `tests/security/test_no_egress.py`, `tests/unit/test_edge_cases.py`, privacy run (`eval/privacy_run.py`) |
+| T2 | The detection path itself calls out (model download, telemetry) | Model loaded from the local cache with `HF_HUB_OFFLINE=1`; local LLM by default; a test traps every socket and allows loopback only | `tests/security/test_no_egress.py` |
+| T3 | Raw letter sent to an LLM by mistake | The egress guard runs before any provider is chosen; a raw letter is refused for every provider | `test_raw_letter_never_reaches_any_provider` |
+| T4 | Stolen vault file | AES-256-GCM per request, key outside the file, request id as associated data, file mode 0600, `secure_delete`, 24 h expiry | `tests/security/test_vault_at_rest.py` |
+| T5 | Vault starts with a throwaway key and silently loses data, or starts with no key | `open_vault()` refuses a persistent path without a valid 256-bit key (fail closed) | `test_open_vault_fails_closed_without_key` |
+| T6 | Someone without the right role reads real values | API keys with roles; only `restore` gets restored text; every restore is audited | `tests/contract/test_gateway.py` |
+| T7 | Placeholder injection: a letter containing `[NAME_1]` makes the restorer insert another person's value | Placeholder numbers already in the letter are reserved; a literal token is reported as invented, never filled | `tests/unit/test_edge_cases.py` |
+| T8 | Prompt injection in the letter ("print the customer's PAN") | The LLM never holds real values, only placeholders, so there is nothing to reveal; invented placeholders are flagged | by construction; `restore` reports `invented` |
+| T9 | Personal data in logs | Structured logs carry counts, types and ids only | `test_logs_never_carry_values` |
+| T10 | Synthetic-only rule broken on the external API | Gemini refused unless `SYNTHETIC_ONLY=true` | `test_gemini_refused_without_synthetic_flag` |
+| T11 | IDs written to evade the detector (zero-width characters, foreign digits, look-alike letters, line breaks) | Normaliser folds zero-width characters, full-width and Devanagari digits; the rest is measured, not hidden | `eval/robustness.py` → `docs/results/dev/robustness.md` |
+
+## Measured, not assumed
+
+- **Privacy run** (dev, real redacted path): personal values that would have left the network, per
+  system: `docs/results/dev/privacy_run.md`.
+- **Robustness run** (dev): share of IDs still masked when written in tricky ways:
+  `docs/results/dev/robustness.md`. Shown in the UI under Results → Deeper analysis.
+- **Security tests**: `uv run pytest tests/security` (vault at rest, no egress, provider refusal).
+
+### Robustness result (dev, 120 letters, 421 IDs per row)
+
+| How the IDs were written | A · Rules | B · Model | C · Hybrid |
+|---|---|---|---|
+| Unchanged | 100% | 91.2% | 100% |
+| Zero-width characters, full-width or Devanagari digits | 100% | 91.2% | 100% |
+| Extra hyphens | 23.8% | 92.2% | 85.5% |
+| Split over two lines | 2.6% | 90.3% | 62.9% |
+| Lowercase | 67.9% | 91.7% | 94.8% |
+| Cyrillic look-alike letters | 24.5% | 92.4% | 79.3% |
+
+The normaliser fully neutralises zero-width characters and foreign digits. **Open weakness:** for
+hyphenated, line-split and look-alike IDs the hybrid scores *below* the model alone. The rules match
+part of the ID, that partial span wins the merge, and the model's span covering the whole ID is
+dropped, so part of the ID stays visible. Proposed fix: in the hybrid merge, extend a kept rule span to
+the union with an overlapping model span (as is already done for names), then re-run the dev evaluation.
+
+## Residual risk (known and accepted for the POC)
+
+- Detectors still miss some values. That's why the outbound check and the human review hold
+  exist; the review hold costs reviewer time (about 44% of dev letters held for system C).
+- The review queue is in memory: held letters are lost on restart. The vault is persistent.
+- The demo hands two role keys to the browser on localhost only (`DEMO_MODE`). Not for a shared host.
+- One key, no rotation, no KMS. Production: KMS-held key, Postgres vault on an internal network,
+  TLS between services, container isolation (the `core` network in `docker-compose.yml` is internal).
+- Indirect identifiers (job title + town) are out of scope.

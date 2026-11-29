@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../api";
 import { Icon } from "../components/Icon";
 import { friendlyType } from "../entities";
-import type { CurveRow, EntityType, PrivacyRow, ResultsPayload } from "../types";
+import type { CurveRow, EntityType, PrivacyRow, ResultsPayload, Robustness } from "../types";
 import ui from "../ui.module.css";
 import styles from "./Results.module.css";
 
@@ -353,6 +353,50 @@ export function Results() {
         </details>
       )}
 
+      {split === "dev" && data?.robustness && (
+        <details className={`${ui.card} ${styles.fold}`}>
+          <summary>
+            <span>Robustness: IDs written in tricky or hostile ways</span>
+            <small>
+              {data.robustness.letters} letters · worst case for {best}:{" "}
+              {pct(Math.min(...Object.values(data.robustness.masked).map((r) => r[best] ?? 1)))} masked
+            </small>
+          </summary>
+          <div className={styles.foldBody}>
+            <RobustnessTable r={data.robustness} />
+          </div>
+        </details>
+      )}
+
+      <details className={`${ui.card} ${styles.fold}`}>
+        <summary>
+          <span>Security controls and how each is tested</span>
+          <small>{CONTROLS.length} controls · each backed by an automated test</small>
+        </summary>
+        <div className={styles.foldBody}>
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th scope="col">Control</th>
+                <th scope="col">What it stops</th>
+                <th scope="col">Proved by</th>
+              </tr>
+            </thead>
+            <tbody>
+              {CONTROLS.map((c) => (
+                <tr key={c.control}>
+                  <th scope="row">{c.control}</th>
+                  <td>{c.stops}</td>
+                  <td>
+                    <code>{c.test}</code>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
+
       <details className={`${ui.card} ${styles.fold}`}>
         <summary>
           <span>How to read these numbers</span>
@@ -373,6 +417,57 @@ export function Results() {
           </p>
         </div>
       </details>
+    </div>
+  );
+}
+
+const CONTROLS = [
+  { control: "Outbound check", stops: "Any structured ID still visible in the prompt, even a mistyped one, is blocked before the LLM", test: "tests/security/test_no_egress.py" },
+  { control: "No network egress", stops: "Detection, vault and restore never open a connection off the machine; the LLM runs locally", test: "tests/security/test_no_egress.py" },
+  { control: "Encrypted vault", stops: "Real values at rest: AES-256-GCM per request, bound to its id, owner-only file, 24 h expiry", test: "tests/security/test_vault_at_rest.py" },
+  { control: "Fail closed", stops: "No vault key, no start; a shape-only ID is still masked; an unsure letter is held for a human", test: "tests/security, tests/unit/test_edge_cases.py" },
+  { control: "Restore role", stops: "Only the case-officer key gets real values back; every restore is audited", test: "tests/contract/test_gateway.py" },
+  { control: "Placeholder injection", stops: "A letter that already contains [NAME_1] can't pull someone else's value into the reply", test: "tests/unit/test_edge_cases.py" },
+  { control: "Safe logs", stops: "Logs carry counts, types and ids only: never letter text or values", test: "tests/contract/test_gateway.py" },
+  { control: "Synthetic only", stops: "The external Gemini path is refused unless SYNTHETIC_ONLY=true", test: "tests/security/test_no_egress.py" },
+];
+
+function RobustnessTable({ r }: { r: Robustness }) {
+  const sys = SYS.filter((s) => r.systems.includes(s.id));
+  const tone = (v: number | null | undefined) => (v == null ? "" : v >= 0.99 ? styles.good : v < 0.9 ? styles.bad : "");
+  return (
+    <div className={styles.tableWrap}>
+      <p className={styles.sub}>
+        Every structured ID in {r.letters} dev letters rewritten one way at a time; names, addresses and dates untouched. Cells show the share still
+        fully masked.
+      </p>
+      <table className={styles.table}>
+        <thead>
+          <tr>
+            <th scope="col">How the IDs were written</th>
+            {sys.map((s) => (
+              <th key={s.id} scope="col">
+                <span className={styles.swatch} style={{ background: s.color }} /> {s.id} · {s.name}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {r.perturbations.map((p) => (
+            <tr key={p.id}>
+              <th scope="row">{p.label}</th>
+              {sys.map((s) => {
+                const v = r.masked[p.id]?.[s.id];
+                return (
+                  <td key={s.id} className={`${styles.num} ${tone(v)}`}>
+                    {pct(v)}
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }

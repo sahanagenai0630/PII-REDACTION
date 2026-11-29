@@ -148,7 +148,7 @@ real values are put back afterwards for people allowed to see them.
 | **C · Hybrid** | Rules for structured IDs, the model for names, addresses and dates of birth, merged by priority and length | `pipeline/detect.py` |
 | **D · Hybrid + LLM check** | C, then model spans scored 0.50-0.85 go to a local Qwen3.5 model (Ollama) with 200 characters of context, thinking off, a fixed JSON schema. It can only unmask. A timeout, invalid JSON or unknown type keeps the mask | `pipeline/escalate.py` |
 | Placeholders | `[NAME_1]`, `[PAN_1]`, `[ACCT_1]`, `[PHONE_1]` … The same value gets the same placeholder. Placeholder-like text already in the letter is never reused | `pipeline/tokenise.py` |
-| Vault | Placeholder map per request, AES-256-GCM encrypted, 24 h expiry, in memory, never logged | `pipeline/vault.py` |
+| Vault | Placeholder map per request, AES-256-GCM encrypted and bound to its request id, 24 h expiry, never logged. `make demo` keeps it in an owner-only SQLite file (`data/vault/vault.db`, key in `.env.secrets`) so it survives restarts | `pipeline/vault.py` |
 | Hold | Holds a letter for a human if a model span is uncertain, something personal-looking is still visible after redaction, a Hinglish name was found with low confidence, or an ID-shaped number fails its checksum with no cue | `pipeline/hold.py` |
 | Outbound check | Re-scans the exact outgoing prompt; any identifier still visible blocks the call | `pipeline/llm.py` |
 | LLM | Local first: Ollama Qwen3.5, then llama.cpp, then an offline stub. Gemini only on request and only with `SYNTHETIC_ONLY=true` | `pipeline/llm.py` |
@@ -218,6 +218,8 @@ the two demo roles at every start and hands them to the page only on localhost.
 | `make report SPLIT=dev` | Full report: strict, lenient and character recall, precision, 95% intervals, pass-mark groups, C − A and D − A | `docs/results/dev/report.*` |
 | `make review-curve SPLIT=dev` | Share of letters held versus leaks a reviewer would catch, at several thresholds | `docs/results/dev/review_curve_*` |
 | `uv run python -m eval.privacy_run --split dev` | What would leave the network on the redacted path | `docs/results/dev/privacy_run.*` |
+| `uv run python -m eval.robustness --split dev` | IDs rewritten in tricky or hostile ways (zero-width characters, foreign digits, look-alike letters, line breaks); share still masked per system (about 10 min) | `docs/results/dev/robustness.*` |
+| `uv run pytest tests/security` | Security tests: vault at rest, no network egress, raw letters refused by every LLM provider | printed |
 | `uv run python -m eval.data_check --splits train,dev` | Checksum-valid IDs in a letter that are not labelled (currently 0 of 1,608 letters) | printed |
 | `uv run python -m eval.label_review sample --splits train,dev --n 200` | Sample sheet for the human label review | `data/scratch/label_review/` |
 
@@ -252,6 +254,11 @@ marked low confidence.
 | Only placeholders leave | The outbound check re-scans the exact prompt and blocks on any identifier, including shape-only ones |
 | Gemini only with synthetic data | Refused unless `SYNTHETIC_ONLY=true` |
 | Restore is privileged | Restore role only (403 otherwise); every restore and review action writes an audit row without values |
+| Nothing leaves the machine but the prompt | A test traps every socket during the whole redacted path and allows loopback only (`tests/security/test_no_egress.py`) |
+| Real values encrypted at rest | AES-256-GCM per request, request id as associated data, owner-only file, expiry; no key means no start (`tests/security/test_vault_at_rest.py`) |
+
+The full threat model, with each threat, its control and the test that proves it, is in
+[`docs/security.md`](docs/security.md).
 
 ---
 
@@ -358,10 +365,11 @@ scripts/        demo.py (start the product), status.py (tracker status)
 - **Drift.** New ID formats or new letter types need re-testing before anyone relies on these numbers.
 - **Dev numbers are optimistic**, because the rules were written against the same templates. The sealed
   test split is the fair measure and is still to be run under the final rules.
-- **The vault lives in memory.** The planned design is Postgres with per-value encryption and an expiry
-  job; restore and review audits are in memory too.
-- **Not built yet:** network isolation test, small-LLM-only system (B-LLM), round-trip quality study,
-  robustness sets (spelled-out digits, script mixing).
+- **The vault is a local SQLite file, not Postgres.** It is encrypted and survives restarts, but the review
+  queue and the restore audit are still in memory. The deployment design is Postgres on an internal
+  network with a KMS-held key.
+- **Not built yet:** container-level network isolation (the egress test runs in-process), small-LLM-only
+  system (B-LLM), round-trip quality study, spelled-out digits.
 - **Dataset gaps found while building:** account numbers are never 10 digits, so the "account number
   shaped like a mobile number" case is fixed in code but not measured; 5 of 101 German tax IDs in train
   and dev break the official digit-repetition rule (they are still masked, as shape-only).
