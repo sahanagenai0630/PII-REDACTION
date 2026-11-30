@@ -36,7 +36,7 @@ function pct(score: number | null): string {
   return score === null ? "human" : `${Math.round(score * 100)}%`;
 }
 
-const SOURCE: Record<string, string> = { rule: "Rule", model: "Model", llm: "Local LLM", gold: "Reviewer" };
+const SOURCE: Record<string, string> = { rule: "Rules", model: "AI model", llm: "Local check", gold: "Reviewer" };
 
 /** The original letter, each detected detail marked in its category colour. */
 export function OriginalText({
@@ -59,7 +59,7 @@ export function OriginalText({
         const token = s.placeholder ?? "";
         const style = { "--d": `${order * 45}ms` } as CSSProperties;
         const label = `${friendlyType(s.type)} · ${SOURCE[s.source] ?? s.source} · confidence ${pct(s.score)}${
-          s.validated === true ? " · checksum valid" : s.validated === false ? " · shape only" : ""
+          s.validated === true ? " · valid ID number" : s.validated === false ? " · ID shape only" : ""
         } → ${token}`;
         const Tag = onSpanClick ? "button" : "mark";
         return (
@@ -82,7 +82,7 @@ export function OriginalText({
               <strong>{friendlyType(s.type)}</strong>
               <span>
                 {SOURCE[s.source] ?? s.source} · {pct(s.score)}
-                {s.validated === true ? " · checksum ✓" : s.validated === false ? " · shape only" : ""}
+                {s.validated === true ? " · valid ID ✓" : s.validated === false ? " · ID shape only" : ""}
               </span>
               <code>{token}</code>
             </span>

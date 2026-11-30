@@ -167,22 +167,21 @@ and Hinglish are always reported as separate rows.
 
 ## The product
 
-The gateway serves a React UI on <http://localhost:8000>.
+The gateway serves a React UI on <http://localhost:8000>, laid out as a product with a sidebar.
 
-- **Live redaction.** Pick a synthetic sample letter (or edit one) and a system, A to D, then run it. An
-  animated pipeline shows each step and where the network boundary is. Four linked panels show the
-  original letter with every detail highlighted, the text sent to the LLM, the LLM's reply and the
-  restored reply. Hover over any detail to see its type, which detector found it, its confidence and
-  whether its checksum passed. A table below lists every placeholder.
-- **Case officer and viewer.** The switch at the top right signs you in as one of two demo roles. A case
-  officer (restore role) sees the restored reply, and every restore is audited. A viewer can use the LLM
-  but never gets real values back: the restored panel stays locked.
-- **Review queue.** Held letters wait here. A reviewer can unmask a wrong highlight, select missed text to
-  mask it, then approve and send, or reject. Every action goes to an audit trail that never contains
-  values.
-- **Results.** The dev results: headline numbers per system, hybrid versus rules, what would have left
-  the network, share of details masked per type with intervals (chart or table), and a per-language view.
-- **How it works.** The flow, the guarantees and the limitations.
+- **Redact.** Pick a synthetic sample letter (or edit it) and press **Protect and send**. Three numbered
+  steps follow: the customer letter, what the AI received (personal details swapped for placeholders, with
+  a count of what was hidden and "0 left the bank"), and the reply, with a toggle between the real values
+  and the text as the AI wrote it. The detection method (hybrid by default) and a table of every detail
+  found are one click away, under "Detection" and "Show details".
+- **Review.** Letters held for a person. Click a highlight to unmask it, select missed text to mask it,
+  then approve and send, or reject. Every action goes to an activity log that never contains the data.
+- **Results.** What we set out to prove, what we found, four key findings, the four approaches side by
+  side, how to read the numbers, and a breakdown by type of detail (with filters) and by language.
+- **How it works.** The flow, the safeguards, the approaches and the limits.
+
+The demo signs in as a user allowed to see real values. The permission rule is enforced by the gateway:
+without the restore role, real values are never returned, and every restore is logged.
 
 ---
 

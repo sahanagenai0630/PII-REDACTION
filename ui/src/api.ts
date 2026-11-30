@@ -19,19 +19,12 @@ import type {
  */
 const BASE = import.meta.env.DEV ? "/api" : "";
 
-export type Role = "officer" | "viewer";
-
-/** Demo keys come from /demo/session (DEMO_MODE, localhost only). Held in memory, never stored. */
-const keys: Partial<Record<Role, string>> = {};
-let role: Role = "officer";
-
-export function setRole(r: Role): void {
-  role = r;
-}
-
-export function currentRole(): Role {
-  return role;
-}
+/**
+ * The demo signs in as the case officer (restore role) with a key from /demo/session (DEMO_MODE,
+ * localhost only), held in memory. The permission rule itself stays on the server: without the
+ * restore role, /restore answers 403 and the round trip returns no real values.
+ */
+let officerKey: string | undefined;
 
 export class GatewayError extends Error {
   constructor(
@@ -46,8 +39,7 @@ export class GatewayError extends Error {
 async function call<T>(path: string, init: RequestInit = {}, timeoutMs = 15_000): Promise<T> {
   const headers = new Headers(init.headers);
   if (init.body) headers.set("Content-Type", "application/json");
-  const key = keys[role];
-  if (key) headers.set("X-API-Key", key);
+  if (officerKey) headers.set("X-API-Key", officerKey);
   let res: Response;
   try {
     res = await fetch(`${BASE}${path}`, { ...init, headers, signal: AbortSignal.timeout(timeoutMs) });
@@ -66,9 +58,8 @@ async function call<T>(path: string, init: RequestInit = {}, timeoutMs = 15_000)
 export async function startSession(): Promise<boolean> {
   try {
     const s = await call<{ officer: string; viewer: string }>("/demo/session", {}, 3000);
-    keys.officer = s.officer || undefined;
-    keys.viewer = s.viewer || undefined;
-    return Boolean(s.officer);
+    officerKey = s.officer || undefined;
+    return Boolean(officerKey);
   } catch {
     return false;
   }

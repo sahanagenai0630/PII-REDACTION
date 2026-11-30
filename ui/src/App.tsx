@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api, setRole, startSession, type Role } from "./api";
+import { api, startSession } from "./api";
 import styles from "./App.module.css";
 import { Icon, type IconName } from "./components/Icon";
 import { About } from "./pages/About";
@@ -7,15 +7,14 @@ import { Live } from "./pages/Live";
 import { Results } from "./pages/Results";
 import { Review } from "./pages/Review";
 import type { DemoInfo } from "./types";
-import ui from "./ui.module.css";
 
 export type Tab = "live" | "review" | "results" | "about";
 
-const TABS: { id: Tab; label: string; icon: IconName }[] = [
-  { id: "live", label: "Live redaction", icon: "shieldCheck" },
-  { id: "review", label: "Review queue", icon: "inbox" },
-  { id: "results", label: "Results", icon: "chart" },
-  { id: "about", label: "How it works", icon: "book" },
+const TABS: { id: Tab; label: string; hint: string; icon: IconName }[] = [
+  { id: "live", label: "Redact", hint: "Run a letter", icon: "shieldCheck" },
+  { id: "review", label: "Review", hint: "Held letters", icon: "inbox" },
+  { id: "results", label: "Results", hint: "What we found", icon: "chart" },
+  { id: "about", label: "How it works", hint: "Design and limits", icon: "book" },
 ];
 
 function tabFromHash(): Tab {
@@ -25,10 +24,9 @@ function tabFromHash(): Tab {
 
 export default function App() {
   const [tab, setTab] = useState<Tab>(tabFromHash);
-  const [role, setRoleState] = useState<Role>("officer");
-  const [session, setSession] = useState<"pending" | "ready" | "none">("pending");
   const [info, setInfo] = useState<DemoInfo | null>(null);
   const [offline, setOffline] = useState(false);
+  const [ready, setReady] = useState(false); // pages wait for the access key, so no request goes out without it
   const misses = useRef(0);
 
   // Two missed polls in a row before saying "offline": a busy local LLM can slow one status call.
@@ -44,8 +42,8 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    startSession().then((ok) => {
-      setSession(ok ? "ready" : "none");
+    void startSession().then(() => {
+      setReady(true);
       void refreshInfo();
     });
     const t = window.setInterval(() => void refreshInfo(), 8000);
@@ -61,96 +59,86 @@ export default function App() {
   const go = useCallback((t: Tab) => {
     window.location.hash = `/${t}`;
     setTab(t);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0 });
   }, []);
 
-  const switchRole = (r: Role) => {
-    setRole(r);
-    setRoleState(r);
-    void refreshInfo();
-  };
-
-  const llmOk = info && info.llm.provider !== "stub";
+  const llmOk = Boolean(info && info.llm.provider !== "stub");
   const held = info?.review.held ?? 0;
+  const llmName = info ? info.llm.label.replace(/^(local|external) · /, "") : "Connecting";
 
   return (
-    <div className={styles.app}>
-      <header className={styles.topbar}>
-        <div className={styles.topInner}>
-          <a className={styles.brand} href="#/live" onClick={() => go("live")} aria-label="Privacy Gateway home">
-            <img src="/logo.png" alt="genai protos" className={styles.logo} />
-            <span className={styles.divider} aria-hidden="true" />
-            <span className={styles.product}>
-              Privacy Gateway <span className={styles.poc}>POC</span>
-            </span>
-          </a>
+    <div className={styles.shell}>
+      <aside className={styles.sidebar}>
+        <a className={styles.brand} href="#/live" onClick={() => go("live")} aria-label="Privacy Gateway">
+          <img src="/logo.png" alt="genai protos" className={styles.logo} />
+          <span className={styles.product}>
+            Privacy Gateway <span className={styles.poc}>POC</span>
+          </span>
+        </a>
 
-          <nav className={styles.nav} aria-label="Sections">
-            {TABS.map((t) => (
-              <a
-                key={t.id}
-                href={`#/${t.id}`}
-                className={styles.navItem}
-                aria-current={tab === t.id ? "page" : undefined}
-                title={t.label}
-                onClick={(e) => {
-                  e.preventDefault();
-                  go(t.id);
-                }}
-              >
-                <Icon name={t.icon} size={16} />
-                <span className={styles.navLabel}>{t.label}</span>
-                {t.id === "review" && held > 0 && <span className={styles.count}>{held}</span>}
-              </a>
-            ))}
-          </nav>
-
-          <div className={styles.right}>
-            <span
-              className={`${ui.pill} ${offline ? ui.pillErr : llmOk ? ui.pillOk : ui.pillWarn}`}
-              title={info ? `LLM: ${info.llm.label}` : "Gateway status"}
+        <nav className={styles.nav} aria-label="Sections">
+          {TABS.map((t) => (
+            <a
+              key={t.id}
+              href={`#/${t.id}`}
+              className={styles.navItem}
+              aria-current={tab === t.id ? "page" : undefined}
+              onClick={(e) => {
+                e.preventDefault();
+                go(t.id);
+              }}
             >
-              <span className={`${ui.dot} ${!offline ? ui.dotPulse : ""}`} />
-              {offline ? "Gateway offline" : info ? (llmOk ? info.llm.label.replace(/^local · /, "") : "Offline stub LLM") : "Connecting…"}
-            </span>
-            {session === "ready" && (
-              <div className={styles.role} role="group" aria-label="Signed in as">
-                <button type="button" aria-pressed={role === "officer"} onClick={() => switchRole("officer")} title="Restore role: sees real values">
-                  <Icon name="unlock" size={14} /> Case officer
-                </button>
-                <button type="button" aria-pressed={role === "viewer"} onClick={() => switchRole("viewer")} title="Redact role: never sees real values">
-                  <Icon name="lock" size={14} /> Viewer
-                </button>
-              </div>
-            )}
+              <Icon name={t.icon} size={18} />
+              <span className={styles.navText}>
+                <span className={styles.navLabel}>{t.label}</span>
+                <span className={styles.navHint}>{t.hint}</span>
+              </span>
+              {t.id === "review" && held > 0 && <span className={styles.count}>{held}</span>}
+            </a>
+          ))}
+        </nav>
+
+        <div className={styles.status} aria-label="System status">
+          <div className={styles.statusTitle}>System</div>
+          <StatusRow ok={!offline} label="Gateway" value={offline ? "offline" : "running"} />
+          <StatusRow ok={Boolean(info?.model.loaded)} label="Detector" value={info?.model.loaded ? "loaded" : "loading"} />
+          <StatusRow ok={llmOk && !offline} label="AI model" value={offline ? "–" : llmName} />
+          <div className={styles.synthetic}>
+            <Icon name="info" size={13} /> Synthetic data only
           </div>
         </div>
-      </header>
+      </aside>
 
-      {offline && (
-        <div className={styles.offline} role="status">
-          <Icon name="alert" size={16} /> The gateway is not answering. Start it with <code>make demo</code>, then this page reconnects by itself.
-        </div>
-      )}
+      <div className={styles.workspace}>
+        {offline && (
+          <div className={styles.offline} role="status">
+            <Icon name="alert" size={15} /> The gateway is not answering. Start it with <code>python scripts/demo.py</code>; this page reconnects by itself.
+          </div>
+        )}
+        <main className={styles.main} key={tab}>
+          {!ready && (
+            <div className={styles.loading} role="status">
+              <span className={styles.spinner} /> Connecting to the gateway…
+            </div>
+          )}
+          {ready && tab === "live" && <Live info={info} onOpenReview={() => go("review")} onChanged={refreshInfo} />}
+          {ready && tab === "review" && <Review onChanged={refreshInfo} onTryLive={() => go("live")} />}
+          {ready && tab === "results" && <Results />}
+          {ready && tab === "about" && <About />}
+        </main>
+      </div>
+    </div>
+  );
+}
 
-      <main className={styles.main} key={tab}>
-        {tab === "live" && <Live info={info} role={role} onOpenReview={() => go("review")} onChanged={refreshInfo} />}
-        {tab === "review" && <Review role={role} onChanged={refreshInfo} onTryLive={() => go("live")} />}
-        {tab === "results" && <Results />}
-        {tab === "about" && <About info={info} />}
-      </main>
-
-      <footer className={styles.footer}>
-        <div className={styles.footInner}>
-          <span>
-            <Icon name="info" size={14} /> Synthetic data only. Every name and ID here was generated; results are not evidence of performance on real
-            traffic.
-          </span>
-          <span className={styles.footMeta}>
-            {info ? `Detector ${info.model.id.split("/").pop()} · ${info.model.loaded ? "loaded" : "loading"}` : ""}
-          </span>
-        </div>
-      </footer>
+function StatusRow({ ok, label, value }: { ok: boolean; label: string; value: string }) {
+  return (
+    <div className={styles.statusRow}>
+      <span className={`${styles.dot} ${ok ? styles.dotOk : styles.dotWarn}`} />
+      <span className={styles.statusLabel}>{label}</span>
+      <span className={styles.statusValue} title={value}>
+        {value}
+      </span>
     </div>
   );
 }

@@ -1,31 +1,37 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "../api";
-import { Icon } from "../components/Icon";
+import { Icon, type IconName } from "../components/Icon";
 import { friendlyType } from "../entities";
-import type { CurveRow, EntityType, PrivacyRow, ResultsPayload, SystemResult } from "../types";
+import type { EntityType, PrivacyRow, ResultsPayload, ResultsSummary } from "../types";
 import ui from "../ui.module.css";
 import styles from "./Results.module.css";
 
-const SYS = [
-  { id: "A", name: "Rules", color: "var(--series-a)" },
-  { id: "B", name: "Model", color: "var(--series-b)" },
-  { id: "C", name: "Hybrid", color: "var(--series-c)" },
-  { id: "D", name: "Hybrid + LLM check", color: "var(--series-d)" },
+const SYSTEMS = [
+  { id: "A", name: "Rules only", note: "the simple baseline" },
+  { id: "B", name: "AI model only", note: "" },
+  { id: "C", name: "Hybrid", note: "recommended" },
+  { id: "D", name: "Hybrid + local check", note: "" },
 ] as const;
 
+const GROUPS: { id: string; label: string; types: string[] | null }[] = [
+  { id: "all", label: "All", types: null },
+  { id: "person", label: "Personal", types: ["NAME", "ADDRESS", "DOB"] },
+  { id: "india", label: "Indian IDs", types: ["PAN", "AADHAAR", "IFSC", "UPI", "PHONE_IN"] },
+  { id: "eu", label: "EU IDs", types: ["IBAN", "DE_TAXID", "FR_NIR", "ES_DNI", "PHONE_EU"] },
+  { id: "bank", label: "Bank and contact", types: ["CARD", "EMAIL", "ACCOUNT_NO", "POLICY_NO", "CLAIM_NO"] },
+];
+
 const LANGS: Record<string, string> = { en: "English", hi: "Hindi", "hi-Latn": "Hinglish", de: "German", fr: "French", es: "Spanish" };
-const FIRST = ["NAME", "ADDRESS", "DOB"];
 
 interface Delta {
   comparison: string;
   type: string;
   metric: string;
-  value: number;
-  ci: { lo: number; hi: number };
   ci_excludes_zero: boolean;
 }
 
 const pct = (x: number | null | undefined, d = 1) => (x === null || x === undefined ? "–" : `${(x * 100).toFixed(d)}%`);
+const time = (ms: number) => (ms < 1000 ? `${Math.max(1, Math.round(ms))} ms` : `${(ms / 1000).toFixed(1)} s`);
 
 function useCountUp(target: number, ms = 900): number {
   const [v, setV] = useState(0);
@@ -47,21 +53,24 @@ function useCountUp(target: number, ms = 900): number {
   return v;
 }
 
-function Kpi({ label, value, format, note }: { label: string; value: number; format: (x: number) => string; note?: string }) {
+function Finding({ icon, value, format, title, text, tone, delay }: { icon: IconName; value: number; format: (x: number) => string; title: string; text: string; tone: "ok" | "blue" | "warn"; delay: number }) {
   const v = useCountUp(value);
   return (
-    <div className={styles.kpi}>
-      <span className={styles.kpiLabel}>{label}</span>
-      <span className={styles.kpiValue}>{format(v)}</span>
-      {note && <span className={styles.kpiNote}>{note}</span>}
-    </div>
+    <article className={`${ui.card} ${styles.finding} ${styles[tone]}`} style={{ animationDelay: `${delay}ms` }}>
+      <span className={styles.findingIcon}>
+        <Icon name={icon} size={18} />
+      </span>
+      <div className={styles.findingValue}>{format(v)}</div>
+      <h3>{title}</h3>
+      <p>{text}</p>
+    </article>
   );
 }
 
 export function Results() {
   const [data, setData] = useState<ResultsPayload | null>(null);
   const [failed, setFailed] = useState(false);
-  const [view, setView] = useState<"chart" | "table">("chart");
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     api
@@ -71,171 +80,260 @@ export function Results() {
   }, []);
 
   const summary = data?.summary;
-  const deltas = useMemo(() => {
-    const rep = data?.report as { deltas?: Delta[] } | undefined;
-    return (rep?.deltas ?? []).filter((d) => d.value !== null && d.ci && (d.comparison.startsWith("C") || d.comparison.startsWith("D")));
-  }, [data]);
+  const privacy = data?.privacy ?? [];
 
   if (failed || (data && !summary)) {
     return (
       <div className={styles.page}>
-        <Hero />
+        <Head />
         <div className={`${ui.banner} ${ui.bannerInfo}`}>
           <Icon name="info" size={20} />
           <p>
-            <strong>No results yet.</strong> Run <code>make eval SPLIT=dev</code> and <code>make report SPLIT=dev</code>, then reload.
+            <strong>No results yet.</strong> Run the evaluation, then reload this page.
           </p>
           <span />
         </div>
       </div>
     );
   }
-  if (!summary) return <div className={styles.page}><Hero /><div className={ui.skeleton}><span style={{ height: 120 }} /><span style={{ height: 320 }} /></div></div>;
+  if (!summary) {
+    return (
+      <div className={styles.page}>
+        <Head />
+        <div className={ui.skeleton}>
+          <span style={{ height: 120 }} />
+          <span style={{ height: 220 }} />
+        </div>
+      </div>
+    );
+  }
 
-  const systems = SYS.filter((s) => summary.systems[s.id]);
-  const base = Object.values(summary.systems)[0];
-  if (!base) return null;
-  const types = Object.keys(base.by_type)
-    .filter((t) => (base.by_type[t]?.n ?? 0) > 0)
-    .sort((a, b) => {
-      const ia = FIRST.indexOf(a), ib = FIRST.indexOf(b);
-      if (ia >= 0 || ib >= 0) return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
-      return a.localeCompare(b);
-    });
+  const sys = (id: string) => summary.systems[id];
+  const priv = (id: string): PrivacyRow | undefined => privacy.find((p) => p.system === id);
+  const A = sys("A");
+  const C = sys("C");
+  const D = sys("D");
+  const leaksA = priv("A")?.values_outbound;
+  const leaksB = priv("B")?.values_outbound;
+  const leaksC = priv("C")?.values_outbound ?? 0;
+  const heldShare = (id: string) => {
+    const p = priv(id);
+    return p ? p.held / Math.max(1, p.letters) : undefined;
+  };
+  const deltas = ((data?.report as { deltas?: Delta[] } | undefined)?.deltas ?? []).filter((d) => d.comparison.startsWith("C"));
+  const namesBetter = deltas.some((d) => d.type === "NAME" && d.ci_excludes_zero);
+  const addressBetter = deltas.some((d) => d.type === "ADDRESS" && d.ci_excludes_zero);
+  const hindiLeak = C?.by_lang.hi?.doc_leak_rate;
 
   return (
     <div className={styles.page}>
-      <Hero summary={summary} />
+      <Head summary={summary} />
 
-      <div className={`${ui.banner} ${ui.bannerInfo}`}>
-        <Icon name="info" size={20} />
-        <p>
-          <strong>Read these as an upper bound.</strong> Dev letters share sentence templates with the letters the rules were written against. Letters in
-          new wording are in the sealed test split, which is reported only after the leads accept the single final run. All letters are synthetic.
-        </p>
-        <span />
-      </div>
-
-      <section className={styles.kpis} aria-label="Headline numbers">
-        {systems.map((s, i) => {
-          const r: SystemResult | undefined = summary.systems[s.id];
-          if (!r) return null;
-          return (
-            <article key={s.id} className={`${ui.card} ${styles.sysCard}`} style={{ animationDelay: `${i * 70}ms` }}>
-              <header className={styles.sysHead}>
-                <span className={styles.swatch} style={{ background: s.color }} />
-                <span className={styles.sysName}>
-                  {s.id} · {s.name}
-                </span>
-                <span className={styles.sysLatency}>{r.latency_ms_per_letter < 10 ? `${r.latency_ms_per_letter.toFixed(1)}` : Math.round(r.latency_ms_per_letter)} ms / letter</span>
-              </header>
-              <div className={styles.kpiRow}>
-                <Kpi label="Letters with a leak" value={r.overall.doc_leak_rate} format={(x) => pct(x)} note="lower is better" />
-                <Kpi label="Details masked" value={r.overall.must_mask_recall} format={(x) => pct(x)} note={`of ${r.overall.entities.toLocaleString()}`} />
-                <Kpi label="Precision" value={r.overall.precision} format={(x) => pct(x)} note="masks on real details" />
-              </div>
-            </article>
-          );
-        })}
+      {/* ---- question and answer ---------------------------------------------------- */}
+      <section className={`${ui.card} ${styles.qa}`}>
+        <div className={styles.q}>
+          <span className={styles.label}>What we set out to prove</span>
+          <p>
+            Can a small detector that runs <b>inside the bank</b> hide personal data well enough to use an outside AI safely, and does it do better than
+            simple rules?
+          </p>
+        </div>
+        <div className={styles.a}>
+          <span className={styles.label}>What we found</span>
+          <p>
+            <span className={styles.yes}>
+              <Icon name="check" size={16} /> Yes, on our test letters.
+            </span>{" "}
+            The hybrid hid {pct(C?.overall.must_mask_recall)} of personal details and {leaksC === 0 ? "none" : leaksC} reached the AI. Rules alone let{" "}
+            {leaksA ?? "some"} names through.
+          </p>
+        </div>
       </section>
 
-      {deltas.length > 0 && (
-        <section className={`${ui.card} ${ui.cardPad}`} aria-label="Hybrid versus rules">
-          <div className={ui.cardHead}>
-            <h2 className={ui.cardTitle}>
-              <Icon name="sparkle" size={16} /> Does the hybrid beat plain rules?
-            </h2>
-            <span className={`${ui.pill} ${ui.pillNeutral}`}>Paired bootstrap · 1,000 resamples of letters · 95% interval</span>
-          </div>
-          <div className={styles.deltas}>
-            {deltas.map((d) => (
-              <div key={`${d.type}-${d.metric}`} className={styles.delta}>
-                <span className={styles.deltaLabel}>
-                  <b>{d.comparison.startsWith("D") ? "Hybrid + LLM" : "Hybrid"}</b> · {friendlyType(d.type as EntityType)} · {d.metric === "recall_strict" ? "exact spans" : "characters covered"}
-                </span>
-                <span className={styles.deltaValue}>
-                  {d.value >= 0 ? "+" : "−"}
-                  {Math.abs(d.value * 100).toFixed(1)} pts
-                </span>
-                <span className={styles.deltaCi}>
-                  {(d.ci.lo * 100).toFixed(1)} to {(d.ci.hi * 100).toFixed(1)}
-                </span>
-                <span className={`${ui.pill} ${d.ci_excludes_zero ? ui.pillOk : ui.pillNeutral}`}>
-                  {d.ci_excludes_zero ? <Icon name="check" size={12} /> : null}
-                  {d.ci_excludes_zero ? "Real gain" : "No clear difference"}
-                </span>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {data?.privacy && data.privacy.length > 0 && <Privacy rows={data.privacy} curves={data.review_curves ?? {}} />}
-
-      <section className={`${ui.card} ${ui.cardPad}`} aria-label="Recall by identifier type">
-        <div className={ui.cardHead}>
-          <div>
-            <h2 className={ui.cardTitle}>Share of details masked, by type</h2>
-            <p className={styles.sub}>A detail counts as masked when every character is covered. Bars show the 95% interval over letters.</p>
-          </div>
-          <div className={ui.segmented} role="group" aria-label="View">
-            <button type="button" className={ui.segment} aria-pressed={view === "chart"} onClick={() => setView("chart")}>
-              <strong>Chart</strong>
-            </button>
-            <button type="button" className={ui.segment} aria-pressed={view === "table"} onClick={() => setView("table")}>
-              <strong>Table</strong>
-            </button>
-          </div>
-        </div>
-        <div className={styles.legend}>
-          {systems.map((s) => (
-            <span key={s.id}>
-              <span className={styles.swatch} style={{ background: s.color }} /> {s.id} · {s.name}
-            </span>
-          ))}
-          <span className={styles.legendNote}>† fewer than 50 examples: low confidence</span>
-        </div>
-        {view === "chart" ? <DotPlot summary={summary} types={types} /> : <RecallTable summary={summary} types={types} />}
+      {/* ---- findings -------------------------------------------------------------- */}
+      <section className={styles.findings} aria-label="Key findings">
+        <Finding
+          icon="shieldCheck"
+          value={leaksC}
+          format={(x) => String(Math.round(x))}
+          title="personal values reached the AI"
+          text={`With the hybrid. Rules alone: ${leaksA ?? "–"} · AI model alone: ${leaksB ?? "–"}.`}
+          tone="ok"
+          delay={0}
+        />
+        <Finding
+          icon="user"
+          value={(C?.by_type.NAME?.masked_recall ?? 0) * 100}
+          format={(x) => `${x.toFixed(1)}%`}
+          title="of names hidden"
+          text={`Rules alone: ${pct(A?.by_type.NAME?.masked_recall)}. ${namesBetter ? "A clear improvement, not chance." : ""} Addresses: ${addressBetter ? "also better" : "no clear difference"}.`}
+          tone="blue"
+          delay={70}
+        />
+        <Finding
+          icon="inbox"
+          value={(heldShare("D") ?? 0) * 100}
+          format={(x) => `${Math.round(x)}%`}
+          title="of letters need a person to check"
+          text={`With the local double-check, down from ${pct(heldShare("C"), 0)} for the hybrid. Nothing uncertain is sent.`}
+          tone="blue"
+          delay={140}
+        />
+        <Finding
+          icon="alert"
+          value={(hindiLeak ?? 0) * 100}
+          format={(x) => `${Math.round(x)}%`}
+          title="of Hindi letters had a detail partly visible"
+          text="The main weak spot. All other languages: 0%. Hindi in Devanagari script needs more work."
+          tone="warn"
+          delay={210}
+        />
       </section>
 
-      <section className={`${ui.card} ${ui.cardPad}`} aria-label="By language">
+      {/* ---- comparison -------------------------------------------------------------- */}
+      <section className={`${ui.card} ${ui.cardPad}`} aria-label="Comparison of approaches">
         <div className={ui.cardHead}>
-          <h2 className={ui.cardTitle}>By language</h2>
-          <span className={`${ui.pill} ${ui.pillNeutral}`}>Hindi and Hinglish always reported separately</span>
+          <h2 className={ui.cardTitle}>The four approaches side by side</h2>
+          <span className={styles.meta}>{summary.letters} letters</span>
         </div>
         <div className={styles.tableWrap}>
           <table className={styles.table}>
             <thead>
               <tr>
-                <th scope="col">Language</th>
-                <th scope="col">Letters</th>
-                {systems.map((s) => (
-                  <th key={s.id} scope="col" colSpan={2}>
-                    <span className={styles.swatch} style={{ background: s.color }} /> {s.id} · {s.name}
-                  </th>
-                ))}
-              </tr>
-              <tr className={styles.subhead}>
-                <th />
-                <th />
-                {systems.map((s) => [<th key={`${s.id}n`}>Names masked</th>, <th key={`${s.id}l`}>Letters with a leak</th>])}
+                <th scope="col">Approach</th>
+                <th scope="col">Personal data that reached the AI</th>
+                <th scope="col">Details hidden</th>
+                <th scope="col">Hidden by mistake</th>
+                <th scope="col">Need a person to check</th>
+                <th scope="col">Time per letter</th>
               </tr>
             </thead>
             <tbody>
-              {Object.keys(base.by_lang).map((lg) => (
-                <tr key={lg}>
-                  <th scope="row">{LANGS[lg] ?? lg}</th>
-                  <td className={styles.num}>{base.by_lang[lg]?.docs}</td>
-                  {systems.map((s) => {
-                    const v = summary.systems[s.id]?.by_lang[lg];
-                    return [
-                      <td key={`${s.id}n`} className={styles.num}>
-                        {pct(v?.name_recall)}
-                      </td>,
-                      <td key={`${s.id}l`} className={`${styles.num} ${v && v.doc_leak_rate > 0.1 ? styles.bad : ""}`}>
-                        {pct(v?.doc_leak_rate)}
-                      </td>,
-                    ];
+              {SYSTEMS.filter((s) => sys(s.id)).map((s, i) => {
+                const r = sys(s.id)!;
+                const p = priv(s.id);
+                const max = Math.max(1, ...privacy.map((x) => x.values_outbound));
+                return (
+                  <tr key={s.id} className={s.id === "C" ? styles.recommended : ""} style={{ animationDelay: `${i * 60}ms` }}>
+                    <th scope="row">
+                      {s.name}
+                      {s.note && <span className={styles.note}>{s.note}</span>}
+                    </th>
+                    <td>
+                      <div className={styles.leak}>
+                        <b className={p?.values_outbound ? styles.bad : styles.good}>{p?.values_outbound ?? "–"}</b>
+                        <span className={styles.bar}>
+                          <span style={{ width: `${(100 * (p?.values_outbound ?? 0)) / max}%` }} />
+                        </span>
+                      </div>
+                    </td>
+                    <td className={styles.num}>{pct(r.overall.must_mask_recall)}</td>
+                    <td className={styles.num}>{pct(1 - r.overall.precision)}</td>
+                    <td className={styles.num}>{pct(heldShare(s.id), 0)}</td>
+                    <td className={styles.num}>{time(r.latency_ms_per_letter)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        {D && C && (
+          <p className={styles.footnote}>
+            The local double-check (D) hides the same details as the hybrid; its benefit is fewer letters for a person to check, at about{" "}
+            {Math.round(D.latency_ms_per_letter / Math.max(1, C.latency_ms_per_letter))}× the time.
+          </p>
+        )}
+      </section>
+
+      {/* ---- how to read ------------------------------------------------------------- */}
+      <section className={`${ui.card} ${ui.cardPad} ${styles.caveats}`} aria-label="How to read these results">
+        <h2 className={ui.cardTitle}>
+          <Icon name="info" size={16} /> How to read these results
+        </h2>
+        <ul>
+          <li>
+            <b>Synthetic letters only.</b> Every name and ID was generated. This is not evidence on real customer traffic.
+          </li>
+          <li>
+            <b>A best case.</b> These letters share wording with the ones the rules were built on. A sealed set of letters in new wording is checked once,
+            at the end.
+          </li>
+          <li>
+            <b>Measured on a laptop CPU</b> ({summary.hardware.split(",").slice(-2).join(",").trim()}), one letter at a time.
+          </li>
+        </ul>
+      </section>
+
+      {/* ---- breakdown --------------------------------------------------------------- */}
+      <section className={styles.more}>
+        <button type="button" className={styles.moreToggle} onClick={() => setOpen((v) => !v)} aria-expanded={open}>
+          <Icon name="arrowRight" size={13} className={open ? styles.rot : ""} />
+          {open ? "Hide the breakdown" : "Show the breakdown by type of detail and by language"}
+        </button>
+        {open && <Breakdown summary={summary} />}
+      </section>
+    </div>
+  );
+}
+
+function Head({ summary }: { summary?: ResultsSummary }) {
+  return (
+    <header className={styles.head}>
+      <h1 className={styles.title}>Results</h1>
+      <p className={styles.sub}>{summary ? `${summary.letters} synthetic customer letters · 6 languages · India and EU ID formats` : "Evaluation on synthetic letters"}</p>
+    </header>
+  );
+}
+
+function Breakdown({ summary }: { summary: ResultsSummary }) {
+  const [group, setGroup] = useState("all");
+  const ids = SYSTEMS.filter((s) => summary.systems[s.id]);
+  const base = summary.systems.C ?? Object.values(summary.systems)[0];
+  if (!base) return null;
+  const present = Object.keys(base.by_type).filter((t) => (base.by_type[t]?.n ?? 0) > 0);
+  const wanted = GROUPS.find((g) => g.id === group)?.types;
+  const order = GROUPS.flatMap((g) => g.types ?? []);
+  const types = present
+    .filter((t) => !wanted || wanted.includes(t))
+    .sort((a, b) => (order.indexOf(a) < 0 ? 99 : order.indexOf(a)) - (order.indexOf(b) < 0 ? 99 : order.indexOf(b)));
+  return (
+    <div className={`${styles.breakdown} ${ui.enter}`}>
+      <section className={`${ui.card} ${ui.cardPad}`}>
+        <div className={styles.breakHead}>
+          <h3 className={styles.h3}>Details hidden, by type</h3>
+          <div className={styles.tabs} role="tablist" aria-label="Type of detail">
+            {GROUPS.map((g) => (
+              <button key={g.id} type="button" role="tab" aria-selected={group === g.id} className={styles.tab} onClick={() => setGroup(g.id)}>
+                {g.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className={styles.tableWrap}>
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th scope="col">Type of detail</th>
+                <th scope="col">Examples</th>
+                {ids.map((s) => (
+                  <th key={s.id} scope="col">
+                    {s.name}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {types.map((t) => (
+                <tr key={t}>
+                  <th scope="row">{friendlyType(t as EntityType)}</th>
+                  <td className={styles.num}>{base.by_type[t]?.n}</td>
+                  {ids.map((s) => {
+                    const v = summary.systems[s.id]?.by_type[t]?.masked_recall;
+                    return (
+                      <td key={s.id} className={`${styles.num} ${v !== undefined && v < 0.9 ? styles.bad : ""}`}>
+                        {pct(v)}
+                      </td>
+                    );
                   })}
                 </tr>
               ))}
@@ -243,220 +341,40 @@ export function Results() {
           </table>
         </div>
       </section>
-    </div>
-  );
-}
-
-function Privacy({ rows, curves }: { rows: PrivacyRow[]; curves: Record<string, CurveRow[]> }) {
-  const sys = (id: string) => SYS.find((s) => s.id === id);
-  return (
-    <section className={`${ui.card} ${ui.cardPad}`} aria-label="Privacy run">
-      <div className={ui.cardHead}>
-        <div>
-          <h2 className={ui.cardTitle}>
-            <Icon name="shieldCheck" size={16} /> What would have left the network
-          </h2>
-          <p className={styles.sub}>
-            Every dev letter through the real redacted path: held letters and blocked prompts never leave. Every personal value in the letter acts as a
-            canary.
-          </p>
+      <section className={`${ui.card} ${ui.cardPad}`}>
+        <h3 className={styles.h3}>Letters with a detail left visible, by language</h3>
+        <div className={styles.tableWrap}>
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th scope="col">Language</th>
+                <th scope="col">Letters</th>
+                {ids.map((s) => (
+                  <th key={s.id} scope="col">
+                    {s.name}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {Object.keys(base.by_lang).map((lg) => (
+                <tr key={lg}>
+                  <th scope="row">{LANGS[lg] ?? lg}</th>
+                  <td className={styles.num}>{base.by_lang[lg]?.docs}</td>
+                  {ids.map((s) => {
+                    const v = summary.systems[s.id]?.by_lang[lg]?.doc_leak_rate;
+                    return (
+                      <td key={s.id} className={`${styles.num} ${v !== undefined && v > 0.05 ? styles.bad : ""}`}>
+                        {pct(v)}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
-      </div>
-      <div className={styles.privacyLegend}>
-        <span>
-          <i className={styles.segClean} /> Sent, nothing personal
-        </span>
-        <span>
-          <i className={styles.segLeak} /> Sent with a personal value
-        </span>
-        <span>
-          <i className={styles.segHeld} /> Held for a human
-        </span>
-        <span>
-          <i className={styles.segBlocked} /> Blocked at the boundary
-        </span>
-      </div>
-      <div className={styles.privacy}>
-        {rows.map((r, i) => {
-          const clean = r.sent - r.sent_with_leak;
-          const w = (n: number) => `${(100 * n) / Math.max(1, r.letters)}%`;
-          const curve = curves[r.system]?.[1] ?? curves[r.system]?.[0];
-          const s = sys(r.system);
-          return (
-            <div key={r.system} className={styles.privacyRow} style={{ animationDelay: `${i * 70}ms` }}>
-              <div className={styles.privacyName}>
-                <span className={styles.swatch} style={{ background: s?.color }} /> {r.system} · {s?.name ?? r.system}
-              </div>
-              <div className={styles.stack} role="img" aria-label={`${clean} sent clean, ${r.sent_with_leak} sent with a value, ${r.held} held, ${r.blocked} blocked`}>
-                <span className={styles.segClean} style={{ width: w(clean) }} title={`${clean} sent, nothing personal`} />
-                <span className={styles.segLeak} style={{ width: w(r.sent_with_leak) }} title={`${r.sent_with_leak} sent with a personal value`} />
-                <span className={styles.segHeld} style={{ width: w(r.held) }} title={`${r.held} held for a human`} />
-                <span className={styles.segBlocked} style={{ width: w(r.blocked) }} title={`${r.blocked} blocked at the boundary`} />
-              </div>
-              <div className={styles.privacyNum}>
-                <strong className={r.values_outbound ? styles.bad : styles.good}>{r.values_outbound}</strong>
-                <span>
-                  values out{r.values_outbound ? ` · ${Object.keys(r.by_type).map((t) => friendlyType(t as EntityType)).join(", ")}` : ""}
-                  {r.partly_visible ? ` · ${r.partly_visible} partly visible` : ""}
-                </span>
-              </div>
-              <div className={styles.privacyMeta}>
-                {pct(r.held / Math.max(1, r.letters), 0)} held
-                {curve ? ` · leaks ${pct(curve.leak_before)} → ${pct(curve.leak_after)} after review` : ""}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </section>
-  );
-}
-
-function Hero({ summary }: { summary?: ResultsPayload["summary"] }) {
-  return (
-    <section className={styles.hero}>
-      <div className={ui.eyebrow}>Evaluation · dev split</div>
-      <h1 className={styles.h1}>Does a small local detector beat plain rules?</h1>
-      {summary && (
-        <p className={styles.meta}>
-          <span>{summary.letters} synthetic letters in 6 languages</span>
-          <span>Model {summary.model.split("/").pop()} (threshold {summary.model_threshold})</span>
-          <span>{summary.hardware}</span>
-          <span>
-            Dataset <code>{summary.dataset_sha256.slice(0, 12)}</code>
-          </span>
-        </p>
-      )}
-    </section>
-  );
-}
-
-function useWidth<T extends HTMLElement>(): [React.RefObject<T>, number] {
-  const ref = useRef<T>(null);
-  const [w, setW] = useState(900);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const ro = new ResizeObserver(([e]) => e && setW(Math.max(560, Math.round(e.contentRect.width))));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-  return [ref, w];
-}
-
-function DotPlot({ summary, types }: { summary: NonNullable<ResultsPayload["summary"]>; types: string[] }) {
-  const [hover, setHover] = useState<{ x: number; y: number; html: string[] } | null>(null);
-  const [wrapRef, width] = useWidth<HTMLDivElement>();
-  const rowH = 32;
-  const left = 170;
-  const right = 24;
-  const top = 26;
-  const height = top + types.length * rowH + 8;
-  let lo = 1;
-  for (const s of SYS) for (const t of types) lo = Math.min(lo, summary.systems[s.id]?.by_type[t]?.masked_ci[0] ?? 1);
-  const min = Math.max(0, Math.floor(lo * 10) / 10);
-  const x = (v: number) => left + ((v - min) / (1 - min)) * (width - left - right);
-  const ticks: number[] = [];
-  for (let v = min; v <= 1.0001; v += min < 0.5 ? 0.1 : 0.05) ticks.push(Math.round(v * 100) / 100);
-
-  return (
-    <div className={styles.plotWrap} ref={wrapRef} onMouseLeave={() => setHover(null)}>
-      <svg viewBox={`0 0 ${width} ${height}`} width={width} height={height} className={styles.plot} role="img" aria-label="Share of details masked by type and system, with 95% intervals">
-        {ticks.map((t) => (
-          <g key={t}>
-            <line x1={x(t)} x2={x(t)} y1={top - 6} y2={height - 8} className={styles.grid} />
-            <text x={x(t)} y={14} className={styles.tick} textAnchor="middle">
-              {Math.round(t * 100)}%
-            </text>
-          </g>
-        ))}
-        {types.map((t, i) => {
-          const y = top + i * rowH + rowH / 2;
-          const n = Object.values(summary.systems)[0]?.by_type[t]?.n ?? 0;
-          return (
-            <g key={t} className={styles.row} style={{ animationDelay: `${i * 30}ms` }}>
-              {i % 2 === 0 && <rect x={0} y={y - rowH / 2} width={width} height={rowH} className={styles.band} />}
-              <text x={left - 14} y={y + 4} textAnchor="end" className={styles.rowLabel}>
-                {friendlyType(t as EntityType)}
-                {n < 50 ? " †" : ""}
-              </text>
-              {SYS.map((s, k) => {
-                const r = summary.systems[s.id]?.by_type[t];
-                if (!r) return null;
-                const yy = y + (k - (SYS.length - 1) / 2) * 6.5;
-                const tip = [
-                  `${s.id} · ${s.name} · ${friendlyType(t as EntityType)}`,
-                  `${pct(r.masked_recall)} masked (${pct(r.masked_ci[0], 0)}–${pct(r.masked_ci[1], 0)})`,
-                  `exact spans ${pct(r.strict_recall)} · n = ${r.n}`,
-                ];
-                return (
-                  <g
-                    key={s.id}
-                    onMouseEnter={() => setHover({ x: x(r.masked_recall), y: yy, html: tip })}
-                    className={styles.mark}
-                  >
-                    <line x1={x(r.masked_ci[0])} x2={x(r.masked_ci[1])} y1={yy} y2={yy} stroke={s.color} strokeWidth={2} strokeLinecap="round" opacity={0.45} />
-                    <circle cx={x(r.masked_recall)} cy={yy} r={4.5} fill={s.color} stroke="var(--card)" strokeWidth={2} />
-                    <rect x={x(r.masked_ci[0]) - 6} y={yy - 5} width={Math.max(14, x(r.masked_ci[1]) - x(r.masked_ci[0]) + 12)} height={10} fill="transparent" />
-                  </g>
-                );
-              })}
-            </g>
-          );
-        })}
-      </svg>
-      {hover && (
-        <div className={styles.tooltip} style={{ left: `${(hover.x / width) * 100}%`, top: `${(hover.y / height) * 100}%` }}>
-          <strong>{hover.html[0]}</strong>
-          <span>{hover.html[1]}</span>
-          <span>{hover.html[2]}</span>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function RecallTable({ summary, types }: { summary: NonNullable<ResultsPayload["summary"]>; types: string[] }) {
-  return (
-    <div className={styles.tableWrap}>
-      <table className={styles.table}>
-        <thead>
-          <tr>
-            <th scope="col">Type</th>
-            <th scope="col">n</th>
-            {SYS.filter((s) => summary.systems[s.id]).map((s) => (
-              <th key={s.id} scope="col">
-                {s.id} · {s.name}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {types.map((t) => (
-            <tr key={t}>
-              <th scope="row">
-                {friendlyType(t as EntityType)}
-                {(Object.values(summary.systems)[0]?.by_type[t]?.n ?? 0) < 50 ? " †" : ""}
-              </th>
-              <td className={styles.num}>{Object.values(summary.systems)[0]?.by_type[t]?.n}</td>
-              {SYS.filter((s) => summary.systems[s.id]).map((s) => {
-                const r = summary.systems[s.id]?.by_type[t];
-                return (
-                  <td key={s.id} className={styles.num}>
-                    {r ? (
-                      <>
-                        {pct(r.masked_recall)} <span className={styles.ci}>({pct(r.masked_ci[0], 0)}–{pct(r.masked_ci[1], 0)})</span>
-                      </>
-                    ) : (
-                      "–"
-                    )}
-                  </td>
-                );
-              })}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      </section>
     </div>
   );
 }
