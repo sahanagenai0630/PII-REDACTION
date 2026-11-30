@@ -246,6 +246,117 @@
   color: var(--ok);
 }
 
+/* best value in each column */
+.best {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--ok-bg);
+  color: var(--ok-ink);
+  font-weight: 700;
+}
+
+.bestLeak {
+  display: inline-grid;
+  place-items: center;
+  min-width: 26px;
+  border-radius: 999px;
+  background: var(--ok-bg);
+}
+
+.legendBest {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--slate-500);
+}
+
+.legendBest .best {
+  margin-right: 4px;
+  font-size: 11.5px;
+}
+
+/* ---- weak spots ------------------------------------------------------------------ */
+
+.weak {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 32px;
+  margin-top: 4px;
+}
+
+.weakList {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.weakList li {
+  display: grid;
+  grid-template-columns: minmax(90px, 1.2fr) minmax(60px, 1fr) 56px 92px;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--slate-100);
+  font-size: 13.5px;
+}
+
+.weakList li:last-child {
+  border-bottom: 0;
+}
+
+.weakList b {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.weakList small {
+  font-size: 12px;
+  color: var(--slate-400);
+}
+
+.weakRest {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: var(--slate-500);
+}
+
+.weakRest svg {
+  color: var(--ok);
+}
+
+.weakBar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--slate-100);
+  overflow: hidden;
+}
+
+.weakBar span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--blue);
+  transform-origin: left;
+  animation: grow var(--t-slow) var(--ease-out) both;
+}
+
+.weakBar .weakBad {
+  background: var(--err);
+}
+
+.weakBar .weakOk {
+  background: var(--ok);
+}
+
+@media (max-width: 900px) {
+  .weak {
+    grid-template-columns: 1fr;
+  }
+}
+
 .footnote {
   margin-top: 12px;
   font-size: 13px;

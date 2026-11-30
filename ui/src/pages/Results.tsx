@@ -124,6 +124,23 @@ export function Results() {
   const namesBetter = deltas.some((d) => d.type === "NAME" && d.ci_excludes_zero);
   const addressBetter = deltas.some((d) => d.type === "ADDRESS" && d.ci_excludes_zero);
   const hindiLeak = C?.by_lang.hi?.doc_leak_rate;
+  const otherLangLeak = C
+    ? Math.max(0, ...Object.entries(C.by_lang).filter(([lg]) => lg !== "hi").map(([, v]) => v?.doc_leak_rate ?? 0))
+    : undefined;
+
+  // Best value in each column of the comparison table (ties are all highlighted).
+  const shown = SYSTEMS.filter((s) => sys(s.id));
+  const speedOf = (id: string) => data?.speed?.rows.find((x) => x.system === id)?.p50_ms ?? sys(id)!.latency_ms_per_letter;
+  const cols = {
+    leaks: shown.map((s) => priv(s.id)?.values_outbound).filter((v): v is number => v !== undefined),
+    hidden: shown.map((s) => sys(s.id)!.overall.must_mask_recall),
+    mistakes: shown.map((s) => 1 - sys(s.id)!.overall.precision),
+    held: shown.map((s) => heldShare(s.id)).filter((v): v is number => v !== undefined),
+    speed: shown.map((s) => speedOf(s.id)),
+  };
+  const isBest = (col: keyof typeof cols, v: number | undefined, better: "low" | "high") =>
+    v !== undefined && cols[col].length > 1 && v === (better === "low" ? Math.min(...cols[col]) : Math.max(...cols[col]));
+  const cell = (best: boolean, text: string) => (best ? <span className={styles.best}>{text}</span> : text);
 
   return (
     <div className={styles.page}>
@@ -184,7 +201,7 @@ export function Results() {
           value={(hindiLeak ?? 0) * 100}
           format={(x) => `${Math.round(x)}%`}
           title="of Hindi letters had a detail partly visible"
-          text="The main weak spot. All other languages: 0%. Hindi in Devanagari script needs more work."
+          text={`The main weak spot. Every other language: ${pct(otherLangLeak, 0)}${otherLangLeak ? " at most" : ""}. Hindi in Devanagari script needs more work.`}
           tone="warn"
           delay={210}
         />
@@ -209,7 +226,7 @@ export function Results() {
               </tr>
             </thead>
             <tbody>
-              {SYSTEMS.filter((s) => sys(s.id)).map((s, i) => {
+              {shown.map((s, i) => {
                 const r = sys(s.id)!;
                 const p = priv(s.id);
                 const max = Math.max(1, ...privacy.map((x) => x.values_outbound));
@@ -221,22 +238,27 @@ export function Results() {
                     </th>
                     <td>
                       <div className={styles.leak}>
-                        <b className={p?.values_outbound ? styles.bad : styles.good}>{p?.values_outbound ?? "–"}</b>
+                        <b className={`${p?.values_outbound ? styles.bad : styles.good} ${isBest("leaks", p?.values_outbound, "low") ? styles.bestLeak : ""}`}>
+                          {p?.values_outbound ?? "–"}
+                        </b>
                         <span className={styles.bar}>
                           <span style={{ width: `${(100 * (p?.values_outbound ?? 0)) / max}%` }} />
                         </span>
                       </div>
                     </td>
-                    <td className={styles.num}>{pct(r.overall.must_mask_recall)}</td>
-                    <td className={styles.num}>{pct(1 - r.overall.precision)}</td>
-                    <td className={styles.num}>{pct(heldShare(s.id), 0)}</td>
-                    <td className={styles.num}>{time(data?.speed?.rows.find((x) => x.system === s.id)?.p50_ms ?? r.latency_ms_per_letter)}</td>
+                    <td className={styles.num}>{cell(isBest("hidden", r.overall.must_mask_recall, "high"), pct(r.overall.must_mask_recall))}</td>
+                    <td className={styles.num}>{cell(isBest("mistakes", 1 - r.overall.precision, "low"), pct(1 - r.overall.precision))}</td>
+                    <td className={styles.num}>{cell(isBest("held", heldShare(s.id), "low"), pct(heldShare(s.id), 0))}</td>
+                    <td className={styles.num}>{cell(isBest("speed", speedOf(s.id), "low"), time(speedOf(s.id)))}</td>
                   </tr>
                 );
               })}
             </tbody>
           </table>
         </div>
+        <p className={styles.legendBest}>
+          <span className={styles.best}>Highlighted</span> best in each column
+        </p>
         {D && C && (
           <p className={styles.footnote}>
             The local double-check (D) hides the same details as the hybrid; its benefit is fewer letters for a person to check. It is slower
@@ -244,6 +266,8 @@ export function Results() {
           </p>
         )}
       </section>
+
+      {C && <WeakSpots r={C} name="hybrid" />}
 
       {/* ---- answer quality, speed, robustness ------------------------------------------ */}
       {(data?.roundtrip || data?.speed) && (
@@ -282,6 +306,76 @@ export function Results() {
         {open && <Breakdown summary={summary} />}
       </section>
     </div>
+  );
+}
+
+/** Worked out from the numbers, so it stays true after every re-run. Types with fewer than 50 examples are left out (low confidence). */
+function WeakSpots({ r, name }: { r: NonNullable<ResultsSummary["systems"][string]>; name: string }) {
+  const allTypes = Object.entries(r.by_type)
+    .filter(([, v]) => (v?.n ?? 0) >= 50)
+    .map(([t, v]) => ({ key: t, label: friendlyType(t as EntityType), value: v!.masked_recall, n: v!.n }));
+  const types = allTypes
+    .filter((t) => t.value < 1)
+    .sort((a, b) => a.value - b.value)
+    .slice(0, 3);
+  const allLangs = Object.entries(r.by_lang).map(([lg, v]) => ({ key: lg, label: LANGS[lg] ?? lg, value: v?.doc_leak_rate ?? 0, n: v?.docs ?? 0 }));
+  const langs = allLangs
+    .filter((l) => l.value > 0)
+    .sort((a, b) => b.value - a.value)
+    .slice(0, 3);
+  const restTypes = allTypes.length - types.length;
+  const restLangs = allLangs.length - langs.length;
+  return (
+    <section className={`${ui.card} ${ui.cardPad}`} aria-label="Weak spots">
+      <div className={ui.cardHead}>
+        <h2 className={ui.cardTitle}>
+          <Icon name="scan" size={16} /> Where the {name} is weakest
+        </h2>
+        <span className={styles.meta}>worked out from the results, updates with every run</span>
+      </div>
+      <div className={styles.weak}>
+        <div>
+          <h3 className={styles.h3}>Details hidden least often</h3>
+          <ul className={styles.weakList}>
+            {types.map((t) => (
+              <li key={t.key}>
+                <span>{t.label}</span>
+                <span className={styles.weakBar}>
+                  <span style={{ width: `${Math.max(2, t.value * 100)}%` }} className={t.value < 0.9 ? styles.weakBad : ""} />
+                </span>
+                <b className={t.value < 0.9 ? styles.bad : ""}>{pct(t.value)}</b>
+                <small>{t.n.toLocaleString()} examples</small>
+              </li>
+            ))}
+          </ul>
+          {restTypes > 0 && (
+            <p className={styles.weakRest}>
+              <Icon name="check" size={12} /> {types.length ? "The other" : "All"} {restTypes} types with 50 or more examples: 100% hidden
+            </p>
+          )}
+        </div>
+        <div>
+          <h3 className={styles.h3}>Letters with a detail left visible</h3>
+          <ul className={styles.weakList}>
+            {langs.map((l) => (
+              <li key={l.key}>
+                <span>{l.label}</span>
+                <span className={styles.weakBar}>
+                  <span style={{ width: `${Math.max(2, l.value * 100)}%` }} className={l.value > 0.05 ? styles.weakBad : styles.weakOk} />
+                </span>
+                <b className={l.value > 0.05 ? styles.bad : ""}>{pct(l.value)}</b>
+                <small>{l.n.toLocaleString()} letters</small>
+              </li>
+            ))}
+          </ul>
+          {restLangs > 0 && (
+            <p className={styles.weakRest}>
+              <Icon name="check" size={12} /> {langs.length ? "The other" : "All"} {restLangs} languages: no letter with a detail left visible
+            </p>
+          )}
+        </div>
+      </div>
+    </section>
   );
 }
 

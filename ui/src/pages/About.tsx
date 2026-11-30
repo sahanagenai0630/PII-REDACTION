@@ -57,12 +57,38 @@ const STAGES: { short: string; title: string; text: string; place: Place }[] = [
 
 const STEP_MS = 4800;
 
-const GUARDS: [string, string, string][] = [
-  ["A detail slips past the detectors", "The outgoing text is scanned once more. Anything shaped like an ID number stops the send.", "Blocks"],
-  ["A detector is unsure, slow or fails", "The detail stays hidden, or the letter waits for a person. An error never reveals anything.", "Holds"],
-  ["The AI writes a placeholder it was never sent", "It is flagged as made up and left alone. The filter never guesses a value.", "Flags"],
-  ["Someone asks for the real values", "Only authorised staff get them back, and every restore is written to an audit log.", "Restricts"],
-  ["Someone reads the logs later", "Logs hold ids, counts and timings only. Never the letter, never a value.", "Keeps clean"],
+/** If this happens · what the filter does · action · the automated tests that prove it (run with `make test`). */
+const GUARDS: [string, string, string, string][] = [
+  [
+    "A detail slips past the detectors",
+    "The outgoing text is scanned once more. Anything shaped like an ID number stops the send.",
+    "Blocks",
+    "tests/unit/test_pipeline.py, test_edge_cases.py",
+  ],
+  [
+    "A detector is unsure, slow or fails",
+    "The detail stays hidden, or the letter waits for a person. An error never reveals anything.",
+    "Holds",
+    "tests/unit/test_escalate.py, test_edge_cases.py",
+  ],
+  [
+    "The AI writes a placeholder it was never sent",
+    "It is flagged as made up and left alone. The filter never guesses a value.",
+    "Flags",
+    "tests/unit/test_edge_cases.py, tests/contract/test_gateway.py",
+  ],
+  [
+    "Someone asks for the real values",
+    "Only authorised staff get them back, and every restore is written to an audit log.",
+    "Restricts",
+    "tests/contract/test_gateway.py, test_gateway_pipeline.py",
+  ],
+  [
+    "Someone reads the logs later",
+    "Logs hold ids, counts and timings only. Never the letter, never a value.",
+    "Keeps clean",
+    "tests/contract/test_gateway.py, test_gateway_pipeline.py",
+  ],
 ];
 
 const PARTS = ["Rules and check digits", "Detection model", "Local AI double-check"];
@@ -318,12 +344,17 @@ export function About() {
               Action
             </span>
           </div>
-          {GUARDS.map(([risk, fix, verb], i) => (
+          {GUARDS.map(([risk, fix, verb, proof], i) => (
             <div key={risk} className={styles.ledgerRow} role="row" style={{ animationDelay: `${i * 60}ms` }}>
               <span role="cell" className={styles.risk}>
                 {risk}
               </span>
-              <span role="cell">{fix}</span>
+              <span role="cell">
+                {fix}
+                <span className={styles.proof}>
+                  <Icon name="check" size={12} /> Proved by <code>{proof}</code>
+                </span>
+              </span>
               <span role="cell">
                 <span className={styles.verb}>{verb}</span>
               </span>

@@ -710,6 +710,27 @@
   color: var(--charcoal);
 }
 
+/* the automated tests behind each safeguard */
+.proof {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 5px;
+  font-size: 11.5px;
+  color: var(--slate-400);
+}
+
+.proof svg {
+  color: var(--ok);
+  flex: none;
+}
+
+.proof code {
+  font-size: 11px;
+  color: var(--slate-500);
+}
+
 .verb {
   display: inline-block;
   padding: 2px 9px;

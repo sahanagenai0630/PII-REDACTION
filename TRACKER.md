@@ -209,3 +209,4 @@ Newest at the bottom. Format: `YYYY-MM-DD · Name · ID · what changed`
 - 2026-11-30 · Sahana · P2-14 · UI redesign after the review with Siddhant (sidebar shell, 3-step Redact, findings-first Results, breakdown filters); 2 bugs fixed (key race, phone overflow)
 - 2026-11-30 · Sahana · P2-17/P3-02 · configs/thresholds.yaml for sign-off; round-trip study tool; hybrid ID-shape fix for false PAN labels
 - 2026-11-30 · Sahana · P2-16/P3-02/P3-03/P3-04 · F1 in the report; round-trip study run; robustness and speed tables; Results page shows answer quality, speed and messier letters; hybrid PAN precision 78% -> 100%
+- 2026-11-30 · Sahana · P2-14 · Ideas from Suraj's 29 Nov results page added in our design: best value per column highlighted, "Where the hybrid is weakest" card computed from results, Hindi card's other-language figure now computed; each safeguard names the tests that prove it (109 pass). Test-split switch left out pending the leads' G3 decision
