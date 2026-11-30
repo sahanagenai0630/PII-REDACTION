@@ -32,7 +32,7 @@ thresholds:
   model_id_min_score: 0.35   # hybrid keeps a model-only ID span only above this, and only with the ID's shape.
                              # Was 0.60. Lowered on 30 Nov when the two hybrid fixes were combined: IDs written
                              # with hyphens, line breaks or look-alike letters score 0.40-0.49 and were dropped
-                             # (eval/robustness_ids.py); the ID-shape check now removes the false alarms that
+                             # (eval/robustness_adversarial.py); the ID-shape check now removes the false alarms that
                              # 0.60 used to. To be agreed by Sahana and Suraj before sign-off.
   escalate_low: 0.50         # system D: model spans in [low, high) go to the local LLM check
   escalate_high: 0.85

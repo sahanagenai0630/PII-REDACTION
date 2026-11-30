@@ -12,10 +12,14 @@ external LLM, and does it beat plain rules?
 
 **Answer, in short:**
 
-- **A small local model plus rules (system C, hybrid) is the best of the systems tested.** On unseen
-  wording (the sealed test split) it masks 93.4% of personal details, against 68.7% for rules alone and
-  87.9% for the model alone.
-- **Rules alone look excellent only on the wording they were written for:** 99.1% on dev, 68.7% on test.
+- **A small local model plus rules (system C, hybrid) is the best of the systems tested.** On the dev
+  letters it masks 99.8% of personal details at 98.3% precision; only 1.3% of letters have a detail not
+  fully masked, against 4.8% for rules alone and 33.6% for the model alone.
+- **Rules alone break as soon as letters get messy.** IDs split by a space or line break: rules mask 8.2%,
+  the hybrid 90.9%. OCR noise in IDs: 26.0% against 88.7%. A whole letter in lowercase: 63.4% against
+  98.2% (`eval/robustness.py`, 150 dev letters).
+- **The fair test on unseen wording is still to come (G3).** An early test-split run on 26 Nov was set
+  aside with the leads (archived in `docs/results/archive/`); the single final run uses `make final-run`.
 - **With the safety net, nothing leaked on dev:** C plus the outbound check plus the human-review hold sent
   **0 personal values** out across 396 dev letters. The cost is reviewer time: about 43% of letters are held.
 - **Not ready for real data yet.** Hindi in Devanagari is the weak spot, and all numbers are synthetic.
@@ -57,7 +61,7 @@ uv run python -m evaluation.run --split dev --systems ABC     # about 15 min on 
 make report SPLIT=dev
 uv run python -m eval.privacy_run --split dev --systems A,B,C
 uv run python -m eval.robustness --split dev
-uv run python -m eval.robustness_ids --split dev
+uv run python -m eval.robustness_adversarial --split dev
 ```
 
 Compare `docs/results/dev_results.md` with the committed file. The dataset hash must match
@@ -81,9 +85,9 @@ The full decision log is in [`TRACKER.md`](../TRACKER.md).
 | # | Item | Owner | Status |
 |---|---|---|---|
 | 1 | **G2:** freeze the pass marks and D thresholds (project brief §9) | leads (DPO persona) | waiting |
-| 2 | **G3:** one final run on the sealed test split under the final code, or accept the provisional 26 Nov run (A-C, earlier code) | leads, then team | waiting. Run with `ALLOW_TEST_SPLIT=G3` after G2 is marked passed |
-| 3 | **System D re-run** on dev after the 29 Nov merge fix (its README numbers are from 26 Nov) | team | about 35 min on CPU, or faster with a GPU or an API. D sends unredacted context to the LLM, so an external API is for synthetic data only |
-| 4 | **G1, D1-D12:** decisions still marked `proposed` in the tracker | leads | waiting |
+| 2 | **G3:** the single final run on the sealed test split, A to D, on the final code (the 26 Nov run is set aside) | leads, then team | waiting. `make final-check`, then `ALLOW_TEST_SPLIT=G3 make final-run` after G2 is marked passed |
+| 3 | **System D re-run** on dev with the final detection (its README numbers are from Sahana's 30 Nov run without the ID-shape check) | team | about 35 min on CPU, or faster with a GPU or an API. D sends unredacted context to the LLM, so an external API is for synthetic data only |
+| 4 | **G1, D1-D12:** decisions still marked `proposed` in the tracker; Sahana to confirm the final detection (ID-shape check kept) and `model_id_min_score` 0.35 in `configs/thresholds.yaml` | leads, Sahana | waiting |
 | 5 | Project document (13 sections) and demo rehearsal (P3-08, P3-10) | Sahana | open |
 
 ## 7. Known limitations

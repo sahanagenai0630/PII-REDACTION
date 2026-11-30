@@ -1,11 +1,11 @@
-"""eval/robustness_ids.py: every rewrite keeps exact gold offsets, and only structured IDs are rewritten."""
+"""eval/robustness_adversarial.py: every rewrite keeps exact gold offsets, and only structured IDs are rewritten."""
 
 from __future__ import annotations
 
 import pytest
 
 from contracts.dataset import DatasetRecord
-from eval.robustness_ids import PERTURBATIONS, masked, perturb
+from eval.robustness_adversarial import PERTURBATIONS, masked, perturb
 
 TEXT = "I am Rajesh Kumar, PAN AKRPK4821M, Aadhaar 3588 1399 8697."
 

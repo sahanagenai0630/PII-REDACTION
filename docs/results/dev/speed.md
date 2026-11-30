@@ -4,14 +4,14 @@ Hardware: Intel64 Family 6 Model 140 Stepping 2, GenuineIntel, 8 threads, Window
 
 | system | letters | median per letter | slowest 5% | mean | letters per second |
 |---|---|---|---|---|---|
-| A | 100 | 1 ms | 2 ms | 1 ms | 1026.39 |
-| B | 100 | 540 ms | 904 ms | 564 ms | 1.77 |
-| C | 100 | 534 ms | 930 ms | 551 ms | 1.82 |
-| D | 25 | 540 ms | 1144 ms | 1483 ms | 0.67 |
+| A | 100 | 1 ms | 1 ms | 1 ms | 1229.36 |
+| B | 100 | 660 ms | 1191 ms | 714 ms | 1.4 |
+| C | 100 | 699 ms | 1448 ms | 783 ms | 1.28 |
+| D | 25 | 834 ms | 25868 ms | 4059 ms | 0.25 |
 
 | footprint | |
 |---|---|
-| Peak memory of the detection process (model loaded) | 2331 MB |
+| Peak memory of the detection process (model loaded) | 2230 MB |
 | Detector model on disk (urchade/gliner_multi_pii-v1) | 1102 MB |
 | Local LLM on disk (qwen3.5:2b) | 2559 MB |
 

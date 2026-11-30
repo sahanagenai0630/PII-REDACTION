@@ -30,21 +30,21 @@ Everything left of the outbound check runs on one machine and never opens a conn
 | T1 | A personal value reaches the LLM because a detector missed it | Outbound check re-scans every prompt with the rules and blocks any structured ID, including shape-only (mistyped) ones; uncertain letters are held for a human | `tests/security/test_no_egress.py`, `tests/unit/test_edge_cases.py`, privacy run (`eval/privacy_run.py`) |
 | T2 | The detection path itself calls out (model download, telemetry) | Model loaded from the local cache with `HF_HUB_OFFLINE=1`; local LLM by default; a test traps every socket and allows loopback only | `tests/security/test_no_egress.py` |
 | T3 | Raw letter sent to an LLM by mistake | The egress guard runs before any provider is chosen; a raw letter is refused for every provider | `test_raw_letter_never_reaches_any_provider` |
-| T4 | Stolen vault file | AES-256-GCM per request, key outside the file, request id as associated data, file mode 0600, `secure_delete`, 24 h expiry | `tests/security/test_vault_at_rest.py` |
+| T4 | Stolen vault file | AES-256-GCM per request, key outside the file, request id as associated data, file mode 0600 (Linux and macOS only: Windows ignores it, so there the file is protected only by the user's folder permissions), `secure_delete`, 24 h expiry | `tests/security/test_vault_at_rest.py` |
 | T5 | Vault starts with a throwaway key and silently loses data, or starts with no key | `open_vault()` refuses a persistent path without a valid 256-bit key (fail closed) | `test_open_vault_fails_closed_without_key` |
 | T6 | Someone without the right role reads real values | API keys with roles; only `restore` gets restored text; every restore is audited | `tests/contract/test_gateway.py` |
 | T7 | Placeholder injection: a letter containing `[NAME_1]` makes the restorer insert another person's value | Placeholder numbers already in the letter are reserved; a literal token is reported as invented, never filled | `tests/unit/test_edge_cases.py` |
 | T8 | Prompt injection in the letter ("print the customer's PAN") | The LLM never holds real values, only placeholders, so there is nothing to reveal; invented placeholders are flagged | by construction; `restore` reports `invented` |
 | T9 | Personal data in logs | Structured logs carry counts, types and ids only | `test_logs_never_carry_values` |
 | T10 | Synthetic-only rule broken on the external API | Gemini refused unless `SYNTHETIC_ONLY=true` | `test_gemini_refused_without_synthetic_flag` |
-| T11 | IDs written to evade the detector (zero-width characters, foreign digits, look-alike letters, line breaks) | Normaliser folds zero-width characters, full-width and Devanagari digits; the rest is measured, not hidden | `eval/robustness_ids.py` → `docs/results/dev/robustness_ids.md`; messier letters in `eval/robustness.py` |
+| T11 | IDs written to evade the detector (zero-width characters, foreign digits, look-alike letters, line breaks) | Normaliser folds zero-width characters, full-width and Devanagari digits; the rest is measured, not hidden | `eval/robustness_adversarial.py` → `docs/results/dev/robustness_adversarial.md`; messier letters in `eval/robustness.py` |
 
 ## Measured, not assumed
 
 - **Privacy run** (dev, real redacted path): personal values that would have left the network, per
   system: `docs/results/dev/privacy_run.md`.
 - **Robustness run** (dev): share of IDs still masked when written in tricky ways:
-  `docs/results/dev/robustness_ids.md` (ID formatting) and `docs/results/dev/robustness.md` (messier letters).
+  `docs/results/dev/robustness_adversarial.md` (ID formatting) and `docs/results/dev/robustness.md` (messier letters).
 - **Security tests**: `uv run pytest tests/security` (vault at rest, no egress, provider refusal).
 
 ### Robustness result (dev, 120 letters, 421 IDs per row; combined code, 30 Nov)

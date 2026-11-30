@@ -71,18 +71,19 @@ i7-8665U, 8 threads, no GPU). Each number has a 95% confidence interval in
 
 ### Headline numbers
 
-| | A · Rules | B · Model | C · Hybrid | D · Hybrid + LLM check † |
+| | A · Rules | B · Model | C · Hybrid | D · Hybrid + LLM check |
 |---|---|---|---|---|
-| **Personal details masked** | 99.1% | 89.8% | **99.8%** | 99.8% |
-| Names masked | 97.7% | 91.7% | **99.8%** | 99.8% |
+| **Personal details masked** | 99.1% | 89.8% | **99.8%** | **99.8%** |
+| Names masked | 97.7% | 91.7% | **99.8%** | **99.8%** |
 | Addresses masked | 98.3% | 66.7% | 98.3% | 98.3% |
-| Precision (masks on real personal details) | 100.0% | 94.5% | 98.3% | 99.1% |
-| Letters with at least one detail not fully masked | 4.8% | 33.6% | **1.3%** | 1.3% |
-| Time per letter (CPU) | 1 ms | 0.65 s | 0.65 s | 4.8 s |
+| Precision (masks on real personal details) | 100.0% | 94.5% | **98.3%** | 96.8% † |
+| Letters with at least one detail not fully masked | 4.8% | 33.6% | **1.3%** | 1.3% † |
+| Time per letter (CPU, median; slowest 5% in brackets) | 1 ms | 0.7 s (1.2 s) | 0.7 s (1.4 s) | 0.8 s (26 s) |
 
-A, B and C: 30 Nov, on the combined code (both hybrid fixes, see [Robustness](#robustness)).
-† D: Sahana's 30 Nov run, on the code before the two fixes were combined. D builds on C, so its column
-will be refreshed when D is re-run (about 35 min on CPU).
+A, B and C: 30 Nov, on the final combined detection (see [Robustness](#robustness)). Speed: dedicated
+measurement (`docs/results/dev/speed.md`).
+† D: Sahana's 30 Nov evening run, on the detection without the ID-shape check. D builds on C, so its
+column will be refreshed when D is re-run on the final code (about 35 min on CPU).
 
 ### What would actually have left the network
 
@@ -90,11 +91,11 @@ The **privacy run** sends every dev letter through the real redacted path: the r
 hold logic, the real outgoing prompt and the real outbound check. A held letter or a blocked prompt never
 leaves. Every personal value in a letter is treated as a canary and searched for in what would be sent.
 
-| | A · Rules | B · Model | C · Hybrid | D · Hybrid + LLM check † |
+| | A · Rules | B · Model | C · Hybrid | D · Hybrid + LLM check |
 |---|---|---|---|---|
-| **Personal values observed outbound** | 19 (names) | 30 | **0** | 0 |
+| **Personal values observed outbound** | 19 (names) | 30 | **0** | **0** |
 | Values left partly visible (for example a city with the street masked) | 1 | 7 | 2 | 4 |
-| Letters held for a human | 40% | 60% | 43% | 37% |
+| Letters held for a human | 40% | 60% | 43% | 31% † |
 
 Source: [`docs/results/dev/privacy_run.md`](docs/results/dev/privacy_run.md).
 
@@ -111,14 +112,15 @@ So the hybrid beats rules on names, with an interval that excludes zero. On addr
 
 ### What the local LLM check (D) adds
 
-On dev, D sent 118 uncertain spans to the local Qwen model. It confirmed 117, unmasked 1, and failed on
-none. So D catches nothing that C misses. Its value is **review workload**: because confirmed spans are
-no longer "uncertain", D held 37% of letters for a human instead of C's 45% (Sahana's 30 Nov run, before the combined change), still with 0 values outbound. It
-costs about 4× the time per letter on CPU.
+D catches nothing that C misses: on dev both hide the same details and both send 0 values out. (In the
+26 Nov count, D sent 118 uncertain spans to the local Qwen model, confirmed 117, unmasked 1 and failed on
+none.) Its value is **review workload**: because confirmed spans are no longer "uncertain", D held 31% of
+letters for a human against 42% for C in the same run (†, before the final detection; C now holds 43%).
+It costs several times the time per letter on CPU.
 
 ### Robustness
 
-Two runs on dev letters, both after the 30 Nov combined fix. Share of the changed details still fully masked.
+Two runs on dev letters, both on the final combined detection. Share of the changed details still fully masked.
 
 **Messier letters** (`eval/robustness.py`, 150 letters, rules vs hybrid):
 
@@ -132,7 +134,7 @@ Two runs on dev letters, both after the 30 Nov combined fix. Share of the change
 | Phone numbers spelled out in words | 0.0% | 11.3% |
 | Six letters joined into one long thread | 99.1% | **99.8%** |
 
-**IDs written in hostile ways** (`eval/robustness_ids.py`, 120 letters, 421 IDs per row):
+**IDs written in hostile ways** (`eval/robustness_adversarial.py`, 120 letters, 421 IDs per row):
 
 | How the IDs were written | A · Rules | B · Model | C · Hybrid |
 |---|---|---|---|
@@ -143,17 +145,18 @@ Two runs on dev letters, both after the 30 Nov combined fix. Share of the change
 | Lowercase | 67.9% | 91.7% | **97.6%** |
 | Cyrillic look-alike letters | 24.5% | **92.4%** | 86.7% |
 
-Rules alone break on formatting they were not written for. The hybrid combines two fixes from 29-30 Nov:
-- **keep the whole ID** (Suraj): when a rule matches only part of an ID, the hybrid takes the union with the
-  model's span, and keeps the model's ID guesses down to the model's own threshold (0.35). Before this,
-  split IDs in the hybrid were masked only 60.7% of the time;
-- **an ID must look like one** (Sahana): a model guess typed PAN, Aadhaar, card, IBAN or IFSC must have
-  that ID's shape, ignoring spaces, hyphens and OCR or Cyrillic look-alike characters. This stops the
-  model masking ticket and order numbers as "PAN" and keeps precision at 98.3%.
+Rules alone break on formatting they were not written for. The final hybrid combines two fixes:
+- **keep the whole ID** (Suraj, 29 Nov): when a rule matches only part of an ID, the hybrid takes the
+  union with the model's span, and keeps the model's ID guesses down to the model's own threshold (0.35).
+  Before this, split IDs in the hybrid were masked only 60.7% of the time;
+- **an ID must look like one** (Sahana, 30 Nov): a model guess typed PAN, Aadhaar, card, IBAN or IFSC must
+  have that ID's shape. It was first dropped because it lost disguised IDs; it is back, now ignoring
+  spaces, hyphens and OCR or Cyrillic look-alike characters. It stops the model masking ticket and order
+  numbers as "PAN": precision 98.3% instead of 96.8% without it.
 
-The cost of the second fix shows in the last table: when the model gives a real ID the wrong type, the
-shape check drops its span, so on hyphenated and line-split IDs the hybrid stays a few points below the
-model alone. Spelled-out phone numbers are a known miss for both systems.
+The cost shows in the last table: when the model gives a real ID the wrong type, the shape check drops
+its span, so on hyphenated, line-split and look-alike IDs the hybrid stays a few points below the model
+alone (without the check it reached 93.8%, 89.8% and 93.6%). Spelled-out phone numbers are a known miss.
 
 ### Where it is weakest
 
@@ -166,11 +169,11 @@ model alone. Spelled-out phone numbers are a known miss for both systems.
 ### About the test split
 
 The test split (392 letters) uses sentence templates the rules were never written against. Under the
-project rules it is scored **once**, after the pass marks are frozen (30 Nov). A run was made on 26 Nov
-with an earlier version of the code, before that freeze. It suggested that rules drop sharply on unseen
-wording (about 69% of details masked) while the hybrid holds up better. That run is **provisional**: the
-leads will decide whether it counts, and the code has changed since. Its tables are in
-[`docs/results/test_results.md`](docs/results/test_results.md).
+project rules it is scored **once**, after the pass marks are frozen. A run was made on 26 Nov with an
+earlier version of the code, before that freeze; the leads agreed on 30 Nov to **set it aside**. It is kept
+as a record in [`docs/results/archive/`](docs/results/archive/test_2026-11-26_set_aside.md). The final run,
+for all four systems, goes to `docs/results/test/`. Because the team saw the 26 Nov numbers, the final run
+is not fully blind; every change since was tuned on the dev split only.
 
 ---
 
@@ -277,7 +280,7 @@ the two demo roles at every start and hands them to the page only on localhost.
 | `make review-curve SPLIT=dev` | Share of letters held versus leaks a reviewer would catch, at several thresholds | `docs/results/dev/review_curve_*` |
 | `uv run python -m eval.privacy_run --split dev` | What would leave the network on the redacted path | `docs/results/dev/privacy_run.*` |
 | `uv run python -m eval.robustness --split dev` | Messier letters: lowercase, typos, split IDs, OCR noise, Devanagari digits, spelled-out digits, long threads (rules vs hybrid, about 12 min) | `docs/results/dev/robustness.*` |
-| `uv run python -m eval.robustness_ids --split dev` | IDs written in hostile ways: zero-width characters, full-width digits, extra hyphens, line breaks, look-alike letters (A, B, C, about 10 min) | `docs/results/dev/robustness_ids.*` |
+| `uv run python -m eval.robustness_adversarial --split dev` | IDs written in hostile ways: zero-width characters, full-width digits, extra hyphens, line breaks, look-alike letters (A, B, C, about 10 min) | `docs/results/dev/robustness_adversarial.*` |
 | `uv run pytest tests/security` | Security tests: vault at rest, no network egress, raw letters refused by every LLM provider | printed |
 | `uv run python -m eval.data_check --splits train,dev` | Checksum-valid IDs in a letter that are not labelled (currently 0 of 1,608 letters) | printed |
 | `uv run python -m eval.label_review sample --splits train,dev --n 200` | Sample sheet for the human label review | `data/scratch/label_review/` |

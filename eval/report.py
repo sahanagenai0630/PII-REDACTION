@@ -97,7 +97,13 @@ def build(
 def _git_sha() -> str:
     try:
         sha = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, check=True)
-        dirty = subprocess.run(["git", "status", "--porcelain"], capture_output=True, text=True, check=True)
+        # result files written earlier in the same run (docs/results/) are not code changes
+        dirty = subprocess.run(
+            ["git", "status", "--porcelain", "--", ".", ":(exclude)docs/results"],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
     except (OSError, subprocess.CalledProcessError):
         return "unknown"
     return sha.stdout.strip() + ("+uncommitted changes" if dirty.stdout.strip() else "")

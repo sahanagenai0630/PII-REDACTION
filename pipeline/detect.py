@@ -190,7 +190,7 @@ _ID_SHAPES: dict[str, re.Pattern[str]] = {
 
 
 # Cyrillic letters that look like Latin ones. Folded for the shape test only, so an ID written with
-# look-alike letters to dodge the rules still counts as having the ID's shape (eval/robustness_ids.py).
+# look-alike letters to dodge the rules still counts as having the ID's shape (eval/robustness_adversarial.py).
 _LOOKALIKE = str.maketrans("АВЕКМНОРСТХаеорсухіІ", "ABEKMHOPCTXaeopcyxiI")
 
 

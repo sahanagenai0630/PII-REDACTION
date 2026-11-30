@@ -1,3 +1,7 @@
+> **Set aside, not the final result.** This test-split run was made on 26 Nov with earlier code (A, B and C only),
+> before the pass marks and thresholds were frozen. The leads agreed on 30 Nov that it does not count as G3.
+> It is kept only as a record. The final, single test run is in `docs/results/test/`.
+
 # Results: test split (392 synthetic letters)
 
 Dataset sha256 `efe84a67e9d55c4d…` · model `urchade/gliner_multi_pii-v1` (threshold 0.35) · Intel(R) Core(TM) i7-8665U CPU @ 1.90GHz, 8 threads, CPU only

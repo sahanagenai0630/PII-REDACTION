@@ -1,6 +1,6 @@
-"""Robustness, adversarial ID formatting: do the detectors still mask IDs written in tricky or hostile ways?
+"""Adversarial robustness: do the detectors still mask IDs written in tricky or hostile ways?
 
-    python -m eval.robustness_ids --split dev [--letters 120] [--systems A,B,C]
+    python -m eval.robustness_adversarial --split dev [--letters 120] [--systems A,B,C]
 
 Takes dev letters and rewrites every structured identifier (PAN, Aadhaar, card, IBAN, phone, account,
 policy, claim, national IDs ...) with one perturbation at a time, keeping the rest of the letter as it
@@ -152,7 +152,7 @@ def run(split: str, n_letters: int, systems: list[str], seed: int = 7) -> dict[s
 def to_markdown(res: dict[str, Any]) -> str:
     sy = res["systems"]
     lines = [
-        f"# Robustness: {res['split']} split ({res['letters']} letters)",
+        f"# Adversarial robustness: {res['split']} split ({res['letters']} letters)",
         "",
         "Share of structured identifiers fully masked after rewriting them one way at a time.",
         "Names, addresses and dates are untouched. Synthetic letters only.",
@@ -177,9 +177,9 @@ def main() -> None:
     res = run(args.split, args.letters, [s.strip() for s in args.systems.split(",") if s.strip()])
     out = ROOT / "docs" / "results" / args.split
     out.mkdir(parents=True, exist_ok=True)
-    (out / "robustness_ids.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+    (out / "robustness_adversarial.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
     md = to_markdown(res)
-    (out / "robustness_ids.md").write_text(md, encoding="utf-8")
+    (out / "robustness_adversarial.md").write_text(md, encoding="utf-8")
     print(md)
 
 

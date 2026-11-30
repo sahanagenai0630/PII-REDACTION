@@ -1,4 +1,4 @@
-# Robustness: dev split (120 letters)
+# Adversarial robustness: dev split (120 letters)
 
 Share of structured identifiers fully masked after rewriting them one way at a time.
 Names, addresses and dates are untouched. Synthetic letters only.
