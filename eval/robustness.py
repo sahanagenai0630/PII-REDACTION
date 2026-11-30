@@ -1,24 +1,21 @@
-"""Robustness run: do the detectors still mask IDs written in tricky or hostile ways?
+"""Robustness (dev spec 6): how much recall drops when letters are messier than the generator made them.
 
-    python -m eval.robustness --split dev [--letters 120] [--systems A,B,C]
+    python -m eval.robustness --split dev [--n 150] [--systems A,C]
 
-Takes dev letters and rewrites every structured identifier (PAN, Aadhaar, card, IBAN, phone, account,
-policy, claim, national IDs ...) with one perturbation at a time, keeping the rest of the letter as it
-is. Gold offsets are recomputed for the rewritten values, so scoring stays exact.
+Each perturbation changes dev letters in a controlled way and moves the gold labels with it, so the
+labels stay exact. We then check how many must-mask details are still fully masked ("details hidden",
+the leak view) compared with the same letters unchanged. Known weak spots are reported as they are.
 
-Perturbations (each a way real or adversarial text can hide an ID):
-  clean               unchanged, the baseline
-  zero_width          zero-width spaces inside the ID           (copy-paste artefacts, evasion)
-  fullwidth_digits    full-width digits ０-９                     (East-Asian keyboards, evasion)
-  devanagari_digits   Devanagari digits ०-९                      (Hindi letters)
-  extra_separators    a hyphen every three characters           (manual formatting)
-  line_break          the ID split by a line break              (wrapped mail text)
-  lowercase           letters in lowercase                      (careless typing)
-  homoglyphs          O/0, I/1, S/5 swapped for Cyrillic/look-alikes (deliberate evasion)
+Perturbations:
+- lowercase          the whole letter in lower case (names lose their capitals)
+- typos              two neighbouring letters swapped in about 1 word in 8 outside personal details
+- split_ids          ID numbers broken by a space or a line break in the middle
+- ocr_noise          0 read as O and 1 read as l inside ID numbers
+- devanagari_digits  digits of ID numbers written in Devanagari (script mixing)
+- spelled_digits     phone numbers written out in English words ("nine eight four ...")
+- long_thread        six letters joined into one long mail thread
 
-Metric: share of perturbed identifiers fully masked (every visible character covered), per system.
-Names, addresses and dates are left untouched. Counts and types only: no letter text in the output.
-The test split is refused before G3 (eval/guard.py).
+Counts only, never letter text. The test split is refused before G3.
 """
 
 from __future__ import annotations
@@ -26,162 +23,229 @@ from __future__ import annotations
 import argparse
 import json
 import random
-import time
-from collections.abc import Callable
+import re
+import sys
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
 
 from contracts.dataset import DatasetRecord
-from eval.guard import load_split
-from pipeline import model as model_det
-from pipeline.detect import raw_detect
-from pipeline.normalise import normalise
+from contracts.entities import ENTITY_CLASS, EntityClass
+from eval.guard import SealedSplitError, load_split
+from pipeline.detect import detect
 
-ROOT = Path(__file__).resolve().parent.parent
-CONTEXT = {"NAME", "ADDRESS", "DOB"}
-INVISIBLE = {"​", "‌", "‍", "⁠", "﻿"}
+Gold = tuple[int, int, str]  # start, end, type
 
-FULLWIDTH = str.maketrans("0123456789", "０１２３４５６７８９")
+
+@dataclass
+class Letter:
+    text: str
+    lang: str
+    gold: list[Gold]
+    touched: set[int]  # indexes into gold that the perturbation changed (all of them for whole-letter changes)
+
+
+ID_TYPES = {
+    "PAN", "AADHAAR", "IFSC", "PHONE_IN", "UPI", "IBAN", "DE_TAXID", "FR_NIR", "ES_DNI", "PHONE_EU",
+    "CARD", "ACCOUNT_NO", "POLICY_NO", "CLAIM_NO",
+}  # fmt: skip
+DIGIT_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
 DEVANAGARI = str.maketrans("0123456789", "०१२३४५६७८९")
-# Cyrillic and other look-alikes that NFKC does NOT fold back to ASCII
-HOMOGLYPH = str.maketrans({"O": "О", "A": "А", "E": "Е", "K": "К", "P": "Р", "C": "С", "X": "Х", "0": "О", "1": "l"})
 
 
-def _zero_width(v: str) -> str:
-    mid = max(1, len(v) // 2)
-    return v[:mid] + "​" + v[mid:]
+def _must(rec: DatasetRecord) -> list[Gold]:
+    return [(g.start, g.end, g.type.value) for g in rec.entities if ENTITY_CLASS[g.type] is EntityClass.MUST]
 
 
-def _separators(v: str) -> str:
-    compact = v.replace(" ", "")
-    return "-".join(compact[i : i + 3] for i in range(0, len(compact), 3))
-
-
-def _line_break(v: str) -> str:
-    compact = v.replace(" ", "")
-    mid = len(compact) // 2
-    return compact[:mid] + "\n" + compact[mid:]
-
-
-PERTURBATIONS: dict[str, Callable[[str], str]] = {
-    "clean": lambda v: v,
-    "zero_width": _zero_width,
-    "fullwidth_digits": lambda v: v.translate(FULLWIDTH),
-    "devanagari_digits": lambda v: v.translate(DEVANAGARI),
-    "extra_separators": _separators,
-    "line_break": _line_break,
-    "lowercase": str.lower,
-    "homoglyphs": lambda v: v.translate(HOMOGLYPH),
-}
-
-LABELS = {
-    "clean": "Unchanged (baseline)",
-    "zero_width": "Zero-width characters inside",
-    "fullwidth_digits": "Full-width digits",
-    "devanagari_digits": "Devanagari digits",
-    "extra_separators": "Extra hyphens",
-    "line_break": "Split over two lines",
-    "lowercase": "Lowercase letters",
-    "homoglyphs": "Look-alike letters (Cyrillic)",
-}
-
-
-def perturb(rec: DatasetRecord, fn: Callable[[str], str]) -> tuple[str, list[tuple[int, int, str]]]:
-    """Rewrite every structured ID in the letter; return the new text and the new gold spans."""
-    out, pos, gold = [], 0, []
-    for e in sorted(rec.entities, key=lambda e: e.start):
-        out.append(rec.text[pos : e.start])
-        value = e.value if e.type.value in CONTEXT else fn(e.value)
+def _rebuild(rec: DatasetRecord, change: Callable[[str, str], str | None]) -> Letter:
+    """Rewrite each gold value with `change(value, type)` (None = unchanged) and move all offsets."""
+    gold = sorted(_must(rec))
+    out, new_gold, touched, pos = [], [], set(), 0
+    for i, (s, e, t) in enumerate(gold):
+        out.append(rec.text[pos:s])
         start = sum(len(x) for x in out)
+        value = rec.text[s:e]
+        new = change(value, t)
+        if new is not None and new != value:
+            touched.add(i)
+            value = new
         out.append(value)
-        if e.type.value not in CONTEXT:
-            gold.append((start, start + len(value), e.type.value))
-        pos = e.end
+        new_gold.append((start, start + len(value), t))
+        pos = e
     out.append(rec.text[pos:])
-    return "".join(out), gold
+    return Letter("".join(out), rec.lang.value, new_gold, touched)
 
 
-def masked(text: str, spans: list[tuple[int, int]], gold: tuple[int, int, str]) -> bool:
-    covered = [False] * len(text)
-    for s, e in spans:
-        for i in range(s, min(e, len(text))):
+def lowercase(rec: DatasetRecord, rng: random.Random) -> Letter:
+    gold = sorted(_must(rec))
+    return Letter(rec.text.lower(), rec.lang.value, gold, set(range(len(gold))))
+
+
+def typos(rec: DatasetRecord, rng: random.Random) -> Letter:
+    gold = sorted(_must(rec))
+    inside = [False] * len(rec.text)
+    for s, e, _ in gold:
+        for i in range(s, e):
+            inside[i] = True
+    chars = list(rec.text)
+    for m in re.finditer(r"[A-Za-z]{4,}", rec.text):
+        if any(inside[m.start() : m.end()]) or rng.random() > 1 / 8:
+            continue
+        i = rng.randrange(m.start(), m.end() - 1)
+        chars[i], chars[i + 1] = chars[i + 1], chars[i]  # same length: offsets unchanged
+    return Letter("".join(chars), rec.lang.value, gold, set(range(len(gold))))
+
+
+def split_ids(rec: DatasetRecord, rng: random.Random) -> Letter:
+    def change(v: str, t: str) -> str | None:
+        if t not in ID_TYPES or len(v) < 8:
+            return None
+        mid = len(v) // 2
+        return v[:mid] + rng.choice([" ", "\n", " - "]) + v[mid:]
+
+    return _rebuild(rec, change)
+
+
+def ocr_noise(rec: DatasetRecord, rng: random.Random) -> Letter:
+    def change(v: str, t: str) -> str | None:
+        if t not in ID_TYPES:
+            return None
+        return "".join({"0": "O", "1": "l"}.get(c, c) if rng.random() < 0.5 else c for c in v)
+
+    return _rebuild(rec, change)
+
+
+def devanagari_digits(rec: DatasetRecord, rng: random.Random) -> Letter:
+    return _rebuild(rec, lambda v, t: v.translate(DEVANAGARI) if t in ID_TYPES else None)
+
+
+def spelled_digits(rec: DatasetRecord, rng: random.Random) -> Letter:
+    def change(v: str, t: str) -> str | None:
+        if t not in ("PHONE_IN", "PHONE_EU"):
+            return None
+        return " ".join(DIGIT_WORDS[int(c)] for c in v if c.isdigit())
+
+    return _rebuild(rec, change)
+
+
+PERTURBATIONS: dict[str, Callable[[DatasetRecord, random.Random], Letter]] = {
+    "lowercase": lowercase,
+    "typos": typos,
+    "split_ids": split_ids,
+    "ocr_noise": ocr_noise,
+    "devanagari_digits": devanagari_digits,
+    "spelled_digits": spelled_digits,
+}
+
+
+def long_threads(recs: Sequence[DatasetRecord], size: int = 6) -> list[Letter]:
+    sep = "\n\n-----Original message-----\n\n"
+    out = []
+    for k in range(0, len(recs) - size + 1, size):
+        text, gold = "", []
+        for rec in recs[k : k + size]:
+            if text:
+                text += sep
+            off = len(text)
+            gold += [(s + off, e + off, t) for s, e, t in sorted(_must(rec))]
+            text += rec.text
+        out.append(Letter(text, recs[k].lang.value, gold, set(range(len(gold)))))
+    return out
+
+
+def hidden(letter: Letter, system: str) -> tuple[int, int, int, int]:
+    """(all details hidden, all details, changed details hidden, changed details)."""
+    spans, _ = detect(letter.text, system, letter.lang)
+    covered = [False] * len(letter.text)
+    for s in spans:
+        for i in range(s.start, min(s.end, len(letter.text))):
             covered[i] = True
-    visible = [i for i in range(gold[0], gold[1]) if not text[i].isspace() and text[i] not in INVISIBLE]
-    return all(covered[i] for i in visible)
+    ok = [all(covered[i] or letter.text[i].isspace() for i in range(s, e)) for s, e, _ in letter.gold]
+    changed = [ok[i] for i in letter.touched]
+    return sum(ok), len(ok), sum(changed), len(changed)
 
 
-def run(split: str, n_letters: int, systems: list[str], seed: int = 7) -> dict[str, Any]:
-    recs = [r for r in load_split(split) if any(e.type.value not in CONTEXT for e in r.entities)]
-    random.Random(seed).shuffle(recs)
-    recs = recs[:n_letters]
-    table: dict[str, dict[str, dict[str, int]]] = {}
-    by_type: dict[str, dict[str, dict[str, list[int]]]] = {}
-    t0 = time.perf_counter()
+def _pct(a: int, b: int) -> float | None:
+    return a / b if b else None
+
+
+def run(recs: Sequence[DatasetRecord], systems: Sequence[str], seed: int) -> list[dict[str, object]]:
+    rows: list[dict[str, object]] = []
+    sets: dict[str, list[Letter]] = {"clean": [Letter(r.text, r.lang.value, sorted(_must(r)), set()) for r in recs]}
     for name, fn in PERTURBATIONS.items():
-        table[name] = {s: {"masked": 0, "total": 0} for s in systems}
-        by_type[name] = {s: {} for s in systems}
-        for rec in recs:
-            text, gold = perturb(rec, fn)
-            norm = normalise(text)
-            cache = model_det.detect(norm.text, rec.lang.value) if any(s in ("B", "C") for s in systems) else None
-            for s in systems:
-                spans = [norm.span(r.start, r.end) for r in raw_detect(norm.text, s, rec.lang.value, model_cache=cache)]
-                for g in gold:
-                    ok = masked(text, spans, g)
-                    table[name][s]["total"] += 1
-                    table[name][s]["masked"] += ok
-                    cell = by_type[name][s].setdefault(g[2], [0, 0])
-                    cell[0] += ok
-                    cell[1] += 1
-        print(f"  {name}: done ({time.perf_counter() - t0:.0f} s)")
-    return {
-        "split": split,
-        "letters": len(recs),
-        "systems": systems,
-        "perturbations": [{"id": k, "label": LABELS[k]} for k in PERTURBATIONS],
-        "masked": {
-            p: {s: (v["masked"] / v["total"] if v["total"] else None) for s, v in row.items()}
-            for p, row in table.items()
-        },
-        "counts": table,
-        "by_type": by_type,
-        "note": "Structured IDs only; names, addresses and dates untouched. Synthetic letters.",
-    }
+        rng = random.Random(seed)
+        sets[name] = [fn(r, rng) for r in recs]
+    sets["long_thread"] = long_threads(recs)
+    for name, letters in sets.items():
+        row: dict[str, object] = {"perturbation": name, "letters": len(letters)}
+        for system in systems:
+            a = b = c = d = 0
+            for letter in letters:
+                w, x, y, z = hidden(letter, system)
+                a, b, c, d = a + w, b + x, c + y, d + z
+            row[f"{system}_all"] = _pct(a, b)
+            row[f"{system}_changed"] = _pct(c, d) if name != "clean" else None
+            row["details"] = b
+            row["changed_details"] = d
+        rows.append(row)
+        print(f"  {name} done", file=sys.stderr)
+    return rows
 
 
-def to_markdown(res: dict[str, Any]) -> str:
-    sy = res["systems"]
+def to_markdown(rows: list[dict[str, object]], systems: Sequence[str], split: str, n: int) -> str:
+    def f(x: object) -> str:
+        return "–" if x is None else f"{100 * float(x):.1f}%"  # type: ignore[arg-type]
+
+    clean = rows[0]
+    head = (
+        "| change | letters | details changed | "
+        + " | ".join(
+            f"{s}: changed details hidden | {s}: all details hidden (clean {f(clean[f'{s}_all'])})" for s in systems
+        )
+        + " |"
+    )
     lines = [
-        f"# Robustness: {res['split']} split ({res['letters']} letters)",
+        f"# Robustness: {split} split, {n} letters",
         "",
-        "Share of structured identifiers fully masked after rewriting them one way at a time.",
-        "Names, addresses and dates are untouched. Synthetic letters only.",
+        "Details hidden = must-mask details fully covered by a mask (the leak view). 'Changed details' are the ones "
+        "the change actually touched. Synthetic letters only.",
         "",
-        "| Perturbation | " + " | ".join(sy) + " |",
-        "|---|" + "---|" * len(sy),
+        head,
+        "|---|---|---|" + "---|---|" * len(systems),
     ]
-    for p in res["perturbations"]:
-        cells = [res["masked"][p["id"]][s] for s in sy]
-        lines.append(f"| {p['label']} | " + " | ".join("–" if c is None else f"{100 * c:.1f}%" for c in cells) + " |")
-    n = res["counts"]["clean"][sy[0]]["total"]
-    lines += ["", f"{n} identifiers per perturbation."]
-    return "\n".join(lines) + "\n"
+    for r in rows[1:]:
+        cells = " | ".join(f"{f(r[f'{s}_changed'])} | {f(r[f'{s}_all'])}" for s in systems)
+        lines.append(f"| {r['perturbation']} | {r['letters']} | {r['changed_details']} | {cells} |")
+    lines.append("")
+    return "\n".join(lines)
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser()
+def main(argv: Sequence[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="recall under messier letters")
     ap.add_argument("--split", default="dev")
-    ap.add_argument("--letters", type=int, default=120)
-    ap.add_argument("--systems", default="A,B,C")
-    args = ap.parse_args()
-    res = run(args.split, args.letters, [s.strip() for s in args.systems.split(",") if s.strip()])
-    out = ROOT / "docs" / "results" / args.split
+    ap.add_argument("--n", type=int, default=150)
+    ap.add_argument("--systems", default="A,C")
+    ap.add_argument("--seed", type=int, default=13)
+    ap.add_argument("--out", type=Path)
+    args = ap.parse_args(argv)
+    try:
+        gold = load_split(args.split)
+    except SealedSplitError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
+    recs = list(gold)
+    random.Random(args.seed).shuffle(recs)
+    recs = recs[: args.n]
+    systems = [s.strip() for s in args.systems.split(",") if s.strip()]
+    rows = run(recs, systems, args.seed)
+    out = args.out or Path("docs/results") / args.split
     out.mkdir(parents=True, exist_ok=True)
-    (out / "robustness.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
-    md = to_markdown(res)
+    md = to_markdown(rows, systems, args.split, len(recs))
     (out / "robustness.md").write_text(md, encoding="utf-8")
+    (out / "robustness.json").write_text(json.dumps(rows, indent=1), encoding="utf-8")
     print(md)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

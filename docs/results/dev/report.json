@@ -45,7 +45,7 @@
       "ADDRESS"
     ]
   },
-  "git": "3a4e602+uncommitted changes",
+  "git": "2ccf575+uncommitted changes",
   "synthetic_only": true,
   "cells": [
     {
@@ -14687,7 +14687,7 @@
       "type": "all",
       "lang": "all",
       "n": 2475,
-      "n_pred": 2559,
+      "n_pred": 2520,
       "low_confidence": false,
       "shape_only": 10,
       "recall_strict": {
@@ -14700,13 +14700,13 @@
         "den": 2475
       },
       "precision_strict": {
-        "value": 0.9460726846424384,
+        "value": 0.9607142857142857,
         "ci": {
-          "lo": 0.9368919099027057,
-          "hi": 0.9554264915462849
+          "lo": 0.9527616612750088,
+          "hi": 0.968665833370534
         },
         "num": 2421,
-        "den": 2559
+        "den": 2520
       },
       "recall_lenient": {
         "value": 1.0,
@@ -14718,13 +14718,13 @@
         "den": 2475
       },
       "precision_lenient": {
-        "value": 0.9683470105509965,
+        "value": 0.9833333333333333,
         "ci": {
-          "lo": 0.9602914507193613,
-          "hi": 0.9755447974299483
+          "lo": 0.9775430359448897,
+          "hi": 0.9884280616693346
         },
         "num": 2478,
-        "den": 2559
+        "den": 2520
       },
       "char_recall": {
         "value": 0.9993783832785101,
@@ -14795,7 +14795,7 @@
       "type": "IBAN",
       "lang": "all",
       "n": 96,
-      "n_pred": 97,
+      "n_pred": 96,
       "low_confidence": false,
       "shape_only": 0,
       "recall_strict": {
@@ -14808,13 +14808,13 @@
         "den": 96
       },
       "precision_strict": {
-        "value": 0.9896907216494846,
+        "value": 1.0,
         "ci": {
-          "lo": 0.967032967032967,
+          "lo": 1.0,
           "hi": 1.0
         },
         "num": 96,
-        "den": 97
+        "den": 96
       },
       "recall_lenient": {
         "value": 1.0,
@@ -14826,13 +14826,13 @@
         "den": 96
       },
       "precision_lenient": {
-        "value": 0.9896907216494846,
+        "value": 1.0,
         "ci": {
-          "lo": 0.967032967032967,
+          "lo": 1.0,
           "hi": 1.0
         },
         "num": 96,
-        "den": 97
+        "den": 96
       },
       "char_recall": {
         "value": 1.0,
@@ -14903,7 +14903,7 @@
       "type": "group:checksum_ids",
       "lang": "all",
       "n": 453,
-      "n_pred": 492,
+      "n_pred": 453,
       "low_confidence": false,
       "shape_only": 10,
       "recall_strict": {
@@ -14916,13 +14916,13 @@
         "den": 453
       },
       "precision_strict": {
-        "value": 0.9207317073170732,
+        "value": 1.0,
         "ci": {
-          "lo": 0.8936510342151847,
-          "hi": 0.9478083870382137
+          "lo": 1.0,
+          "hi": 1.0
         },
         "num": 453,
-        "den": 492
+        "den": 453
       },
       "recall_lenient": {
         "value": 1.0,
@@ -14934,13 +14934,13 @@
         "den": 453
       },
       "precision_lenient": {
-        "value": 0.9207317073170732,
+        "value": 1.0,
         "ci": {
-          "lo": 0.8936510342151847,
-          "hi": 0.9478083870382137
+          "lo": 1.0,
+          "hi": 1.0
         },
         "num": 453,
-        "den": 492
+        "den": 453
       },
       "char_recall": {
         "value": 1.0,
@@ -17657,7 +17657,7 @@
       "type": "all",
       "lang": "en",
       "n": 516,
-      "n_pred": 533,
+      "n_pred": 521,
       "low_confidence": false,
       "shape_only": 5,
       "recall_strict": {
@@ -17670,13 +17670,13 @@
         "den": 516
       },
       "precision_strict": {
-        "value": 0.9418386491557224,
+        "value": 0.963531669865643,
         "ci": {
-          "lo": 0.9217519850247399,
-          "hi": 0.961687394007914
+          "lo": 0.9484714147944908,
+          "hi": 0.978045369115783
         },
         "num": 502,
-        "den": 533
+        "den": 521
       },
       "recall_lenient": {
         "value": 1.0,
@@ -17688,13 +17688,13 @@
         "den": 516
       },
       "precision_lenient": {
-        "value": 0.9681050656660413,
+        "value": 0.9904030710172744,
         "ci": {
-          "lo": 0.950663529550524,
-          "hi": 0.9831121897920225
+          "lo": 0.9819778869778869,
+          "hi": 0.9978679172526425
         },
         "num": 516,
-        "den": 533
+        "den": 521
       },
       "char_recall": {
         "value": 1.0,
@@ -17873,7 +17873,7 @@
       "type": "group:checksum_ids",
       "lang": "en",
       "n": 94,
-      "n_pred": 106,
+      "n_pred": 94,
       "low_confidence": false,
       "shape_only": 5,
       "recall_strict": {
@@ -17886,13 +17886,13 @@
         "den": 94
       },
       "precision_strict": {
-        "value": 0.8867924528301887,
+        "value": 1.0,
         "ci": {
-          "lo": 0.8130822125978269,
-          "hi": 0.9494949494949495
+          "lo": 1.0,
+          "hi": 1.0
         },
         "num": 94,
-        "den": 106
+        "den": 94
       },
       "recall_lenient": {
         "value": 1.0,
@@ -17904,13 +17904,13 @@
         "den": 94
       },
       "precision_lenient": {
-        "value": 0.8867924528301887,
+        "value": 1.0,
         "ci": {
-          "lo": 0.8130822125978269,
-          "hi": 0.9494949494949495
+          "lo": 1.0,
+          "hi": 1.0
         },
         "num": 94,
-        "den": 106
+        "den": 94
       },
       "char_recall": {
         "value": 1.0,
@@ -18197,7 +18197,7 @@
       "type": "all",
       "lang": "hi",
       "n": 312,
-      "n_pred": 323,
+      "n_pred": 320,
       "low_confidence": false,
       "shape_only": 3,
       "recall_strict": {
@@ -18210,13 +18210,13 @@
         "den": 312
       },
       "precision_strict": {
-        "value": 0.9071207430340558,
+        "value": 0.915625,
         "ci": {
-          "lo": 0.8724047950772088,
-          "hi": 0.9413796261210055
+          "lo": 0.8840104399910433,
+          "hi": 0.9465420469178657
         },
         "num": 293,
-        "den": 323
+        "den": 320
       },
       "recall_lenient": {
         "value": 1.0,
@@ -18228,13 +18228,13 @@
         "den": 312
       },
       "precision_lenient": {
-        "value": 0.9752321981424149,
+        "value": 0.984375,
         "ci": {
-          "lo": 0.9536983204134367,
-          "hi": 0.9931740614334471
+          "lo": 0.9704726790645389,
+          "hi": 0.9965280781430219
         },
         "num": 315,
-        "den": 323
+        "den": 320
       },
       "char_recall": {
         "value": 0.994868505452213,
@@ -18899,7 +18899,7 @@
       "type": "all",
       "lang": "hi-Latn",
       "n": 475,
-      "n_pred": 500,
+      "n_pred": 476,
       "low_confidence": false,
       "shape_only": 2,
       "recall_strict": {
@@ -18912,13 +18912,13 @@
         "den": 475
       },
       "precision_strict": {
-        "value": 0.932,
+        "value": 0.9789915966386554,
         "ci": {
-          "lo": 0.9115212882231661,
-          "hi": 0.951465083635513
+          "lo": 0.9667953522933992,
+          "hi": 0.9901258715928642
         },
         "num": 466,
-        "den": 500
+        "den": 476
       },
       "recall_lenient": {
         "value": 1.0,
@@ -18930,13 +18930,13 @@
         "den": 475
       },
       "precision_lenient": {
-        "value": 0.95,
+        "value": 0.9978991596638656,
         "ci": {
-          "lo": 0.9306478564580194,
-          "hi": 0.9686685645978168
+          "lo": 0.9932420941349512,
+          "hi": 1.0
         },
         "num": 475,
-        "den": 500
+        "den": 476
       },
       "char_recall": {
         "value": 1.0,
@@ -19655,7 +19655,7 @@
       "type": "group:checksum_ids",
       "lang": "hi-Latn",
       "n": 81,
-      "n_pred": 105,
+      "n_pred": 81,
       "low_confidence": false,
       "shape_only": 2,
       "recall_strict": {
@@ -19668,13 +19668,13 @@
         "den": 81
       },
       "precision_strict": {
-        "value": 0.7714285714285715,
+        "value": 1.0,
         "ci": {
-          "lo": 0.689309600862999,
-          "hi": 0.8557692307692307
+          "lo": 1.0,
+          "hi": 1.0
         },
         "num": 81,
-        "den": 105
+        "den": 81
       },
       "recall_lenient": {
         "value": 1.0,
@@ -19686,13 +19686,13 @@
         "den": 81
       },
       "precision_lenient": {
-        "value": 0.7714285714285715,
+        "value": 1.0,
         "ci": {
-          "lo": 0.689309600862999,
-          "hi": 0.8557692307692307
+          "lo": 1.0,
+          "hi": 1.0
         },
         "num": 81,
-        "den": 105
+        "den": 81
       },
       "char_recall": {
         "value": 1.0,
@@ -20249,7 +20249,7 @@
       "type": "PAN",
       "lang": "en",
       "n": 40,
-      "n_pred": 52,
+      "n_pred": 40,
       "low_confidence": true,
       "shape_only": 5,
       "recall_strict": {
@@ -20262,13 +20262,13 @@
         "den": 40
       },
       "precision_strict": {
-        "value": 0.7692307692307693,
+        "value": 1.0,
         "ci": {
-          "lo": 0.65,
-          "hi": 0.8909189723320158
+          "lo": 1.0,
+          "hi": 1.0
         },
         "num": 40,
-        "den": 52
+        "den": 40
       },
       "recall_lenient": {
         "value": 1.0,
@@ -20280,13 +20280,13 @@
         "den": 40
       },
       "precision_lenient": {
-        "value": 0.7692307692307693,
+        "value": 1.0,
         "ci": {
-          "lo": 0.65,
-          "hi": 0.8909189723320158
+          "lo": 1.0,
+          "hi": 1.0
         },
         "num": 40,
-        "den": 52
+        "den": 40
       },
       "char_recall": {
         "value": 1.0,
@@ -20303,7 +20303,7 @@
       "type": "PAN",
       "lang": "all",
       "n": 89,
-      "n_pred": 127,
+      "n_pred": 89,
       "low_confidence": false,
       "shape_only": 10,
       "recall_strict": {
@@ -20316,13 +20316,13 @@
         "den": 89
       },
       "precision_strict": {
-        "value": 0.7007874015748031,
+        "value": 1.0,
         "ci": {
-          "lo": 0.6165366245803187,
-          "hi": 0.7845135467980295
+          "lo": 1.0,
+          "hi": 1.0
         },
         "num": 89,
-        "den": 127
+        "den": 89
       },
       "recall_lenient": {
         "value": 1.0,
@@ -20334,13 +20334,13 @@
         "den": 89
       },
       "precision_lenient": {
-        "value": 0.7007874015748031,
+        "value": 1.0,
         "ci": {
-          "lo": 0.6165366245803187,
-          "hi": 0.7845135467980295
+          "lo": 1.0,
+          "hi": 1.0
         },
         "num": 89,
-        "den": 127
+        "den": 89
       },
       "char_recall": {
         "value": 1.0,
@@ -20843,7 +20843,7 @@
       "type": "group:checksum_ids",
       "lang": "hi",
       "n": 43,
-      "n_pred": 46,
+      "n_pred": 43,
       "low_confidence": true,
       "shape_only": 3,
       "recall_strict": {
@@ -20856,13 +20856,13 @@
         "den": 43
       },
       "precision_strict": {
-        "value": 0.9347826086956522,
+        "value": 1.0,
         "ci": {
-          "lo": 0.85,
+          "lo": 1.0,
           "hi": 1.0
         },
         "num": 43,
-        "den": 46
+        "den": 43
       },
       "recall_lenient": {
         "value": 1.0,
@@ -20874,13 +20874,13 @@
         "den": 43
       },
       "precision_lenient": {
-        "value": 0.9347826086956522,
+        "value": 1.0,
         "ci": {
-          "lo": 0.85,
+          "lo": 1.0,
           "hi": 1.0
         },
         "num": 43,
-        "den": 46
+        "den": 43
       },
       "char_recall": {
         "value": 1.0,
@@ -20897,7 +20897,7 @@
       "type": "PAN",
       "lang": "hi",
       "n": 17,
-      "n_pred": 19,
+      "n_pred": 17,
       "low_confidence": true,
       "shape_only": 3,
       "recall_strict": {
@@ -20910,13 +20910,13 @@
         "den": 17
       },
       "precision_strict": {
-        "value": 0.8947368421052632,
+        "value": 1.0,
         "ci": {
-          "lo": 0.7220238095238095,
+          "lo": 1.0,
           "hi": 1.0
         },
         "num": 17,
-        "den": 19
+        "den": 17
       },
       "recall_lenient": {
         "value": 1.0,
@@ -20928,13 +20928,13 @@
         "den": 17
       },
       "precision_lenient": {
-        "value": 0.8947368421052632,
+        "value": 1.0,
         "ci": {
-          "lo": 0.7220238095238095,
+          "lo": 1.0,
           "hi": 1.0
         },
         "num": 17,
-        "den": 19
+        "den": 17
       },
       "char_recall": {
         "value": 1.0,
@@ -21329,7 +21329,7 @@
       "type": "PAN",
       "lang": "hi-Latn",
       "n": 32,
-      "n_pred": 56,
+      "n_pred": 32,
       "low_confidence": true,
       "shape_only": 2,
       "recall_strict": {
@@ -21342,13 +21342,13 @@
         "den": 32
       },
       "precision_strict": {
-        "value": 0.5714285714285714,
+        "value": 1.0,
         "ci": {
-          "lo": 0.4463789682539683,
-          "hi": 0.7059436274509804
+          "lo": 1.0,
+          "hi": 1.0
         },
         "num": 32,
-        "den": 56
+        "den": 32
       },
       "recall_lenient": {
         "value": 1.0,
@@ -21360,13 +21360,13 @@
         "den": 32
       },
       "precision_lenient": {
-        "value": 0.5714285714285714,
+        "value": 1.0,
         "ci": {
-          "lo": 0.4463789682539683,
-          "hi": 0.7059436274509804
+          "lo": 1.0,
+          "hi": 1.0
         },
         "num": 32,
-        "den": 56
+        "den": 32
       },
       "char_recall": {
         "value": 1.0,
@@ -21545,7 +21545,7 @@
       "type": "IBAN",
       "lang": "hi",
       "n": 0,
-      "n_pred": 1,
+      "n_pred": 0,
       "low_confidence": true,
       "shape_only": 0,
       "recall_strict": {
@@ -21558,13 +21558,13 @@
         "den": 0
       },
       "precision_strict": {
-        "value": 0.0,
+        "value": null,
         "ci": {
-          "lo": 0.0,
-          "hi": 0.0
+          "lo": null,
+          "hi": null
         },
         "num": 0,
-        "den": 1
+        "den": 0
       },
       "recall_lenient": {
         "value": null,
@@ -21576,13 +21576,13 @@
         "den": 0
       },
       "precision_lenient": {
-        "value": 0.0,
+        "value": null,
         "ci": {
-          "lo": 0.0,
-          "hi": 0.0
+          "lo": null,
+          "hi": null
         },
         "num": 0,
-        "den": 1
+        "den": 0
       },
       "char_recall": {
         "value": null,
@@ -21939,12 +21939,12 @@
         "den": 396
       },
       "false_masking_rate": {
-        "value": 0.013294633202435832,
+        "value": 0.008400204883045928,
         "ci": {
-          "lo": 0.010700382134116955,
-          "hi": 0.016003468014852827
+          "lo": 0.006474201745134526,
+          "hi": 0.010547543271420106
         },
-        "num": 1168,
+        "num": 738,
         "den": 87855
       }
     },
@@ -22005,12 +22005,12 @@
         "den": 81
       },
       "false_masking_rate": {
-        "value": 0.010868455964894377,
+        "value": 0.004337177262986019,
         "ci": {
-          "lo": 0.006384224735196058,
-          "hi": 0.016157914793434886
+          "lo": 0.002059430467459642,
+          "hi": 0.006921583853276624
         },
-        "num": 213,
+        "num": 85,
         "den": 19598
       }
     },
@@ -22027,12 +22027,12 @@
         "den": 52
       },
       "false_masking_rate": {
-        "value": 0.013138686131386862,
+        "value": 0.009320606400898372,
         "ci": {
-          "lo": 0.005494409212283045,
-          "hi": 0.021730128213061813
+          "lo": 0.004228285131684059,
+          "hi": 0.015163938380683785
         },
-        "num": 117,
+        "num": 83,
         "den": 8905
       }
     },
@@ -22049,12 +22049,12 @@
         "den": 80
       },
       "false_masking_rate": {
-        "value": 0.02393152088733498,
+        "value": 0.007776237265657966,
         "ci": {
-          "lo": 0.017707767291233467,
-          "hi": 0.030853943363498382
+          "lo": 0.003557861247003439,
+          "hi": 0.012629042429423065
         },
-        "num": 397,
+        "num": 129,
         "den": 16589
       }
     }

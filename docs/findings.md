@@ -2,6 +2,11 @@
 
 Suraj · 26 Nov 2026 · measured on synthetic data only
 
+> **Status, 30 Nov:** the test-split numbers below come from the 26 Nov run on earlier code. That run was
+> **set aside** with the leads (archived in `docs/results/archive/`). They show the direction of the
+> result, not final numbers. Current dev results, robustness and the final detection are in the README's
+> [Results](../README.md#results); the final test numbers come from the single G3 run (`make final-run`).
+
 ## The question
 
 Can a small, locally run detector catch personal data well enough to sit in front of an LLM, and does it
@@ -52,7 +57,7 @@ personal values fully replaced by placeholders.
 | POLICY_NO · CLAIM_NO | 68 · 79 | 100% | 78–82% | **100%** |
 
 DE_TAXID, FR_NIR, ES_DNI, IFSC and UPI each have fewer than 50 test entities, so read those rows as low
-confidence. CIs are in [results/test_results.md](results/test_results.md).
+confidence. CIs are in [results/archive/test_2026-11-26_set_aside.md](results/archive/test_2026-11-26_set_aside.md) (set aside; the final test run replaces it).
 
 ### By language (hybrid C)
 

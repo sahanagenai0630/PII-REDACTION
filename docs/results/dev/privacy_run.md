@@ -6,7 +6,7 @@ Every must-mask gold value is treated as a canary. A letter is sent only if the 
 |---|---|---|---|---|---|---|---|
 | A | 396 | 159 | 0 | 237 | 13 | **19** | 1 |
 | B | 396 | 239 | 0 | 157 | 24 | **30** | 7 |
-| C | 396 | 165 | 0 | 231 | 0 | **0** | 2 |
+| C | 396 | 172 | 0 | 224 | 0 | **0** | 2 |
 
 Types seen outbound (sent letters only):
 

@@ -301,7 +301,7 @@
      "docs": 80
     }
    },
-   "latency_ms_per_letter": 1.6146492777963173,
+   "latency_ms_per_letter": 1.459142191915495,
    "misses": [
     {
      "doc_id": "d000117",
@@ -754,7 +754,7 @@
      "docs": 80
     }
    },
-   "latency_ms_per_letter": 745.4569075201546,
+   "latency_ms_per_letter": 649.9318126666811,
    "misses": [
     {
      "doc_id": "d000017",
@@ -943,8 +943,8 @@
     ],
     "must_mask_recall": 0.997979797979798,
     "char_recall": 0.9994953176694892,
-    "precision": 0.9683470105509965,
-    "predicted_spans": 2559,
+    "precision": 0.9833333333333333,
+    "predicted_spans": 2520,
     "doc_leak_rate": 0.012626262626262626,
     "hard_case_masked_recall": 0.9960513326752222
    },
@@ -1090,7 +1090,7 @@
      "strict_recall": 1.0,
      "char_recall": 1.0,
      "low_confidence": false,
-     "precision": 0.9896907216494846
+     "precision": 1.0
     },
     "IFSC": {
      "n": 43,
@@ -1129,7 +1129,7 @@
      "strict_recall": 1.0,
      "char_recall": 1.0,
      "low_confidence": false,
-     "precision": 0.7007874015748031
+     "precision": 1.0
     },
     "PHONE_EU": {
      "n": 128,
@@ -1228,7 +1228,7 @@
      "docs": 80
     }
    },
-   "latency_ms_per_letter": 747.0682196616001,
+   "latency_ms_per_letter": 651.3828990707219,
    "misses": [
     {
      "doc_id": "d000523",

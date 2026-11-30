@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { api, GatewayError, type Role } from "../api";
+import { api, GatewayError } from "../api";
 import { Icon } from "../components/Icon";
 import { OriginalText, RestoredText, TokenText } from "../components/Text";
 import { HOLD_SHORT, HOLD_TEXT, LEFTOVER_TEXT } from "../copy";
@@ -10,6 +10,9 @@ import ui from "../ui.module.css";
 import styles from "./Review.module.css";
 
 const MASKABLE: EntityType[] = ["NAME", "ADDRESS", "DOB", "ACCOUNT_NO", "CARD", "PHONE_IN", "PHONE_EU", "EMAIL", "AADHAAR", "PAN", "IBAN", "POLICY_NO", "CLAIM_NO", "UPI"];
+
+const METHOD: Record<string, string> = { A: "Rules only", B: "AI model only", C: "Hybrid", D: "Hybrid + local check" };
+const LANG: Record<string, string> = { en: "English", hi: "Hindi", "hi-Latn": "Hinglish", de: "German", fr: "French", es: "Spanish" };
 
 const ACTION: Record<string, string> = {
   approve: "Approved and sent",
@@ -25,7 +28,7 @@ function ago(t: number): string {
   return `${Math.floor(s / 3600)} h ago`;
 }
 
-export function Review({ role, onChanged, onTryLive }: { role: Role; onChanged: () => void; onTryLive: () => void }) {
+export function Review({ onChanged, onTryLive }: { onChanged: () => void; onTryLive: () => void }) {
   const [queue, setQueue] = useState<HeldLetter[] | null>(null);
   const [audit, setAudit] = useState<AuditRow[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
@@ -47,7 +50,7 @@ export function Review({ role, onChanged, onTryLive }: { role: Role; onChanged: 
 
   useEffect(() => {
     void load();
-  }, [load, role]);
+  }, [load]);
 
   const current = queue?.find((q) => q.request_id === selected) ?? null;
 
@@ -59,8 +62,8 @@ export function Review({ role, onChanged, onTryLive }: { role: Role; onChanged: 
           <span className={styles.emptyIcon}>
             <Icon name="lock" size={24} />
           </span>
-          <h2>Reviewers need the case-officer role</h2>
-          <p>A reviewer sees the original letter, so the queue is closed to viewers. Switch role at the top right.</p>
+          <h2>Reviewing needs permission</h2>
+          <p>A reviewer sees the original letter, so only authorised users can open this queue.</p>
         </div>
       </div>
     );
@@ -82,13 +85,10 @@ export function Review({ role, onChanged, onTryLive }: { role: Role; onChanged: 
           <span className={`${styles.emptyIcon} ${styles.emptyOk}`}>
             <Icon name="check" size={24} />
           </span>
-          <h2>Nothing is waiting for review</h2>
-          <p>
-            A letter is held, instead of being sent, when the model is unsure, when something personal-looking is still visible after redaction, or when an
-            ID-shaped number fails its checksum.
-          </p>
+          <h2>Nothing is waiting</h2>
+          <p>A letter is held when the detector is unsure, or when something that looks personal is still visible after masking.</p>
           <button type="button" className={`${ui.btn} ${ui.secondary}`} onClick={onTryLive}>
-            Run a letter that gets held <Icon name="arrowRight" size={15} />
+            Try the "held for review" sample <Icon name="arrowRight" size={15} />
           </button>
         </div>
       ) : (
@@ -110,7 +110,7 @@ export function Review({ role, onChanged, onTryLive }: { role: Role; onChanged: 
                       <Icon name="pause" size={12} /> Held
                     </span>
                     <span className={styles.itemMeta}>
-                      System {q.system} · {q.lang} · {ago(q.created_at)}
+                      {METHOD[q.system] ?? q.system} · {LANG[q.lang] ?? q.lang} · {ago(q.created_at)}
                     </span>
                   </div>
                   <p className={styles.snippet}>{q.redacted_text.slice(0, 120)}…</p>
@@ -145,9 +145,9 @@ export function Review({ role, onChanged, onTryLive }: { role: Role; onChanged: 
         <section className={`${ui.card} ${ui.cardPad}`} aria-label="Review audit">
           <div className={ui.cardHead}>
             <h2 className={ui.cardTitle}>
-              <Icon name="clock" size={16} /> Audit trail
+              <Icon name="clock" size={16} /> Activity log
             </h2>
-            <span className={`${ui.pill} ${ui.pillNeutral}`}>Who, when, what. Never the value.</span>
+            <span className={`${ui.pill} ${ui.pillNeutral}`}>Who, when, what. Never the data itself.</span>
           </div>
           <ol className={styles.audit}>
             {[...audit].reverse().map((a, i) => (
@@ -171,15 +171,12 @@ export function Review({ role, onChanged, onTryLive }: { role: Role; onChanged: 
 
 function Header({ count }: { count?: number }) {
   return (
-    <section className={styles.hero}>
-      <div className={ui.eyebrow}>Human in the loop</div>
+    <header className={styles.hero}>
       <h1 className={styles.h1}>
-        Review queue {count ? <span className={styles.h1Count}>{count}</span> : null}
+        Review {count ? <span className={styles.h1Count}>{count}</span> : null}
       </h1>
-      <p className={styles.lede}>
-        Letters the gateway was not sure about wait here instead of going out. Fix the masking, then approve and send, or reject. Every action is audited.
-      </p>
-    </section>
+      <p className={styles.lede}>Letters the gateway was unsure about wait here. Fix the masking, then send or reject. Every action is logged.</p>
+    </header>
   );
 }
 

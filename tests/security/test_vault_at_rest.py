@@ -44,6 +44,9 @@ def test_no_plaintext_on_disk(tmp_path):
     assert b"[PAN_1]" not in raw  # even the placeholder labels are inside the ciphertext
 
 
+@pytest.mark.skipif(
+    os.name == "nt", reason="Windows ignores POSIX file modes; owner-only is not enforced there (docs/security.md T4)"
+)
 def test_file_is_owner_only(tmp_path):
     db = tmp_path / "vault.db"
     SqliteVault(db, KEY)
