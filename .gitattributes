@@ -1,0 +1,3 @@
+# The dataset files are hashed (data/splits/test.sha256): keep LF line endings on every OS.
+data/splits/*.jsonl text eol=lf
+data/splits/*.sha256 text eol=lf

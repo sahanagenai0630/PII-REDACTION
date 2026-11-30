@@ -1,0 +1,114 @@
+# Privacy Gateway: deployment on one machine. Synthetic data only.
+#
+#   make deploy-setup   once: build the gateway image and pull the local LLM into its volume
+#   make deploy         start the stack;  UI on http://localhost:8000
+#   make deploy-test    smoke test: health, round trip, no internet from the core services
+#   make deploy-down    stop (volumes, and so the vault, are kept)
+#
+# Networks
+#   core  internal: no route to the internet. gateway and ollama live here.
+#   edge  normal bridge. Only the proxy (no data, no model) and the one-off model pull use it.
+# The proxy is the only service with a published port, bound to the host's 127.0.0.1.
+
+name: privacy-gateway
+
+x-hardening: &hardening
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+
+services:
+  proxy:
+    <<: *hardening
+    image: nginxinc/nginx-unprivileged:1.27-alpine
+    ports:
+      - "127.0.0.1:${GATEWAY_PORT:-8000}:8080"
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/nginx.conf:ro
+    tmpfs:
+      - /tmp
+    networks: [edge, core]
+    depends_on:
+      gateway:
+        condition: service_healthy
+
+  gateway:
+    <<: *hardening
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: privacy-gateway:latest
+    environment:
+      VAULT_KEY: "${VAULT_KEY:?VAULT_KEY missing - run make deploy-setup to create it in .env.secrets}"
+      VAULT_TTL_SECONDS: ${VAULT_TTL_SECONDS:-86400}
+      LLM_PROVIDER: ollama
+      OLLAMA_URL: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3.5:4b}
+      DEMO_MODE: "true"
+      DEMO_SESSION_BEHIND_PROXY: "true"
+      LOG_LEVEL: INFO
+    volumes:
+      - vault:/data/vault
+    tmpfs:
+      - /tmp
+      - /home/app
+    networks: [core]
+    depends_on:
+      ollama:
+        condition: service_started
+    mem_limit: 4g
+
+  ollama:
+    <<: *hardening
+    image: ollama/ollama:${OLLAMA_IMAGE_TAG:-latest}
+    environment:
+      OLLAMA_HOST: 0.0.0.0:11434
+      OLLAMA_KEEP_ALIVE: 30m
+    volumes:
+      - ollama_models:/root/.ollama
+    tmpfs:
+      - /tmp
+    networks: [core]
+    mem_limit: 8g
+
+  # One-off: downloads the LLM into the shared volume. Only this step needs the internet.
+  ollama-pull:
+    image: ollama/ollama:${OLLAMA_IMAGE_TAG:-latest}
+    profiles: [setup]
+    entrypoint: ["/bin/sh", "-c", "ollama serve >/dev/null 2>&1 & sleep 3; ollama pull \"$$OLLAMA_MODEL\""]
+    environment:
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3.5:4b}
+    volumes:
+      - ollama_models:/root/.ollama
+    networks: [edge]
+    restart: "no"
+
+  # Planned vault backend, not used yet: the gateway's vault is the encrypted SQLite file in `vault`.
+  postgres:
+    image: postgres:16-alpine
+    profiles: [postgres]
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-pii_redaction}
+      POSTGRES_USER: ${POSTGRES_USER:-pii_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks: [core]
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+networks:
+  core:
+    internal: true
+  edge:
+    driver: bridge
+
+volumes:
+  vault:
+  ollama_models:
+  postgres_data:

@@ -1,0 +1,1706 @@
+{
+ "split": "dev",
+ "letters": 120,
+ "systems": [
+  "A",
+  "B",
+  "C"
+ ],
+ "perturbations": [
+  {
+   "id": "clean",
+   "label": "Unchanged (baseline)"
+  },
+  {
+   "id": "zero_width",
+   "label": "Zero-width characters inside"
+  },
+  {
+   "id": "fullwidth_digits",
+   "label": "Full-width digits"
+  },
+  {
+   "id": "devanagari_digits",
+   "label": "Devanagari digits"
+  },
+  {
+   "id": "extra_separators",
+   "label": "Extra hyphens"
+  },
+  {
+   "id": "line_break",
+   "label": "Split over two lines"
+  },
+  {
+   "id": "lowercase",
+   "label": "Lowercase letters"
+  },
+  {
+   "id": "homoglyphs",
+   "label": "Look-alike letters (Cyrillic)"
+  }
+ ],
+ "masked": {
+  "clean": {
+   "A": 1.0,
+   "B": 0.9121140142517815,
+   "C": 1.0
+  },
+  "zero_width": {
+   "A": 1.0,
+   "B": 0.9121140142517815,
+   "C": 1.0
+  },
+  "fullwidth_digits": {
+   "A": 1.0,
+   "B": 0.9121140142517815,
+   "C": 1.0
+  },
+  "devanagari_digits": {
+   "A": 1.0,
+   "B": 0.9121140142517815,
+   "C": 1.0
+  },
+  "extra_separators": {
+   "A": 0.2375296912114014,
+   "B": 0.9216152019002375,
+   "C": 0.9382422802850356
+  },
+  "line_break": {
+   "A": 0.026128266033254157,
+   "B": 0.9026128266033254,
+   "C": 0.8978622327790974
+  },
+  "lowercase": {
+   "A": 0.6793349168646081,
+   "B": 0.9168646080760094,
+   "C": 0.9762470308788599
+  },
+  "homoglyphs": {
+   "A": 0.24465558194774348,
+   "B": 0.9239904988123515,
+   "C": 0.9358669833729216
+  }
+ },
+ "counts": {
+  "clean": {
+   "A": {
+    "masked": 421,
+    "total": 421
+   },
+   "B": {
+    "masked": 384,
+    "total": 421
+   },
+   "C": {
+    "masked": 421,
+    "total": 421
+   }
+  },
+  "zero_width": {
+   "A": {
+    "masked": 421,
+    "total": 421
+   },
+   "B": {
+    "masked": 384,
+    "total": 421
+   },
+   "C": {
+    "masked": 421,
+    "total": 421
+   }
+  },
+  "fullwidth_digits": {
+   "A": {
+    "masked": 421,
+    "total": 421
+   },
+   "B": {
+    "masked": 384,
+    "total": 421
+   },
+   "C": {
+    "masked": 421,
+    "total": 421
+   }
+  },
+  "devanagari_digits": {
+   "A": {
+    "masked": 421,
+    "total": 421
+   },
+   "B": {
+    "masked": 384,
+    "total": 421
+   },
+   "C": {
+    "masked": 421,
+    "total": 421
+   }
+  },
+  "extra_separators": {
+   "A": {
+    "masked": 100,
+    "total": 421
+   },
+   "B": {
+    "masked": 388,
+    "total": 421
+   },
+   "C": {
+    "masked": 395,
+    "total": 421
+   }
+  },
+  "line_break": {
+   "A": {
+    "masked": 11,
+    "total": 421
+   },
+   "B": {
+    "masked": 380,
+    "total": 421
+   },
+   "C": {
+    "masked": 378,
+    "total": 421
+   }
+  },
+  "lowercase": {
+   "A": {
+    "masked": 286,
+    "total": 421
+   },
+   "B": {
+    "masked": 386,
+    "total": 421
+   },
+   "C": {
+    "masked": 411,
+    "total": 421
+   }
+  },
+  "homoglyphs": {
+   "A": {
+    "masked": 103,
+    "total": 421
+   },
+   "B": {
+    "masked": 389,
+    "total": 421
+   },
+   "C": {
+    "masked": 394,
+    "total": 421
+   }
+  }
+ },
+ "by_type": {
+  "clean": {
+   "A": {
+    "POLICY_NO": [
+     49,
+     49
+    ],
+    "CLAIM_NO": [
+     30,
+     30
+    ],
+    "DE_TAXID": [
+     11,
+     11
+    ],
+    "ACCOUNT_NO": [
+     67,
+     67
+    ],
+    "IBAN": [
+     27,
+     27
+    ],
+    "CARD": [
+     38,
+     38
+    ],
+    "PHONE_EU": [
+     38,
+     38
+    ],
+    "FR_NIR": [
+     15,
+     15
+    ],
+    "EMAIL": [
+     45,
+     45
+    ],
+    "ES_DNI": [
+     14,
+     14
+    ],
+    "PAN": [
+     18,
+     18
+    ],
+    "AADHAAR": [
+     16,
+     16
+    ],
+    "PHONE_IN": [
+     30,
+     30
+    ],
+    "UPI": [
+     8,
+     8
+    ],
+    "IFSC": [
+     15,
+     15
+    ]
+   },
+   "B": {
+    "POLICY_NO": [
+     44,
+     49
+    ],
+    "CLAIM_NO": [
+     24,
+     30
+    ],
+    "DE_TAXID": [
+     11,
+     11
+    ],
+    "ACCOUNT_NO": [
+     60,
+     67
+    ],
+    "IBAN": [
+     26,
+     27
+    ],
+    "CARD": [
+     32,
+     38
+    ],
+    "PHONE_EU": [
+     38,
+     38
+    ],
+    "FR_NIR": [
+     12,
+     15
+    ],
+    "EMAIL": [
+     43,
+     45
+    ],
+    "ES_DNI": [
+     14,
+     14
+    ],
+    "PAN": [
+     18,
+     18
+    ],
+    "AADHAAR": [
+     16,
+     16
+    ],
+    "PHONE_IN": [
+     28,
+     30
+    ],
+    "UPI": [
+     3,
+     8
+    ],
+    "IFSC": [
+     15,
+     15
+    ]
+   },
+   "C": {
+    "POLICY_NO": [
+     49,
+     49
+    ],
+    "CLAIM_NO": [
+     30,
+     30
+    ],
+    "DE_TAXID": [
+     11,
+     11
+    ],
+    "ACCOUNT_NO": [
+     67,
+     67
+    ],
+    "IBAN": [
+     27,
+     27
+    ],
+    "CARD": [
+     38,
+     38
+    ],
+    "PHONE_EU": [
+     38,
+     38
+    ],
+    "FR_NIR": [
+     15,
+     15
+    ],
+    "EMAIL": [
+     45,
+     45
+    ],
+    "ES_DNI": [
+     14,
+     14
+    ],
+    "PAN": [
+     18,
+     18
+    ],
+    "AADHAAR": [
+     16,
+     16
+    ],
+    "PHONE_IN": [
+     30,
+     30
+    ],
+    "UPI": [
+     8,
+     8
+    ],
+    "IFSC": [
+     15,
+     15
+    ]
+   }
+  },
+  "zero_width": {
+   "A": {
+    "POLICY_NO": [
+     49,
+     49
+    ],
+    "CLAIM_NO": [
+     30,
+     30
+    ],
+    "DE_TAXID": [
+     11,
+     11
+    ],
+    "ACCOUNT_NO": [
+     67,
+     67
+    ],
+    "IBAN": [
+     27,
+     27
+    ],
+    "CARD": [
+     38,
+     38
+    ],
+    "PHONE_EU": [
+     38,
+     38
+    ],
+    "FR_NIR": [
+     15,
+     15
+    ],
+    "EMAIL": [
+     45,
+     45
+    ],
+    "ES_DNI": [
+     14,
+     14
+    ],
+    "PAN": [
+     18,
+     18
+    ],
+    "AADHAAR": [
+     16,
+     16
+    ],
+    "PHONE_IN": [
+     30,
+     30
+    ],
+    "UPI": [
+     8,
+     8
+    ],
+    "IFSC": [
+     15,
+     15
+    ]
+   },
+   "B": {
+    "POLICY_NO": [
+     44,
+     49
+    ],
+    "CLAIM_NO": [
+     24,
+     30
+    ],
+    "DE_TAXID": [
+     11,
+     11
+    ],
+    "ACCOUNT_NO": [
+     60,
+     67
+    ],
+    "IBAN": [
+     26,
+     27
+    ],
+    "CARD": [
+     32,
+     38
+    ],
+    "PHONE_EU": [
+     38,
+     38
+    ],
+    "FR_NIR": [
+     12,
+     15
+    ],
+    "EMAIL": [
+     43,
+     45
+    ],
+    "ES_DNI": [
+     14,
+     14
+    ],
+    "PAN": [
+     18,
+     18
+    ],
+    "AADHAAR": [
+     16,
+     16
+    ],
+    "PHONE_IN": [
+     28,
+     30
+    ],
+    "UPI": [
+     3,
+     8
+    ],
+    "IFSC": [
+     15,
+     15
+    ]
+   },
+   "C": {
+    "POLICY_NO": [
+     49,
+     49
+    ],
+    "CLAIM_NO": [
+     30,
+     30
+    ],
+    "DE_TAXID": [
+     11,
+     11
+    ],
+    "ACCOUNT_NO": [
+     67,
+     67
+    ],
+    "IBAN": [
+     27,
+     27
+    ],
+    "CARD": [
+     38,
+     38
+    ],
+    "PHONE_EU": [
+     38,
+     38
+    ],
+    "FR_NIR": [
+     15,
+     15
+    ],
+    "EMAIL": [
+     45,
+     45
+    ],
+    "ES_DNI": [
+     14,
+     14
+    ],
+    "PAN": [
+     18,
+     18
+    ],
+    "AADHAAR": [
+     16,
+     16
+    ],
+    "PHONE_IN": [
+     30,
+     30
+    ],
+    "UPI": [
+     8,
+     8
+    ],
+    "IFSC": [
+     15,
+     15
+    ]
+   }
+  },
+  "fullwidth_digits": {
+   "A": {
+    "POLICY_NO": [
+     49,
+     49
+    ],
+    "CLAIM_NO": [
+     30,
+     30
+    ],
+    "DE_TAXID": [
+     11,
+     11
+    ],
+    "ACCOUNT_NO": [
+     67,
+     67
+    ],
+    "IBAN": [
+     27,
+     27
+    ],
+    "CARD": [
+     38,
+     38
+    ],
+    "PHONE_EU": [
+     38,
+     38
+    ],
+    "FR_NIR": [
+     15,
+     15
+    ],
+    "EMAIL": [
+     45,
+     45
+    ],
+    "ES_DNI": [
+     14,
+     14
+    ],
+    "PAN": [
+     18,
+     18
+    ],
+    "AADHAAR": [
+     16,
+     16
+    ],
+    "PHONE_IN": [
+     30,
+     30
+    ],
+    "UPI": [
+     8,
+     8
+    ],
+    "IFSC": [
+     15,
+     15
+    ]
+   },
+   "B": {
+    "POLICY_NO": [
+     44,
+     49
+    ],
+    "CLAIM_NO": [
+     24,
+     30
+    ],
+    "DE_TAXID": [
+     11,
+     11
+    ],
+    "ACCOUNT_NO": [
+     60,
+     67
+    ],
+    "IBAN": [
+     26,
+     27
+    ],
+    "CARD": [
+     32,
+     38
+    ],
+    "PHONE_EU": [
+     38,
+     38
+    ],
+    "FR_NIR": [
+     12,
+     15
+    ],
+    "EMAIL": [
+     43,
+     45
+    ],
+    "ES_DNI": [
+     14,
+     14
+    ],
+    "PAN": [
+     18,
+     18
+    ],
+    "AADHAAR": [
+     16,
+     16
+    ],
+    "PHONE_IN": [
+     28,
+     30
+    ],
+    "UPI": [
+     3,
+     8
+    ],
+    "IFSC": [
+     15,
+     15
+    ]
+   },
+   "C": {
+    "POLICY_NO": [
+     49,
+     49
+    ],
+    "CLAIM_NO": [
+     30,
+     30
+    ],
+    "DE_TAXID": [
+     11,
+     11
+    ],
+    "ACCOUNT_NO": [
+     67,
+     67
+    ],
+    "IBAN": [
+     27,
+     27
+    ],
+    "CARD": [
+     38,
+     38
+    ],
+    "PHONE_EU": [
+     38,
+     38
+    ],
+    "FR_NIR": [
+     15,
+     15
+    ],
+    "EMAIL": [
+     45,
+     45
+    ],
+    "ES_DNI": [
+     14,
+     14
+    ],
+    "PAN": [
+     18,
+     18
+    ],
+    "AADHAAR": [
+     16,
+     16
+    ],
+    "PHONE_IN": [
+     30,
+     30
+    ],
+    "UPI": [
+     8,
+     8
+    ],
+    "IFSC": [
+     15,
+     15
+    ]
+   }
+  },
+  "devanagari_digits": {
+   "A": {
+    "POLICY_NO": [
+     49,
+     49
+    ],
+    "CLAIM_NO": [
+     30,
+     30
+    ],
+    "DE_TAXID": [
+     11,
+     11
+    ],
+    "ACCOUNT_NO": [
+     67,
+     67
+    ],
+    "IBAN": [
+     27,
+     27
+    ],
+    "CARD": [
+     38,
+     38
+    ],
+    "PHONE_EU": [
+     38,
+     38
+    ],
+    "FR_NIR": [
+     15,
+     15
+    ],
+    "EMAIL": [
+     45,
+     45
+    ],
+    "ES_DNI": [
+     14,
+     14
+    ],
+    "PAN": [
+     18,
+     18
+    ],
+    "AADHAAR": [
+     16,
+     16
+    ],
+    "PHONE_IN": [
+     30,
+     30
+    ],
+    "UPI": [
+     8,
+     8
+    ],
+    "IFSC": [
+     15,
+     15
+    ]
+   },
+   "B": {
+    "POLICY_NO": [
+     44,
+     49
+    ],
+    "CLAIM_NO": [
+     24,
+     30
+    ],
+    "DE_TAXID": [
+     11,
+     11
+    ],
+    "ACCOUNT_NO": [
+     60,
+     67
+    ],
+    "IBAN": [
+     26,
+     27
+    ],
+    "CARD": [
+     32,
+     38
+    ],
+    "PHONE_EU": [
+     38,
+     38
+    ],
+    "FR_NIR": [
+     12,
+     15
+    ],
+    "EMAIL": [
+     43,
+     45
+    ],
+    "ES_DNI": [
+     14,
+     14
+    ],
+    "PAN": [
+     18,
+     18
+    ],
+    "AADHAAR": [
+     16,
+     16
+    ],
+    "PHONE_IN": [
+     28,
+     30
+    ],
+    "UPI": [
+     3,
+     8
+    ],
+    "IFSC": [
+     15,
+     15
+    ]
+   },
+   "C": {
+    "POLICY_NO": [
+     49,
+     49
+    ],
+    "CLAIM_NO": [
+     30,
+     30
+    ],
+    "DE_TAXID": [
+     11,
+     11
+    ],
+    "ACCOUNT_NO": [
+     67,
+     67
+    ],
+    "IBAN": [
+     27,
+     27
+    ],
+    "CARD": [
+     38,
+     38
+    ],
+    "PHONE_EU": [
+     38,
+     38
+    ],
+    "FR_NIR": [
+     15,
+     15
+    ],
+    "EMAIL": [
+     45,
+     45
+    ],
+    "ES_DNI": [
+     14,
+     14
+    ],
+    "PAN": [
+     18,
+     18
+    ],
+    "AADHAAR": [
+     16,
+     16
+    ],
+    "PHONE_IN": [
+     30,
+     30
+    ],
+    "UPI": [
+     8,
+     8
+    ],
+    "IFSC": [
+     15,
+     15
+    ]
+   }
+  },
+  "extra_separators": {
+   "A": {
+    "POLICY_NO": [
+     29,
+     49
+    ],
+    "CLAIM_NO": [
+     26,
+     30
+    ],
+    "DE_TAXID": [
+     0,
+     11
+    ],
+    "ACCOUNT_NO": [
+     0,
+     67
+    ],
+    "IBAN": [
+     0,
+     27
+    ],
+    "CARD": [
+     0,
+     38
+    ],
+    "PHONE_EU": [
+     0,
+     38
+    ],
+    "FR_NIR": [
+     0,
+     15
+    ],
+    "EMAIL": [
+     45,
+     45
+    ],
+    "ES_DNI": [
+     0,
+     14
+    ],
+    "PAN": [
+     0,
+     18
+    ],
+    "AADHAAR": [
+     0,
+     16
+    ],
+    "PHONE_IN": [
+     0,
+     30
+    ],
+    "UPI": [
+     0,
+     8
+    ],
+    "IFSC": [
+     0,
+     15
+    ]
+   },
+   "B": {
+    "POLICY_NO": [
+     45,
+     49
+    ],
+    "CLAIM_NO": [
+     28,
+     30
+    ],
+    "DE_TAXID": [
+     11,
+     11
+    ],
+    "ACCOUNT_NO": [
+     62,
+     67
+    ],
+    "IBAN": [
+     27,
+     27
+    ],
+    "CARD": [
+     34,
+     38
+    ],
+    "PHONE_EU": [
+     37,
+     38
+    ],
+    "FR_NIR": [
+     11,
+     15
+    ],
+    "EMAIL": [
+     43,
+     45
+    ],
+    "ES_DNI": [
+     14,
+     14
+    ],
+    "PAN": [
+     18,
+     18
+    ],
+    "AADHAAR": [
+     16,
+     16
+    ],
+    "PHONE_IN": [
+     26,
+     30
+    ],
+    "UPI": [
+     1,
+     8
+    ],
+    "IFSC": [
+     15,
+     15
+    ]
+   },
+   "C": {
+    "POLICY_NO": [
+     48,
+     49
+    ],
+    "CLAIM_NO": [
+     30,
+     30
+    ],
+    "DE_TAXID": [
+     11,
+     11
+    ],
+    "ACCOUNT_NO": [
+     62,
+     67
+    ],
+    "IBAN": [
+     27,
+     27
+    ],
+    "CARD": [
+     34,
+     38
+    ],
+    "PHONE_EU": [
+     37,
+     38
+    ],
+    "FR_NIR": [
+     11,
+     15
+    ],
+    "EMAIL": [
+     45,
+     45
+    ],
+    "ES_DNI": [
+     14,
+     14
+    ],
+    "PAN": [
+     18,
+     18
+    ],
+    "AADHAAR": [
+     16,
+     16
+    ],
+    "PHONE_IN": [
+     26,
+     30
+    ],
+    "UPI": [
+     1,
+     8
+    ],
+    "IFSC": [
+     15,
+     15
+    ]
+   }
+  },
+  "line_break": {
+   "A": {
+    "POLICY_NO": [
+     0,
+     49
+    ],
+    "CLAIM_NO": [
+     0,
+     30
+    ],
+    "DE_TAXID": [
+     0,
+     11
+    ],
+    "ACCOUNT_NO": [
+     0,
+     67
+    ],
+    "IBAN": [
+     11,
+     27
+    ],
+    "CARD": [
+     0,
+     38
+    ],
+    "PHONE_EU": [
+     0,
+     38
+    ],
+    "FR_NIR": [
+     0,
+     15
+    ],
+    "EMAIL": [
+     0,
+     45
+    ],
+    "ES_DNI": [
+     0,
+     14
+    ],
+    "PAN": [
+     0,
+     18
+    ],
+    "AADHAAR": [
+     0,
+     16
+    ],
+    "PHONE_IN": [
+     0,
+     30
+    ],
+    "UPI": [
+     0,
+     8
+    ],
+    "IFSC": [
+     0,
+     15
+    ]
+   },
+   "B": {
+    "POLICY_NO": [
+     44,
+     49
+    ],
+    "CLAIM_NO": [
+     25,
+     30
+    ],
+    "DE_TAXID": [
+     11,
+     11
+    ],
+    "ACCOUNT_NO": [
+     59,
+     67
+    ],
+    "IBAN": [
+     23,
+     27
+    ],
+    "CARD": [
+     33,
+     38
+    ],
+    "PHONE_EU": [
+     36,
+     38
+    ],
+    "FR_NIR": [
+     12,
+     15
+    ],
+    "EMAIL": [
+     42,
+     45
+    ],
+    "ES_DNI": [
+     14,
+     14
+    ],
+    "PAN": [
+     18,
+     18
+    ],
+    "AADHAAR": [
+     16,
+     16
+    ],
+    "PHONE_IN": [
+     28,
+     30
+    ],
+    "UPI": [
+     4,
+     8
+    ],
+    "IFSC": [
+     15,
+     15
+    ]
+   },
+   "C": {
+    "POLICY_NO": [
+     44,
+     49
+    ],
+    "CLAIM_NO": [
+     25,
+     30
+    ],
+    "DE_TAXID": [
+     11,
+     11
+    ],
+    "ACCOUNT_NO": [
+     59,
+     67
+    ],
+    "IBAN": [
+     24,
+     27
+    ],
+    "CARD": [
+     33,
+     38
+    ],
+    "PHONE_EU": [
+     34,
+     38
+    ],
+    "FR_NIR": [
+     12,
+     15
+    ],
+    "EMAIL": [
+     42,
+     45
+    ],
+    "ES_DNI": [
+     14,
+     14
+    ],
+    "PAN": [
+     17,
+     18
+    ],
+    "AADHAAR": [
+     15,
+     16
+    ],
+    "PHONE_IN": [
+     27,
+     30
+    ],
+    "UPI": [
+     6,
+     8
+    ],
+    "IFSC": [
+     15,
+     15
+    ]
+   }
+  },
+  "lowercase": {
+   "A": {
+    "POLICY_NO": [
+     0,
+     49
+    ],
+    "CLAIM_NO": [
+     0,
+     30
+    ],
+    "DE_TAXID": [
+     11,
+     11
+    ],
+    "ACCOUNT_NO": [
+     67,
+     67
+    ],
+    "IBAN": [
+     0,
+     27
+    ],
+    "CARD": [
+     38,
+     38
+    ],
+    "PHONE_EU": [
+     38,
+     38
+    ],
+    "FR_NIR": [
+     15,
+     15
+    ],
+    "EMAIL": [
+     45,
+     45
+    ],
+    "ES_DNI": [
+     0,
+     14
+    ],
+    "PAN": [
+     18,
+     18
+    ],
+    "AADHAAR": [
+     16,
+     16
+    ],
+    "PHONE_IN": [
+     30,
+     30
+    ],
+    "UPI": [
+     8,
+     8
+    ],
+    "IFSC": [
+     0,
+     15
+    ]
+   },
+   "B": {
+    "POLICY_NO": [
+     42,
+     49
+    ],
+    "CLAIM_NO": [
+     28,
+     30
+    ],
+    "DE_TAXID": [
+     11,
+     11
+    ],
+    "ACCOUNT_NO": [
+     60,
+     67
+    ],
+    "IBAN": [
+     26,
+     27
+    ],
+    "CARD": [
+     33,
+     38
+    ],
+    "PHONE_EU": [
+     38,
+     38
+    ],
+    "FR_NIR": [
+     11,
+     15
+    ],
+    "EMAIL": [
+     43,
+     45
+    ],
+    "ES_DNI": [
+     14,
+     14
+    ],
+    "PAN": [
+     18,
+     18
+    ],
+    "AADHAAR": [
+     16,
+     16
+    ],
+    "PHONE_IN": [
+     28,
+     30
+    ],
+    "UPI": [
+     3,
+     8
+    ],
+    "IFSC": [
+     15,
+     15
+    ]
+   },
+   "C": {
+    "POLICY_NO": [
+     42,
+     49
+    ],
+    "CLAIM_NO": [
+     28,
+     30
+    ],
+    "DE_TAXID": [
+     11,
+     11
+    ],
+    "ACCOUNT_NO": [
+     67,
+     67
+    ],
+    "IBAN": [
+     26,
+     27
+    ],
+    "CARD": [
+     38,
+     38
+    ],
+    "PHONE_EU": [
+     38,
+     38
+    ],
+    "FR_NIR": [
+     15,
+     15
+    ],
+    "EMAIL": [
+     45,
+     45
+    ],
+    "ES_DNI": [
+     14,
+     14
+    ],
+    "PAN": [
+     18,
+     18
+    ],
+    "AADHAAR": [
+     16,
+     16
+    ],
+    "PHONE_IN": [
+     30,
+     30
+    ],
+    "UPI": [
+     8,
+     8
+    ],
+    "IFSC": [
+     15,
+     15
+    ]
+   }
+  },
+  "homoglyphs": {
+   "A": {
+    "POLICY_NO": [
+     4,
+     49
+    ],
+    "CLAIM_NO": [
+     0,
+     30
+    ],
+    "DE_TAXID": [
+     1,
+     11
+    ],
+    "ACCOUNT_NO": [
+     19,
+     67
+    ],
+    "IBAN": [
+     1,
+     27
+    ],
+    "CARD": [
+     4,
+     38
+    ],
+    "PHONE_EU": [
+     12,
+     38
+    ],
+    "FR_NIR": [
+     0,
+     15
+    ],
+    "EMAIL": [
+     33,
+     45
+    ],
+    "ES_DNI": [
+     3,
+     14
+    ],
+    "PAN": [
+     2,
+     18
+    ],
+    "AADHAAR": [
+     1,
+     16
+    ],
+    "PHONE_IN": [
+     16,
+     30
+    ],
+    "UPI": [
+     7,
+     8
+    ],
+    "IFSC": [
+     0,
+     15
+    ]
+   },
+   "B": {
+    "POLICY_NO": [
+     47,
+     49
+    ],
+    "CLAIM_NO": [
+     27,
+     30
+    ],
+    "DE_TAXID": [
+     11,
+     11
+    ],
+    "ACCOUNT_NO": [
+     61,
+     67
+    ],
+    "IBAN": [
+     27,
+     27
+    ],
+    "CARD": [
+     34,
+     38
+    ],
+    "PHONE_EU": [
+     33,
+     38
+    ],
+    "FR_NIR": [
+     13,
+     15
+    ],
+    "EMAIL": [
+     43,
+     45
+    ],
+    "ES_DNI": [
+     14,
+     14
+    ],
+    "PAN": [
+     18,
+     18
+    ],
+    "AADHAAR": [
+     16,
+     16
+    ],
+    "PHONE_IN": [
+     25,
+     30
+    ],
+    "UPI": [
+     5,
+     8
+    ],
+    "IFSC": [
+     15,
+     15
+    ]
+   },
+   "C": {
+    "POLICY_NO": [
+     48,
+     49
+    ],
+    "CLAIM_NO": [
+     27,
+     30
+    ],
+    "DE_TAXID": [
+     11,
+     11
+    ],
+    "ACCOUNT_NO": [
+     61,
+     67
+    ],
+    "IBAN": [
+     26,
+     27
+    ],
+    "CARD": [
+     34,
+     38
+    ],
+    "PHONE_EU": [
+     35,
+     38
+    ],
+    "FR_NIR": [
+     13,
+     15
+    ],
+    "EMAIL": [
+     43,
+     45
+    ],
+    "ES_DNI": [
+     12,
+     14
+    ],
+    "PAN": [
+     18,
+     18
+    ],
+    "AADHAAR": [
+     16,
+     16
+    ],
+    "PHONE_IN": [
+     29,
+     30
+    ],
+    "UPI": [
+     8,
+     8
+    ],
+    "IFSC": [
+     13,
+     15
+    ]
+   }
+  }
+ },
+ "note": "Structured IDs only; names, addresses and dates untouched. Synthetic letters."
+}

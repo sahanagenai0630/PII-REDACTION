@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PII Privacy Filter · POC</title>
+<link rel="icon" href="/static/favicon.png" />
+<link rel="stylesheet" href="/static/style.css?v=3" />
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img src="/static/logo.png" alt="" onerror="this.remove()" /><div><h1>PII Privacy Filter</h1><p>Redact personal data inside the network before a prompt goes to an external LLM · synthetic data only</p></div></div>
+  <nav><button class="tab active" data-tab="demo">Live demo</button><button class="tab" data-tab="eval">Evaluation</button></nav>
+  <div id="health" class="health">checking…</div>
+</header>
+
+<main>
+<section id="tab-demo">
+  <div class="controls card">
+    <div class="row">
+      <label>Sample letter
+        <select id="sample"></select>
+      </label>
+      <label>Detector
+        <select id="system">
+          <option value="C">C · Hybrid (rules + model)</option>
+          <option value="B">B · Small model only (GLiNER)</option>
+          <option value="A">A · Rules only (regex + checksums)</option>
+        </select>
+      </label>
+      <label>LLM task
+        <select id="task">
+          <option value="draft_reply">Draft a reply</option>
+          <option value="summarise">Summarise</option>
+          <option value="classify_intent">Classify intent</option>
+        </select>
+      </label>
+      <div class="llm-badge">LLM<span id="llm-name">checking…</span></div>
+    </div>
+    <textarea id="input" rows="9" spellcheck="false"></textarea>
+    <div class="row end">
+      <span id="status" class="muted"></span>
+      <button id="btn-redact" class="secondary">Detect only</button>
+      <button id="btn-run" class="primary">Redact → ask LLM → restore</button>
+    </div>
+  </div>
+
+  <div class="flow">
+    <div class="zone inside"><span>Inside the company network</span></div>
+    <div class="panel card">
+      <h3><b>1</b> Detected personal data</h3>
+      <div id="p-detect" class="text empty">Run the pipeline to see detections.</div>
+      <div id="compare" class="compare"></div>
+    </div>
+    <div class="panel card out">
+      <h3><b>2</b> Prompt sent to the LLM <em id="guard"></em></h3>
+      <div id="p-redacted" class="text empty">—</div>
+    </div>
+    <div class="panel card out">
+      <h3><b>3</b> LLM reply (placeholders only) <em id="provider"></em></h3>
+      <div id="p-reply" class="text empty">—</div>
+    </div>
+    <div class="panel card">
+      <h3><b>4</b> Restored reply <em id="restore-info"></em></h3>
+      <div id="p-restored" class="text empty">—</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Entities and placeholders <span class="muted" id="ent-count"></span></h3>
+    <table class="ents"><thead><tr><th>Placeholder</th><th>Type</th><th>Original value (stays inside)</th><th>Found by</th><th>Confidence</th><th>Checksum</th></tr></thead><tbody id="ent-body"></tbody></table>
+  </div>
+</section>
+
+<section id="tab-eval" hidden>
+  <div class="card">
+    <div class="row">
+      <h2 style="margin:0">Does the small model catch enough personal data?</h2>
+      <label class="end-push">Split
+        <select id="split"><option value="test">test (sealed templates)</option><option value="dev">dev (tuning)</option></select>
+      </label>
+    </div>
+    <p class="muted" id="eval-meta"></p>
+    <p class="note"><b>Masked recall</b> = the value was fully replaced by a placeholder, so it did not leak. This is the key measure: missing one Aadhaar number is a leak.
+      <b>Test</b> letters use sentence templates the rules were never written against; <b>dev</b> letters reuse the tuning templates (rules look better there than they should).</p>
+    <div id="eval-overall"></div>
+  </div>
+  <div class="card"><h3>Recall by identifier type</h3><div id="eval-types"></div></div>
+  <div class="card"><h3>By language</h3><div id="eval-langs"></div></div>
+  <div class="card"><h3>What was missed (first examples per system)</h3><div id="eval-misses"></div></div>
+</section>
+</main>
+
+<script src="/static/app.js?v=3"></script>
+</body>
+</html>

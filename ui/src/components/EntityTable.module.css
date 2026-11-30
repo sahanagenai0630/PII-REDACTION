@@ -1,0 +1,152 @@
+.wrap {
+  overflow-x: auto;
+  margin: 0 -4px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13.5px;
+}
+
+.table th {
+  text-align: left;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--slate-500);
+  padding: 0 10px 8px;
+  border-bottom: 1px solid var(--slate-200);
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 10px;
+  border-bottom: 1px solid var(--slate-100);
+  vertical-align: middle;
+}
+
+.table tbody tr {
+  animation: rise var(--t-med) var(--ease-out) both;
+  transition: background var(--t-fast) var(--ease-out);
+}
+
+.table tbody tr:hover,
+.table tbody tr.active {
+  background: var(--blue-50);
+}
+
+.token {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.person {
+  background: var(--person-bg);
+  color: var(--person-ink);
+}
+.govid {
+  background: var(--govid-bg);
+  color: var(--govid-ink);
+}
+.finance {
+  background: var(--finance-bg);
+  color: var(--finance-ink);
+}
+.contact {
+  background: var(--contact-bg);
+  color: var(--contact-ink);
+}
+
+.type {
+  font-weight: 600;
+  color: var(--charcoal);
+}
+
+.sub {
+  font-size: 12px;
+  color: var(--slate-500);
+}
+
+.source {
+  color: var(--slate-600);
+  white-space: nowrap;
+}
+
+.conf {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 110px;
+}
+
+.bar {
+  flex: 1;
+  height: 6px;
+  border-radius: 6px;
+  background: var(--slate-100);
+  overflow: hidden;
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--blue);
+  transform-origin: left;
+  animation: grow var(--t-slow) var(--ease-out) both;
+}
+
+.bar span.low {
+  background: var(--warn);
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.num {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--slate-600);
+  width: 36px;
+  text-align: right;
+}
+
+.badge {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ok {
+  background: var(--ok-bg);
+  color: var(--ok-ink);
+}
+
+.warn {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.na {
+  font-size: 12px;
+  color: var(--slate-400);
+}
+
+.empty {
+  color: var(--slate-500);
+  font-size: 14px;
+}
