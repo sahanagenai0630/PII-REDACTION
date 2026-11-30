@@ -76,7 +76,7 @@ i7-8665U, 8 threads, no GPU). Each number has a 95% confidence interval in
 | **Personal details masked** | 99.1% | 89.8% | **99.8%** | **99.8%** |
 | Names masked | 97.7% | 91.7% | **99.8%** | **99.8%** |
 | Addresses masked | 98.3% | 66.7% | 98.3% | 98.3% |
-| Precision (masks on real personal details) | 100.0% | 94.5% | 98.1% | 98.1% |
+| Precision (masks on real personal details) | 100.0% | 94.5% | 99.0% | 99.1% |
 | Letters with at least one detail not fully masked | 4.8% | 33.6% | **1.3%** | **1.3%** |
 | Time per letter (CPU) | 2 ms | 1.1 s | 1.1 s | 4.8 s |
 
@@ -90,7 +90,7 @@ leaves. Every personal value in a letter is treated as a canary and searched for
 |---|---|---|---|---|
 | **Personal values observed outbound** | 19 (names) | 30 | **0** | **0** |
 | Values left partly visible (for example a city with the street masked) | 1 | 7 | 2 | 4 |
-| Letters held for a human | 40% | 60% | 44% | **34%** |
+| Letters held for a human | 40% | 60% | 45% | **37%** |
 
 Source: [`docs/results/dev/privacy_run.md`](docs/results/dev/privacy_run.md).
 
@@ -109,7 +109,7 @@ So the hybrid beats rules on names, with an interval that excludes zero. On addr
 
 On dev, D sent 118 uncertain spans to the local Qwen model. It confirmed 117, unmasked 1, and failed on
 none. So D catches nothing that C misses. Its value is **review workload**: because confirmed spans are
-no longer "uncertain", D holds 34% of letters for a human instead of 44%, still with 0 values outbound. It
+no longer "uncertain", D holds 37% of letters for a human instead of 45%, still with 0 values outbound. It
 costs about 4× the time per letter on CPU.
 
 ### Where it is weakest
