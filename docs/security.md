@@ -72,7 +72,17 @@ still 0 values outbound in the privacy run.
 - Detectors still miss some values. That's why the outbound check and the human review hold
   exist; the review hold costs reviewer time (about 42% of dev letters held for system C).
 - The review queue is in memory: held letters are lost on restart. The vault is persistent.
-- The demo hands two role keys to the browser on localhost only (`DEMO_MODE`). Not for a shared host.
-- One key, no rotation, no KMS. Production: KMS-held key, Postgres vault on an internal network,
-  TLS between services, container isolation (the `core` network in `docker-compose.yml` is internal).
+- The demo hands two role keys to the browser on localhost only (`DEMO_MODE`). In Docker the proxy
+  allows this for loopback and the Docker bridge range only, and the stack is published on 127.0.0.1.
+  Not for a shared host.
+- One key, no rotation, no KMS, no TLS. Production: KMS-held key, Postgres vault, TLS at the proxy.
+
+## Container isolation (Docker deployment)
+
+The gateway and the LLM run on the `core` Docker network, which has `internal: true` and so no route to
+the internet. Only the proxy (nginx, no data, no model) is on `edge` and publishes a port, on 127.0.0.1.
+Every service runs with a read-only filesystem, no Linux capabilities and `no-new-privileges`; the gateway
+runs as a non-root user. `make deploy-test` proves the isolation from inside both containers (30 Nov:
+12 of 12 checks passed). A positive control, a container on `edge` reaching the internet, was checked by
+hand the same day, so the isolation checks are not passing by accident. See [deployment.md](deployment.md).
 - Indirect identifiers (job title + town) are out of scope.

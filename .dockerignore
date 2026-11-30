@@ -1,0 +1,21 @@
+# Keep the build context small and free of secrets, data and local state.
+.git
+.github
+.venv
+.claude
+.env
+.env.*
+!.env.example
+*.key
+data/
+runs/
+outputs/
+models/
+docs/reference/
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/.mypy_cache
+ui/node_modules
+ui/dist
+tests/

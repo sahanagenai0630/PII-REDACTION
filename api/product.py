@@ -109,7 +109,11 @@ def build_router(
     @router.get("/demo/session")
     async def session(request: Request) -> dict[str, str]:
         host = request.client.host if request.client else ""
-        if os.environ.get("DEMO_MODE", "").lower() != "true" or host not in _LOCAL_HOSTS:
+        # Behind the Docker proxy every request comes from the proxy's container address, never localhost.
+        # DEMO_SESSION_BEHIND_PROXY=true accepts that: the stack is published on the host's 127.0.0.1 only,
+        # and nginx itself refuses /demo/session to anything outside loopback and the Docker bridge range.
+        behind_proxy = os.environ.get("DEMO_SESSION_BEHIND_PROXY", "").lower() == "true"
+        if os.environ.get("DEMO_MODE", "").lower() != "true" or (host not in _LOCAL_HOSTS and not behind_proxy):
             raise ApiError(404, "not_found", "request not accepted")
         return {
             "officer": os.environ.get("DEMO_OFFICER_KEY", ""),

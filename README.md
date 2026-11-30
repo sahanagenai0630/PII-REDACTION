@@ -213,6 +213,22 @@ The gateway serves a React UI on <http://localhost:8000>.
 
 ## Quick start
 
+### With Docker (recommended)
+
+```sh
+git clone -b suraj git@github.com:sahanagenai0630/PII-REDACTION.git
+cd PII-REDACTION
+make deploy-setup     # once: vault key in .env.secrets, build the image, pull the local LLM (~17 GB disk)
+make deploy           # proxy + gateway + ollama; open http://localhost:8000
+make deploy-test      # 12-check smoke test
+```
+
+The gateway and the LLM run on an internal Docker network with no internet access; only the proxy is
+published, on 127.0.0.1. Details, backups and troubleshooting: [`docs/deployment.md`](docs/deployment.md).
+Handover summary for the leads: [`docs/handover.md`](docs/handover.md).
+
+### From source
+
 **You need:** Python 3.11 or 3.12, [uv](https://docs.astral.sh/uv/), Node 20+ (for the UI), about 3 GB of
 disk, and [Ollama](https://ollama.com) for the LLM step. Without Ollama the demo uses an offline stub and
 says so.
@@ -393,8 +409,8 @@ scripts/        demo.py (start the product), status.py (tracker status)
 - **The vault is a local SQLite file, not Postgres.** It is encrypted and survives restarts, but the review
   queue and the restore audit are still in memory. The deployment design is Postgres on an internal
   network with a KMS-held key.
-- **Not built yet:** container-level network isolation (the egress test runs in-process), small-LLM-only
-  system (B-LLM), round-trip quality study, spelled-out digits.
+- **Not built yet:** small-LLM-only system (B-LLM), round-trip quality study, spelled-out digits, TLS and a
+  KMS for a shared (non-localhost) deployment.
 - **Dataset gaps found while building:** account numbers are never 10 digits, so the "account number
   shaped like a mobile number" case is fixed in code but not measured; 5 of 101 German tax IDs in train
   and dev break the official digit-repetition rule (they are still masked, as shape-only).
@@ -408,6 +424,9 @@ Built by Sahana Ganeshvel and Suraj Surve, reviewed by Prajakta and Siddhant (Ge
 
 | Document | What |
 |---|---|
+| [`docs/handover.md`](docs/handover.md) | handover summary: answer, deliverables, how to run and reproduce, open items |
+| [`docs/deployment.md`](docs/deployment.md) | Docker deployment: setup, smoke test, configuration, backups, removal |
+| [`docs/security.md`](docs/security.md) | threat model: each threat, its control and the test that proves it |
 | [`docs/results/dev/report.md`](docs/results/dev/report.md) | full dev results with intervals |
 | [`docs/results/dev/privacy_run.md`](docs/results/dev/privacy_run.md) | what would have left the network |
 | [`docs/dataset_card.md`](docs/dataset_card.md) | how the data was made, counts, known gaps |
