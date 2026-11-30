@@ -76,9 +76,13 @@ i7-8665U, 8 threads, no GPU). Each number has a 95% confidence interval in
 | **Personal details masked** | 99.1% | 89.8% | **99.8%** | 99.8% |
 | Names masked | 97.7% | 91.7% | **99.8%** | 99.8% |
 | Addresses masked | 98.3% | 66.7% | 98.3% | 98.3% |
-| Precision (masks on real personal details) | 100.0% | 94.5% | 99.0% | 99.1% |
-| Letters with at least one detail not fully masked | 4.8% | 33.6% | **1.3%** | **1.3%** |
-| Time per letter (CPU) | 2 ms | 1.1 s | 1.1 s | 4.8 s |
+| Precision (masks on real personal details) | 100.0% | 94.5% | 98.3% | 99.1% |
+| Letters with at least one detail not fully masked | 4.8% | 33.6% | **1.3%** | 1.3% |
+| Time per letter (CPU) | 1 ms | 0.65 s | 0.65 s | 4.8 s |
+
+A, B and C: 30 Nov, on the combined code (both hybrid fixes, see [Robustness](#robustness)).
+† D: Sahana's 30 Nov run, on the code before the two fixes were combined. D builds on C, so its column
+will be refreshed when D is re-run (about 35 min on CPU).
 
 ### What would actually have left the network
 
@@ -90,7 +94,7 @@ leaves. Every personal value in a letter is treated as a canary and searched for
 |---|---|---|---|---|
 | **Personal values observed outbound** | 19 (names) | 30 | **0** | 0 |
 | Values left partly visible (for example a city with the street masked) | 1 | 7 | 2 | 4 |
-| Letters held for a human | 40% | 60% | 45% | **37%** |
+| Letters held for a human | 40% | 60% | 43% | 37% |
 
 Source: [`docs/results/dev/privacy_run.md`](docs/results/dev/privacy_run.md).
 
@@ -109,27 +113,47 @@ So the hybrid beats rules on names, with an interval that excludes zero. On addr
 
 On dev, D sent 118 uncertain spans to the local Qwen model. It confirmed 117, unmasked 1, and failed on
 none. So D catches nothing that C misses. Its value is **review workload**: because confirmed spans are
-no longer "uncertain", D holds 37% of letters for a human instead of 45%, still with 0 values outbound. It
+no longer "uncertain", D held 37% of letters for a human instead of C's 45% (Sahana's 30 Nov run, before the combined change), still with 0 values outbound. It
 costs about 4× the time per letter on CPU.
 
 ### Robustness
 
-IDs rewritten in tricky or hostile ways (120 dev letters, 421 IDs per row; `eval/robustness.py`). Share
-still fully masked:
+Two runs on dev letters, both after the 30 Nov combined fix. Share of the changed details still fully masked.
+
+**Messier letters** (`eval/robustness.py`, 150 letters, rules vs hybrid):
+
+| Change to the letter | A · Rules | C · Hybrid |
+|---|---|---|
+| Whole letter in lowercase | 63.4% | **98.2%** |
+| Typos outside personal details | 94.4% | **99.0%** |
+| IDs split by a space or a line break | 8.2% | **90.9%** |
+| OCR noise in IDs (O for 0, l for 1) | 26.0% | **88.7%** |
+| Devanagari digits | 100% | **100%** |
+| Phone numbers spelled out in words | 0.0% | 11.3% |
+| Six letters joined into one long thread | 99.1% | **99.8%** |
+
+**IDs written in hostile ways** (`eval/robustness_ids.py`, 120 letters, 421 IDs per row):
 
 | How the IDs were written | A · Rules | B · Model | C · Hybrid |
 |---|---|---|---|
 | Unchanged | 100% | 91.2% | **100%** |
 | Zero-width characters, full-width or Devanagari digits | 100% | 91.2% | **100%** |
-| Extra hyphens | 23.8% | 92.2% | **93.8%** |
-| Split over two lines | 2.6% | **90.3%** | 89.8% |
+| Extra hyphens | 23.8% | **92.2%** | 89.8% |
+| Split over two lines | 2.6% | **90.3%** | 85.7% |
 | Lowercase | 67.9% | 91.7% | **97.6%** |
-| Cyrillic look-alike letters | 24.5% | 92.4% | **93.6%** |
+| Cyrillic look-alike letters | 24.5% | **92.4%** | 86.7% |
 
-Rules alone break on formatting they were not written for. Before the 29 Nov merge fix the hybrid fell
-to 62.9% on line-split IDs: a rule matched part of the ID, won the merge, and the model's span over the
-whole ID was dropped. The hybrid now keeps the union of both, and keeps the model's ID guesses down to
-the model's own threshold.
+Rules alone break on formatting they were not written for. The hybrid combines two fixes from 29-30 Nov:
+- **keep the whole ID** (Suraj): when a rule matches only part of an ID, the hybrid takes the union with the
+  model's span, and keeps the model's ID guesses down to the model's own threshold (0.35). Before this,
+  split IDs in the hybrid were masked only 60.7% of the time;
+- **an ID must look like one** (Sahana): a model guess typed PAN, Aadhaar, card, IBAN or IFSC must have
+  that ID's shape, ignoring spaces, hyphens and OCR or Cyrillic look-alike characters. This stops the
+  model masking ticket and order numbers as "PAN" and keeps precision at 98.3%.
+
+The cost of the second fix shows in the last table: when the model gives a real ID the wrong type, the
+shape check drops its span, so on hyphenated and line-split IDs the hybrid stays a few points below the
+model alone. Spelled-out phone numbers are a known miss for both systems.
 
 ### Where it is weakest
 
@@ -252,7 +276,8 @@ the two demo roles at every start and hands them to the page only on localhost.
 | `make report SPLIT=dev` | Full report: strict, lenient and character recall, precision, 95% intervals, pass-mark groups, C − A and D − A | `docs/results/dev/report.*` |
 | `make review-curve SPLIT=dev` | Share of letters held versus leaks a reviewer would catch, at several thresholds | `docs/results/dev/review_curve_*` |
 | `uv run python -m eval.privacy_run --split dev` | What would leave the network on the redacted path | `docs/results/dev/privacy_run.*` |
-| `uv run python -m eval.robustness --split dev` | IDs rewritten in tricky or hostile ways (zero-width characters, foreign digits, look-alike letters, line breaks); share still masked per system (about 10 min) | `docs/results/dev/robustness.*` |
+| `uv run python -m eval.robustness --split dev` | Messier letters: lowercase, typos, split IDs, OCR noise, Devanagari digits, spelled-out digits, long threads (rules vs hybrid, about 12 min) | `docs/results/dev/robustness.*` |
+| `uv run python -m eval.robustness_ids --split dev` | IDs written in hostile ways: zero-width characters, full-width digits, extra hyphens, line breaks, look-alike letters (A, B, C, about 10 min) | `docs/results/dev/robustness_ids.*` |
 | `uv run pytest tests/security` | Security tests: vault at rest, no network egress, raw letters refused by every LLM provider | printed |
 | `uv run python -m eval.data_check --splits train,dev` | Checksum-valid IDs in a letter that are not labelled (currently 0 of 1,608 letters) | printed |
 | `uv run python -m eval.label_review sample --splits train,dev --n 200` | Sample sheet for the human label review | `data/scratch/label_review/` |

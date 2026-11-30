@@ -17,7 +17,7 @@ external LLM, and does it beat plain rules?
   87.9% for the model alone.
 - **Rules alone look excellent only on the wording they were written for:** 99.1% on dev, 68.7% on test.
 - **With the safety net, nothing leaked on dev:** C plus the outbound check plus the human-review hold sent
-  **0 personal values** out across 396 dev letters. The cost is reviewer time: about 42% of letters are held.
+  **0 personal values** out across 396 dev letters. The cost is reviewer time: about 43% of letters are held.
 - **Not ready for real data yet.** Hindi in Devanagari is the weak spot, and all numbers are synthetic.
 
 Details: [README → Results](../README.md#results), [findings.md](findings.md), [security.md](security.md).
@@ -57,6 +57,7 @@ uv run python -m evaluation.run --split dev --systems ABC     # about 15 min on 
 make report SPLIT=dev
 uv run python -m eval.privacy_run --split dev --systems A,B,C
 uv run python -m eval.robustness --split dev
+uv run python -m eval.robustness_ids --split dev
 ```
 
 Compare `docs/results/dev_results.md` with the committed file. The dataset hash must match
@@ -69,7 +70,7 @@ Compare `docs/results/dev_results.md` with the committed file. The dataset hash 
 | Local LLM (Ollama, Qwen3.5-4B) by default; Gemini opt-in only | Gemini's free tier hit quota (429) and overload (503) errors. Of the local models tried, qwen3.5:4b was the only one that answered in the letter's language and as the bank |
 | Detector model GLiNER multi-PII (Apache-2.0, CPU) | Multilingual, zero-shot PII labels, about 0.5-0.7 s per letter on CPU |
 | Sealed test-only templates instead of LLM paraphrasing | Measures unseen wording. The rules scored 99% on their own templates |
-| Hybrid keeps the union of overlapping ID spans and model ID guesses down to 0.35 (29 Nov) | Rules matching only part of an ID left the rest visible (robustness run). Cost: dev precision 98.1% → 96.8% |
+| Hybrid combines two fixes (30 Nov): keep the whole ID when a rule matches part of it (union, model ID guesses down to 0.35), and a model ID guess must have the ID's shape | The first raised split IDs from 60.7% to 90.9% masked; the second stops ticket and order numbers being masked as PAN. Dev precision 98.3%; `model_id_min_score` 0.60 → 0.35 in `configs/thresholds.yaml` still to be agreed before G2 sign-off |
 | Vault: encrypted SQLite file (Docker volume), not Postgres | Simple, persistent, encrypted per request. Postgres remains the production design |
 | Fail closed everywhere | No vault key, no start; a shape-only ID is still masked; an unsure letter is held; any visible ID in the prompt blocks the call |
 
@@ -89,7 +90,7 @@ The full decision log is in [`TRACKER.md`](../TRACKER.md).
 
 - Synthetic data only. Real letters need validation in a client-controlled environment.
 - Hindi in Devanagari: about 10% of dev Hindi letters still have a detail not fully masked.
-- The review hold costs reviewer time (about 42% of letters held for C on dev).
+- The review hold costs reviewer time (about 43% of letters held for C on dev).
 - The review queue and the restore audit are in memory and reset on restart. The vault persists.
 - CPU only: an LLM reply takes 20-90 s. System D takes about 5 s per letter.
 - Placeholders are reversible, so the vault is still personal data under GDPR and the DPDP Act. It is a

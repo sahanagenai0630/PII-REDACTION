@@ -189,10 +189,14 @@ export function Results() {
         />
         <Finding
           icon="inbox"
-          value={(heldShare("D") ?? 0) * 100}
+          value={(heldShare("D") ?? heldShare("C") ?? 0) * 100}
           format={(x) => `${Math.round(x)}%`}
           title="of letters need a person to check"
-          text={`With the local double-check, down from ${pct(heldShare("C"), 0)} for the hybrid. Nothing uncertain is sent.`}
+          text={
+            heldShare("D") !== undefined
+              ? `With the local double-check, down from ${pct(heldShare("C"), 0)} for the hybrid. Nothing uncertain is sent.`
+              : "With the hybrid. Nothing uncertain is sent. The local double-check (D) lowers this; it is not in this run."
+          }
           tone="blue"
           delay={140}
         />

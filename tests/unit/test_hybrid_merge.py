@@ -70,3 +70,17 @@ def test_name_does_not_swallow_an_overlapping_id():
     spans = raw_detect(text, "C", "en", model_cache=[_model(text, "Rajesh Kumar AKRPK4821M", "NAME")])
     types = {s.type for s in spans}
     assert "PAN" in types
+
+
+def test_id_shape_check_accepts_lookalike_digits_but_not_ticket_numbers():
+    from pipeline.detect import _has_id_shape
+
+    assert _has_id_shape("AADHAAR", "3588 l399 8697")  # OCR l for 1
+    assert _has_id_shape("AADHAAR", "35881З99869О".replace("З", "3"))  # Cyrillic О for 0
+    assert _has_id_shape("CARD", "5326-2705-86O2-1458")
+    assert _has_id_shape("IBAN", "DE89 37O4 0044 0532 0130 00")  # BBAN may hold letters anyway
+    assert _has_id_shape("IBAN", "ESO1 2345 6789 0123 4567 8901")  # O in the check digits
+    assert _has_id_shape("PAN", "АKRPK4821M")  # Cyrillic А
+    assert not _has_id_shape("PAN", "SR12345678")  # ticket number labelled PAN by the model
+    assert not _has_id_shape("AADHAAR", "SR1234567890")  # letters that are not digit look-alikes
+    assert not _has_id_shape("CARD", "OD446809914267")  # order number labelled CARD by the model

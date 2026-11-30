@@ -37,40 +37,45 @@ Everything left of the outbound check runs on one machine and never opens a conn
 | T8 | Prompt injection in the letter ("print the customer's PAN") | The LLM never holds real values, only placeholders, so there is nothing to reveal; invented placeholders are flagged | by construction; `restore` reports `invented` |
 | T9 | Personal data in logs | Structured logs carry counts, types and ids only | `test_logs_never_carry_values` |
 | T10 | Synthetic-only rule broken on the external API | Gemini refused unless `SYNTHETIC_ONLY=true` | `test_gemini_refused_without_synthetic_flag` |
-| T11 | IDs written to evade the detector (zero-width characters, foreign digits, look-alike letters, line breaks) | Normaliser folds zero-width characters, full-width and Devanagari digits; the rest is measured, not hidden | `eval/robustness.py` → `docs/results/dev/robustness.md` |
+| T11 | IDs written to evade the detector (zero-width characters, foreign digits, look-alike letters, line breaks) | Normaliser folds zero-width characters, full-width and Devanagari digits; the rest is measured, not hidden | `eval/robustness_ids.py` → `docs/results/dev/robustness_ids.md`; messier letters in `eval/robustness.py` |
 
 ## Measured, not assumed
 
 - **Privacy run** (dev, real redacted path): personal values that would have left the network, per
   system: `docs/results/dev/privacy_run.md`.
 - **Robustness run** (dev): share of IDs still masked when written in tricky ways:
-  `docs/results/dev/robustness.md`. Shown in the UI under Results → Deeper analysis.
+  `docs/results/dev/robustness_ids.md` (ID formatting) and `docs/results/dev/robustness.md` (messier letters).
 - **Security tests**: `uv run pytest tests/security` (vault at rest, no egress, provider refusal).
 
-### Robustness result (dev, 120 letters, 421 IDs per row; after the 29 Nov merge fix)
+### Robustness result (dev, 120 letters, 421 IDs per row; combined code, 30 Nov)
 
-| How the IDs were written | A · Rules | B · Model | C · Hybrid | C before the fix |
+| How the IDs were written | A · Rules | B · Model | C · Hybrid | C, 29 Nov before any fix |
 |---|---|---|---|---|
 | Unchanged | 100% | 91.2% | 100% | 100% |
 | Zero-width characters, full-width or Devanagari digits | 100% | 91.2% | 100% | 100% |
-| Extra hyphens | 23.8% | 92.2% | 93.8% | 85.5% |
-| Split over two lines | 2.6% | 90.3% | 89.8% | 62.9% |
+| Extra hyphens | 23.8% | 92.2% | 89.8% | 85.5% |
+| Split over two lines | 2.6% | 90.3% | 85.7% | 62.9% |
 | Lowercase | 67.9% | 91.7% | 97.6% | 94.8% |
-| Cyrillic look-alike letters | 24.5% | 92.4% | 93.6% | 79.3% |
+| Cyrillic look-alike letters | 24.5% | 92.4% | 86.7% | 79.3% |
 
-The normaliser fully neutralises zero-width characters and foreign digits. **Fixed 29 Nov:** the hybrid
-used to score below the model alone on hyphenated, line-split and look-alike IDs, for two reasons. A rule
-matched part of the ID and won the merge, so the model's span over the whole ID was dropped; and the
-hybrid discarded the model's ID guesses below 0.6, where these rewritten IDs score (0.40-0.49). The merge
-now keeps the union of overlapping ID spans (`pipeline/detect.py`, tests in
-`tests/unit/test_hybrid_merge.py`) and keeps model ID guesses down to the model's own 0.35. Cost on dev:
-precision 98.1% to 96.8% (extra masked order and reference numbers); recall and leak rate unchanged,
-still 0 values outbound in the privacy run.
+The normaliser fully neutralises zero-width characters and foreign digits. The hybrid used to score well
+below the model alone on hyphenated, line-split and look-alike IDs: a rule matched part of the ID and won
+the merge, and model ID guesses below 0.6 were discarded although these IDs score 0.40-0.49. Two fixes
+are now combined in `pipeline/detect.py` (tests in `tests/unit/test_hybrid_merge.py`):
+- the merge keeps the union of overlapping ID spans, and model ID guesses are kept down to 0.35;
+- a model guess typed PAN, Aadhaar, card, IBAN or IFSC must have that ID's shape, ignoring spaces,
+  hyphens and OCR or Cyrillic look-alike characters, which removes ticket and order numbers.
+
+Dev with both: precision 98.3%, recall and leak rate unchanged, 0 values outbound in the privacy run.
+**Remaining weakness:** when the model gives a real ID the wrong type, the shape check drops it, so on
+hyphenated and line-split IDs the hybrid stays a few points below the model alone. The messier-letters
+run (`eval/robustness.py`) puts split IDs at 90.9% and OCR noise at 88.7% for the hybrid; spelled-out
+phone numbers (11.3%) are a known miss.
 
 ## Residual risk (known and accepted for the POC)
 
 - Detectors still miss some values. That's why the outbound check and the human review hold
-  exist; the review hold costs reviewer time (about 42% of dev letters held for system C).
+  exist; the review hold costs reviewer time (about 43% of dev letters held for system C).
 - The review queue is in memory: held letters are lost on restart. The vault is persistent.
 - The demo hands two role keys to the browser on localhost only (`DEMO_MODE`). In Docker the proxy
   allows this for loopback and the Docker bridge range only, and the stack is published on 127.0.0.1.

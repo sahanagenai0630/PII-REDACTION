@@ -194,9 +194,23 @@ _ID_SHAPES: dict[str, re.Pattern[str]] = {
 _LOOKALIKE = str.maketrans("АВЕКМНОРСТХаеорсухіІ", "ABEKMHOPCTXaeopcyxiI")
 
 
+# OCR and look-alike characters standing in for digits (O for 0, l for 1 ...), as the PAN shape already allows.
+# Applied to the all-digit shapes, and to an IBAN's two check digits only (its country code is letters).
+_DIGIT_LOOKALIKE = str.maketrans("OolIiSsB", "00111558")  # not D: "OD…" order numbers must not pass
+
+
 def _has_id_shape(etype: str, text: str) -> bool:
     shape = _ID_SHAPES.get(etype)
-    return shape is None or shape.fullmatch(re.sub(r"[\s\-]", "", text).translate(_LOOKALIKE)) is not None
+    if shape is None:
+        return True
+    compact = re.sub(r"[\s\-]", "", text).translate(_LOOKALIKE)
+    if shape.fullmatch(compact):
+        return True
+    if etype in ("AADHAAR", "CARD"):
+        return shape.fullmatch(compact.translate(_DIGIT_LOOKALIKE)) is not None
+    if etype == "IBAN":
+        return shape.fullmatch(compact[:2] + compact[2:4].translate(_DIGIT_LOOKALIKE) + compact[4:]) is not None
+    return False
 
 
 def _is_noise_name(text: str) -> bool:
