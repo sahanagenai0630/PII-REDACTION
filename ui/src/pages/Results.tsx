@@ -159,7 +159,7 @@ export function Results() {
           <span className={styles.label}>What we found</span>
           <p>
             <span className={styles.yes}>
-              <Icon name="check" size={16} /> Yes, on our test letters.
+              <Icon name="check" size={16} /> Yes, on our practice letters.
             </span>{" "}
             The hybrid hid {pct(C?.overall.must_mask_recall)} of personal details and {leaksC === 0 ? "none" : leaksC} reached the AI. Rules alone let{" "}
             {leaksA ?? "some"} names through.
