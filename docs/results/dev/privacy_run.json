@@ -33,9 +33,9 @@
  {
   "system": "C",
   "letters": 396,
-  "held": 173,
+  "held": 178,
   "blocked": 0,
-  "sent": 223,
+  "sent": 218,
   "sent_with_leak": 0,
   "values_outbound": 0,
   "partly_visible": 2,
@@ -45,9 +45,9 @@
  {
   "system": "D",
   "letters": 396,
-  "held": 136,
+  "held": 146,
   "blocked": 0,
-  "sent": 260,
+  "sent": 250,
   "sent_with_leak": 0,
   "values_outbound": 0,
   "partly_visible": 4,

@@ -301,7 +301,7 @@
      "docs": 80
     }
    },
-   "latency_ms_per_letter": 1.904678023584902,
+   "latency_ms_per_letter": 1.4346313128227866,
    "misses": [
     {
      "doc_id": "d000117",
@@ -754,7 +754,7 @@
      "docs": 80
     }
    },
-   "latency_ms_per_letter": 1095.5410853470441,
+   "latency_ms_per_letter": 950.4943669199205,
    "misses": [
     {
      "doc_id": "d000017",
@@ -943,8 +943,8 @@
     ],
     "must_mask_recall": 0.997979797979798,
     "char_recall": 0.9994953176694892,
-    "precision": 0.9806094182825484,
-    "predicted_spans": 2527,
+    "precision": 0.9904076738609112,
+    "predicted_spans": 2502,
     "doc_leak_rate": 0.012626262626262626,
     "hard_case_masked_recall": 0.9960513326752222
    },
@@ -1129,7 +1129,7 @@
      "strict_recall": 1.0,
      "char_recall": 1.0,
      "low_confidence": false,
-     "precision": 0.7807017543859649
+     "precision": 1.0
     },
     "PHONE_EU": {
      "n": 128,
@@ -1228,7 +1228,7 @@
      "docs": 80
     }
    },
-   "latency_ms_per_letter": 1096.9186025204824,
+   "latency_ms_per_letter": 951.9128512626842,
    "misses": [
     {
      "doc_id": "d000523",
@@ -1277,8 +1277,8 @@
     ],
     "must_mask_recall": 0.997979797979798,
     "char_recall": 0.9994953176694892,
-    "precision": 0.9809976247030879,
-    "predicted_spans": 2526,
+    "precision": 0.9908036785285885,
+    "predicted_spans": 2501,
     "doc_leak_rate": 0.012626262626262626,
     "hard_case_masked_recall": 0.9960513326752222
    },
@@ -1463,7 +1463,7 @@
      "strict_recall": 1.0,
      "char_recall": 1.0,
      "low_confidence": false,
-     "precision": 0.7807017543859649
+     "precision": 1.0
     },
     "PHONE_EU": {
      "n": 128,
@@ -1562,7 +1562,7 @@
      "docs": 80
     }
    },
-   "latency_ms_per_letter": 4476.548787363984,
+   "latency_ms_per_letter": 3835.1297108582166,
    "misses": [
     {
      "doc_id": "d000523",
