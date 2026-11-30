@@ -289,3 +289,13 @@ def test_account_cue_before_an_aadhaar_or_card_shape_masks_the_whole_number_as_a
     red = redact(text, spans)
     assert "[ACCT_1]" in red.redacted_text
     assert not re.search(r"\d{3}", red.redacted_text)  # no digits left behind
+
+
+def test_hybrid_drops_model_ids_without_the_id_shape() -> None:
+    from pipeline.detect import _has_id_shape
+
+    assert not _has_id_shape("PAN", "SR12345678")  # ticket number the model called a PAN
+    assert not _has_id_shape("PAN", "123456789012")  # transaction number the model called a PAN
+    assert _has_id_shape("PAN", "AKRPK4821M") and _has_id_shape("PAN", "AKRPK4O21M")  # OCR O for 0
+    assert _has_id_shape("AADHAAR", "3588 1399 8697") and not _has_id_shape("AADHAAR", "3588 1399")
+    assert _has_id_shape("NAME", "anything")  # types without a fixed format are not checked

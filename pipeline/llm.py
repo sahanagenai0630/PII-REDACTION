@@ -283,9 +283,38 @@ def complete(task: str, redacted_text: str, provider: str | None = None) -> tupl
     """
     prompt = build_prompt(task, redacted_text)
     egress_guard(prompt)
+    return _dispatch(task, prompt, redacted_text, provider)
+
+
+class BaselineRefused(RuntimeError):
+    """The unredacted baseline was asked for outside its rules (CLAUDE.md hard rule 6)."""
+
+
+BASELINE_CALLS = 0  # counted and reported on their own line, never as a leak
+
+
+def complete_baseline(task: str, original_text: str, canaries: frozenset[str], *, eval_run: bool) -> tuple[str, str]:
+    """`baseline_unredacted` mode: the ORIGINAL synthetic letter, for the round-trip utility comparison only.
+
+    Allowed only with SYNTHETIC_ONLY=true and only from an evaluation run. It skips the ID re-scan (the
+    whole point is to send the unredacted text) but still refuses any letter that contains a canary
+    value. Callers exclude canary letters; this is the second line of defence.
+    """
+    global BASELINE_CALLS
+    if not eval_run:
+        raise BaselineRefused("baseline mode is for evaluation runs only")
+    if not synthetic_only():
+        raise BaselineRefused("baseline mode needs SYNTHETIC_ONLY=true")
+    if any(c and c in original_text for c in canaries):
+        raise BaselineRefused("letter contains a canary value")
+    BASELINE_CALLS += 1
+    return _dispatch(task, build_prompt(task, original_text), original_text, None)
+
+
+def _dispatch(task: str, prompt: str, letter: str, provider: str | None) -> tuple[str, str]:
     provider = choose_provider() if provider in (None, "auto") else provider
     if provider == "stub":
-        return _stub(task, redacted_text), "stub (offline)"
+        return _stub(task, letter), "stub (offline)"
     if provider == "ollama":
         return _ollama(prompt)
     if provider in ("llamacpp", "local"):

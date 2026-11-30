@@ -8,6 +8,7 @@ C  hybrid: rules for structured IDs, model for names/addresses/DOB, merged;
 
 from __future__ import annotations
 
+import re
 import time
 
 from contracts.entities import MASKED, EntityType
@@ -104,6 +105,23 @@ NOT_A_NAME = {
 }
 MODEL_ID_MIN_SCORE = 0.6  # model-only structured IDs need more confidence in the hybrid (decoy reference numbers)
 
+# In the hybrid, a model span typed as an ID with a fixed format must have that format (ignoring spaces
+# and hyphens; PAN allows OCR look-alikes). The model labels ticket numbers ("SR12345678") and 12-digit
+# transaction numbers as "PAN" (dev review, 30 Nov). Real IDs of these types are found by the rules,
+# which also catch shape-only and OCR-noisy forms, so this only removes false alarms.
+_ID_SHAPES: dict[str, re.Pattern[str]] = {
+    "PAN": re.compile(r"[A-Za-z]{5}[0-9OolISB]{4}[A-Za-z]"),
+    "AADHAAR": re.compile(r"[0-9]{12}"),
+    "CARD": re.compile(r"[0-9]{13,19}"),
+    "IBAN": re.compile(r"[A-Za-z]{2}[0-9]{2}[A-Za-z0-9]{11,30}"),
+    "IFSC": re.compile(r"[A-Za-z]{4}0[A-Za-z0-9]{6}"),
+}
+
+
+def _has_id_shape(etype: str, text: str) -> bool:
+    shape = _ID_SHAPES.get(etype)
+    return shape is None or shape.fullmatch(re.sub(r"[\s\-]", "", text)) is not None
+
 
 def _is_noise_name(text: str) -> bool:
     if len(text.strip()) < 3 or "\n" in text:
@@ -131,6 +149,8 @@ def raw_detect(text: str, system: str, lang: str = "en", model_cache: list[RawSp
             continue
         if s.type not in CONTEXT_TYPES and s.type not in ("EMAIL", "UPI"):
             if not any(c.isdigit() for c in frag) or s.score < MODEL_ID_MIN_SCORE:
+                continue
+            if not _has_id_shape(s.type, frag):
                 continue
         kept.append(s)
     model_spans = kept
