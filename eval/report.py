@@ -155,6 +155,28 @@ def _metric_table(r: Report, metric: str, lang: str, types: Sequence[str], with_
     return _table(["type", "n", *r.columns], rows)
 
 
+def _f1(r: Report, system: str, key: Key, kind: str) -> str:
+    """F1 from the point estimates of recall and precision (secondary measure in the dev spec)."""
+    if system not in r.systems:
+        return "not run" if system in r.missing else "-"
+    rec = r.boot.cell(system, key, f"recall_{kind}").value
+    prec = r.boot.cell(system, key, f"precision_{kind}").value
+    if rec is None or prec is None or rec + prec == 0:
+        return "-"
+    return f"{100 * 2 * rec * prec / (rec + prec):.1f}"
+
+
+def _f1_table(r: Report, kind: str) -> list[str]:
+    rows: list[list[str]] = []
+    for t in MUST_TYPES:
+        key = (t, ALL)
+        if _has_any(r, key):
+            rows.append([t, _n_cell(_n_gold(r, key))] + [_f1(r, s, key, kind) for s in r.columns])
+    key = (ALL, ALL)
+    rows.append(["**all must-mask types**", _n_cell(_n_gold(r, key))] + [_f1(r, s, key, kind) for s in r.columns])
+    return _table(["type", "n", *r.columns], rows)
+
+
 def _sys_cell(r: Report, system: str, key: Key, metric: str) -> str:
     if system not in r.systems:
         return "not run" if system in r.missing else "-"
@@ -189,6 +211,14 @@ def to_markdown(r: Report) -> str:
             out += _metric_table(r, metric, lang, MUST_TYPES, with_all=True)
         out.append("")
         sec += 1
+
+    out += [f"## {sec}. F1 (secondary measure), all languages", ""]
+    out += ["F1 combines recall and precision (their harmonic mean), from the point estimates above.", ""]
+    for kind in ("strict", "lenient"):
+        out += [f"### {kind.capitalize()} match", ""]
+        out += _f1_table(r, kind)
+        out.append("")
+    sec += 1
 
     out += [f"## {sec}. Pass-mark groups ({pass_marks.STATUS} marks)", ""]
     out += [

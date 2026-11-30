@@ -8,7 +8,7 @@
 - n = gold entities in the row. † = fewer than 50: low confidence, read with care.
 - Hindi (hi) and Hinglish (hi-Latn) are always separate rows. No single average is reported without its per-type and per-language rows.
 - Pass marks: **proposed** (frozen at G2).
-- Code version: e8e4019+uncommitted changes.
+- Code version: 1bbd84c+uncommitted changes.
 
 ## 1. Recall, strict match (same start, end and type)
 
@@ -685,7 +685,59 @@
 | CLAIM_NO | 24† | 100.0 (100.0–100.0) | 48.8 (36.1–61.1) | 58.5 (45.8–71.9) | 60.0 (47.6–73.0) |
 | **all must-mask types** | 410 | 100.0 (100.0–100.0) | 90.5 (88.0–92.8) | 95.8 (93.8–97.6) | 96.0 (94.1–97.7) |
 
-## 6. Pass-mark groups (proposed marks)
+## 6. F1 (secondary measure), all languages
+
+F1 combines recall and precision (their harmonic mean), from the point estimates above.
+
+### Strict match
+
+| type | n | A | B | C | D |
+|---|---|---|---|---|---|
+| NAME | 823 | 97.5 | 92.6 | 98.1 | 98.1 |
+| ADDRESS | 177 | 93.3 | 77.1 | 93.0 | 93.0 |
+| DOB | 91 | 100.0 | 99.5 | 99.5 | 99.5 |
+| PAN | 89 | 100.0 | 73.5 | 100.0 | 100.0 |
+| AADHAAR | 61 | 100.0 | 85.9 | 100.0 | 100.0 |
+| IFSC | 43† | 100.0 | 100.0 | 100.0 | 100.0 |
+| PHONE_IN | 120 | 100.0 | 83.1 | 100.0 | 100.0 |
+| UPI | 35† | 100.0 | 21.8 | 100.0 | 100.0 |
+| IBAN | 96 | 100.0 | 73.4 | 100.0 | 100.0 |
+| DE_TAXID | 21† | 100.0 | 97.7 | 100.0 | 100.0 |
+| FR_NIR | 29† | 100.0 | 34.8 | 100.0 | 100.0 |
+| ES_DNI | 34† | 100.0 | 83.6 | 100.0 | 100.0 |
+| PHONE_EU | 128 | 100.0 | 94.4 | 100.0 | 100.0 |
+| CARD | 123 | 100.0 | 89.5 | 100.0 | 100.0 |
+| EMAIL | 144 | 100.0 | 91.4 | 100.0 | 100.0 |
+| ACCOUNT_NO | 194 | 85.6 | 77.2 | 85.6 | 85.6 |
+| POLICY_NO | 166 | 100.0 | 93.5 | 100.0 | 100.0 |
+| CLAIM_NO | 101 | 100.0 | 68.5 | 91.0 | 91.4 |
+| **all must-mask types** | 2475 | 97.5 | 86.1 | 97.3 | 97.3 |
+
+### Lenient match
+
+| type | n | A | B | C | D |
+|---|---|---|---|---|---|
+| NAME | 823 | 99.0 | 93.4 | 99.8 | 99.8 |
+| ADDRESS | 177 | 100.0 | 84.3 | 100.0 | 100.0 |
+| DOB | 91 | 100.0 | 99.5 | 99.5 | 99.5 |
+| PAN | 89 | 100.0 | 73.5 | 100.0 | 100.0 |
+| AADHAAR | 61 | 100.0 | 85.9 | 100.0 | 100.0 |
+| IFSC | 43† | 100.0 | 100.0 | 100.0 | 100.0 |
+| PHONE_IN | 120 | 100.0 | 84.1 | 100.0 | 100.0 |
+| UPI | 35† | 100.0 | 61.8 | 100.0 | 100.0 |
+| IBAN | 96 | 100.0 | 73.4 | 100.0 | 100.0 |
+| DE_TAXID | 21† | 100.0 | 97.7 | 100.0 | 100.0 |
+| FR_NIR | 29† | 100.0 | 73.9 | 100.0 | 100.0 |
+| ES_DNI | 34† | 100.0 | 98.5 | 100.0 | 100.0 |
+| PHONE_EU | 128 | 100.0 | 94.4 | 100.0 | 100.0 |
+| CARD | 123 | 100.0 | 89.5 | 100.0 | 100.0 |
+| EMAIL | 144 | 100.0 | 94.0 | 100.0 | 100.0 |
+| ACCOUNT_NO | 194 | 100.0 | 78.7 | 100.0 | 100.0 |
+| POLICY_NO | 166 | 100.0 | 93.5 | 100.0 | 100.0 |
+| CLAIM_NO | 101 | 100.0 | 68.5 | 91.0 | 91.4 |
+| **all must-mask types** | 2475 | 99.7 | 88.2 | 99.5 | 99.5 |
+
+## 7. Pass-mark groups (proposed marks)
 
 Checked against strict recall and against character recall, because which one the marks apply to is still open with the leads (D3). 'yes' means the point estimate meets the mark; the interval shows how sure that is.
 
@@ -733,7 +785,7 @@ Checked against strict recall and against character recall, because which one th
 | address | 177 | 88.0 (also 90.0) | 93.8 (90.3–97.0) | yes; vs 90.0: yes | 99.8 (99.6–100.0) | yes | 80.0 | 92.2 (87.6–96.4) | yes |
 | **overall (micro)** | 2475 | reported | 97.9 (97.3–98.4) |  | 99.9 (99.9–100.0) |  | 85.0 | 96.8 (96.2–97.6) | yes |
 
-## 7. Hybrid versus rules on NAME and ADDRESS
+## 8. Hybrid versus rules on NAME and ADDRESS
 
 Difference in percentage points, paired bootstrap over the same letters. The proposed mark: C or D beats A on NAME and ADDRESS with the interval excluding 0.
 
@@ -748,7 +800,7 @@ Difference in percentage points, paired bootstrap over the same letters. The pro
 | D − A | ADDRESS | strict recall | +0.0 | +0.0 to +0.0 | **no** |
 | D − A | ADDRESS | char recall | +0.3 | +0.0 to +0.8 | **no** |
 
-## 8. Document leak rate and false masking
+## 9. Document leak rate and false masking
 
 Leak rate: share of letters with at least one must-mask detail not fully covered. False masking: masked characters outside every gold span, over all non-personal characters. n = letters.
 
@@ -776,7 +828,7 @@ Leak rate: share of letters with at least one must-mask detail not fully covered
 | fr | 58 | 0.2 (0.1–0.4) | 2.3 (1.3–3.4) | 0.3 (0.1–0.6) | 0.3 (0.1–0.6) |
 | es | 61 | 0.0 (0.0–0.0) | 2.7 (1.9–3.5) | 1.6 (0.9–2.3) | 1.5 (0.8–2.2) |
 
-## 9. Shape-only masks (rule masked the shape, checksum failed)
+## 10. Shape-only masks (rule masked the shape, checksum failed)
 
 Count and share of that row's predicted spans. These count in precision like any other prediction.
 
