@@ -16,8 +16,8 @@
   "A_changed": 0.6339581036383682,
   "details": 907,
   "changed_details": 907,
-  "C_all": 0.9592061742006616,
-  "C_changed": 0.9592061742006616
+  "C_all": 0.9823594266813671,
+  "C_changed": 0.9823594266813671
  },
  {
   "perturbation": "typos",
@@ -26,8 +26,8 @@
   "A_changed": 0.9437706725468578,
   "details": 907,
   "changed_details": 907,
-  "C_all": 0.9889746416758545,
-  "C_changed": 0.9889746416758545
+  "C_all": 0.9933847850055126,
+  "C_changed": 0.9933847850055126
  },
  {
   "perturbation": "split_ids",
@@ -36,8 +36,8 @@
   "A_changed": 0.0815347721822542,
   "details": 907,
   "changed_details": 417,
-  "C_all": 0.8180815876515987,
-  "C_changed": 0.6067146282973621
+  "C_all": 0.9669239250275634,
+  "C_changed": 0.9304556354916067
  },
  {
   "perturbation": "ocr_noise",
@@ -46,8 +46,8 @@
   "A_changed": 0.26,
   "details": 907,
   "changed_details": 300,
-  "C_all": 0.8533627342888643,
-  "C_changed": 0.5633333333333334
+  "C_all": 0.9812568908489526,
+  "C_changed": 0.95
  },
  {
   "perturbation": "devanagari_digits",

@@ -76,9 +76,9 @@ i7-8665U, 8 threads, no GPU). Each number has a 95% confidence interval in
 | **Personal details masked** | 99.1% | 89.8% | **99.8%** | **99.8%** |
 | Names masked | 97.7% | 91.7% | **99.8%** | **99.8%** |
 | Addresses masked | 98.3% | 66.7% | 98.3% | 98.3% |
-| Precision (masks on real personal details) | 100.0% | 94.5% | 99.0% | 99.1% |
+| Precision (masks on real personal details) | 100.0% | 94.5% | 96.8% | 96.8% |
 | Letters with at least one detail not fully masked | 4.8% | 33.6% | **1.3%** | **1.3%** |
-| Time per letter (CPU) | 2 ms | 1.1 s | 1.1 s | 4.8 s |
+| Time per letter (CPU, median; slowest 5% in brackets) | 1 ms | 0.7 s (1.2 s) | 0.7 s (1.4 s) | 0.8 s (26 s) |
 
 ### What would actually have left the network
 
@@ -90,7 +90,7 @@ leaves. Every personal value in a letter is treated as a canary and searched for
 |---|---|---|---|---|
 | **Personal values observed outbound** | 19 (names) | 30 | **0** | **0** |
 | Values left partly visible (for example a city with the street masked) | 1 | 7 | 2 | 4 |
-| Letters held for a human | 40% | 60% | 45% | **37%** |
+| Letters held for a human | 40% | 60% | 42% | **31%** |
 
 Source: [`docs/results/dev/privacy_run.md`](docs/results/dev/privacy_run.md).
 
@@ -107,10 +107,31 @@ So the hybrid beats rules on names, with an interval that excludes zero. On addr
 
 ### What the local LLM check (D) adds
 
-On dev, D sent 118 uncertain spans to the local Qwen model. It confirmed 117, unmasked 1, and failed on
-none. So D catches nothing that C misses. Its value is **review workload**: because confirmed spans are
-no longer "uncertain", D holds 37% of letters for a human instead of 45%, still with 0 values outbound. It
-costs about 4× the time per letter on CPU.
+D catches nothing that C misses: on dev both hide the same details and both send 0 values out. (In the
+26 Nov count, D sent 118 uncertain spans to the local Qwen model, confirmed 117, unmasked 1 and failed on
+none.) Its value is **review workload**: because confirmed spans are no longer "uncertain", D holds 31% of
+letters for a human instead of 42%. It costs several times the time per letter on CPU.
+
+### Robustness
+
+IDs rewritten in tricky or hostile ways (120 dev letters, 421 IDs per row; `eval/robustness_adversarial.py`). Share
+still fully masked:
+
+| How the IDs were written | A · Rules | B · Model | C · Hybrid |
+|---|---|---|---|
+| Unchanged | 100% | 91.2% | **100%** |
+| Zero-width characters, full-width or Devanagari digits | 100% | 91.2% | **100%** |
+| Extra hyphens | 23.8% | 92.2% | **93.8%** |
+| Split over two lines | 2.6% | **90.3%** | 89.8% |
+| Lowercase | 67.9% | 91.7% | **97.6%** |
+| Cyrillic look-alike letters | 24.5% | 92.4% | **93.6%** |
+
+Rules alone break on formatting they were not written for. Before the 29 Nov merge fix the hybrid fell
+to 62.9% on line-split IDs: a rule matched part of the ID, won the merge, and the model's span over the
+whole ID was dropped. The hybrid now keeps the union of both, and keeps the model's ID guesses down to
+the model's own threshold.
+That costs precision: the hybrid also masks some order and reference numbers (96.8%, against 98.3% with
+an ID-shape filter that was tried and dropped on 30 Nov because it lost disguised IDs; decision log).
 
 ### Where it is weakest
 
@@ -123,11 +144,11 @@ costs about 4× the time per letter on CPU.
 ### About the test split
 
 The test split (392 letters) uses sentence templates the rules were never written against. Under the
-project rules it is scored **once**, after the pass marks are frozen (30 Nov). A run was made on 26 Nov
-with an earlier version of the code, before that freeze. It suggested that rules drop sharply on unseen
-wording (about 69% of details masked) while the hybrid holds up better. That run is **provisional**: the
-leads will decide whether it counts, and the code has changed since. Its tables are in
-[`docs/results/test_results.md`](docs/results/test_results.md).
+project rules it is scored **once**, after the pass marks are frozen. A run was made on 26 Nov with an
+earlier version of the code, before that freeze; the leads agreed on 30 Nov to **set it aside**. It is kept
+as a record in [`docs/results/archive/`](docs/results/archive/test_2026-11-26_set_aside.md). The final run,
+for all four systems, goes to `docs/results/test/`. Because the team saw the 26 Nov numbers, the final run
+is not fully blind; every change since was tuned on the dev split only.
 
 ---
 
@@ -148,7 +169,7 @@ real values are put back afterwards for people allowed to see them.
 | **C · Hybrid** | Rules for structured IDs, the model for names, addresses and dates of birth, merged by priority and length | `pipeline/detect.py` |
 | **D · Hybrid + LLM check** | C, then model spans scored 0.50-0.85 go to a local Qwen3.5 model (Ollama) with 200 characters of context, thinking off, a fixed JSON schema. It can only unmask. A timeout, invalid JSON or unknown type keeps the mask | `pipeline/escalate.py` |
 | Placeholders | `[NAME_1]`, `[PAN_1]`, `[ACCT_1]`, `[PHONE_1]` … The same value gets the same placeholder. Placeholder-like text already in the letter is never reused | `pipeline/tokenise.py` |
-| Vault | Placeholder map per request, AES-256-GCM encrypted, 24 h expiry, in memory, never logged | `pipeline/vault.py` |
+| Vault | Placeholder map per request, AES-256-GCM encrypted and bound to its request id, 24 h expiry, never logged. `make demo` keeps it in an owner-only SQLite file (`data/vault/vault.db`, key in `.env.secrets`) so it survives restarts | `pipeline/vault.py` |
 | Hold | Holds a letter for a human if a model span is uncertain, something personal-looking is still visible after redaction, a Hinglish name was found with low confidence, or an ID-shaped number fails its checksum with no cue | `pipeline/hold.py` |
 | Outbound check | Re-scans the exact outgoing prompt; any identifier still visible blocks the call | `pipeline/llm.py` |
 | LLM | Local first: Ollama Qwen3.5, then llama.cpp, then an offline stub. Gemini only on request and only with `SYNTHETIC_ONLY=true` | `pipeline/llm.py` |
@@ -217,6 +238,8 @@ the two demo roles at every start and hands them to the page only on localhost.
 | `make report SPLIT=dev` | Full report: strict, lenient and character recall, precision, 95% intervals, pass-mark groups, C − A and D − A | `docs/results/dev/report.*` |
 | `make review-curve SPLIT=dev` | Share of letters held versus leaks a reviewer would catch, at several thresholds | `docs/results/dev/review_curve_*` |
 | `uv run python -m eval.privacy_run --split dev` | What would leave the network on the redacted path | `docs/results/dev/privacy_run.*` |
+| `uv run python -m eval.robustness --split dev` | IDs rewritten in tricky or hostile ways (zero-width characters, foreign digits, look-alike letters, line breaks); share still masked per system (about 10 min) | `docs/results/dev/robustness.*` |
+| `uv run pytest tests/security` | Security tests: vault at rest, no network egress, raw letters refused by every LLM provider | printed |
 | `uv run python -m eval.data_check --splits train,dev` | Checksum-valid IDs in a letter that are not labelled (currently 0 of 1,608 letters) | printed |
 | `uv run python -m eval.label_review sample --splits train,dev --n 200` | Sample sheet for the human label review | `data/scratch/label_review/` |
 
@@ -251,6 +274,11 @@ marked low confidence.
 | Only placeholders leave | The outbound check re-scans the exact prompt and blocks on any identifier, including shape-only ones |
 | Gemini only with synthetic data | Refused unless `SYNTHETIC_ONLY=true` |
 | Restore is privileged | Restore role only (403 otherwise); every restore and review action writes an audit row without values |
+| Nothing leaves the machine but the prompt | A test traps every socket during the whole redacted path and allows loopback only (`tests/security/test_no_egress.py`) |
+| Real values encrypted at rest | AES-256-GCM per request, request id as associated data, owner-only file, expiry; no key means no start (`tests/security/test_vault_at_rest.py`) |
+
+The full threat model, with each threat, its control and the test that proves it, is in
+[`docs/security.md`](docs/security.md).
 
 ---
 
@@ -357,10 +385,11 @@ scripts/        demo.py (start the product), status.py (tracker status)
 - **Drift.** New ID formats or new letter types need re-testing before anyone relies on these numbers.
 - **Dev numbers are optimistic**, because the rules were written against the same templates. The sealed
   test split is the fair measure and is still to be run under the final rules.
-- **The vault lives in memory.** The planned design is Postgres with per-value encryption and an expiry
-  job; restore and review audits are in memory too.
-- **Not built yet:** network isolation test, small-LLM-only system (B-LLM), round-trip quality study,
-  robustness sets (spelled-out digits, script mixing).
+- **The vault is a local SQLite file, not Postgres.** It is encrypted and survives restarts, but the review
+  queue and the restore audit are still in memory. The deployment design is Postgres on an internal
+  network with a KMS-held key.
+- **Not built yet:** container-level network isolation (the egress test runs in-process), small-LLM-only
+  system (B-LLM), round-trip quality study, spelled-out digits.
 - **Dataset gaps found while building:** account numbers are never 10 digits, so the "account number
   shaped like a mobile number" case is fixed in code but not measured; 5 of 101 German tax IDs in train
   and dev break the official digit-repetition rule (they are still masked, as shape-only).

@@ -1,4 +1,4 @@
-.PHONY: setup test lint up down status report data model eval demo demo-lite llm review-curve
+.PHONY: setup test lint up down status report data model eval demo demo-lite llm review-curve final-check final-run
 
 SPLIT ?= dev
 
@@ -41,6 +41,12 @@ model:  ## download the local NER model once (then everything runs offline)
 
 eval:  ## score A/B/C on a split: make eval SPLIT=dev | SPLIT=test (test = sealed, run once)
 	HF_HUB_OFFLINE=1 uv run python -m evaluation.run --split $(SPLIT)
+
+final-check:  ## are the preconditions for the single final test run met? (touches nothing)
+	uv run --locked python scripts/final_run.py --check
+
+final-run:  ## G3, ONCE: ALLOW_TEST_SPLIT=G3 make final-run  (A, B, C, D on the sealed test split; refuses unless G2 passed)
+	uv run --locked python scripts/final_run.py
 
 demo:  ## the product: gateway on the real pipeline + React UI on http://localhost:8000
 	uv run --locked python scripts/demo.py

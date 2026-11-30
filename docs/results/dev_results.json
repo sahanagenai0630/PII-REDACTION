@@ -301,7 +301,7 @@
      "docs": 80
     }
    },
-   "latency_ms_per_letter": 1.4346313128227866,
+   "latency_ms_per_letter": 1.7290345976373764,
    "misses": [
     {
      "doc_id": "d000117",
@@ -754,7 +754,7 @@
      "docs": 80
     }
    },
-   "latency_ms_per_letter": 950.4943669199205,
+   "latency_ms_per_letter": 949.6292128780918,
    "misses": [
     {
      "doc_id": "d000017",
@@ -943,8 +943,8 @@
     ],
     "must_mask_recall": 0.997979797979798,
     "char_recall": 0.9994953176694892,
-    "precision": 0.9904076738609112,
-    "predicted_spans": 2502,
+    "precision": 0.9683470105509965,
+    "predicted_spans": 2559,
     "doc_leak_rate": 0.012626262626262626,
     "hard_case_masked_recall": 0.9960513326752222
    },
@@ -1012,7 +1012,7 @@
      "strict_recall": 1.0,
      "char_recall": 1.0,
      "low_confidence": false,
-     "precision": 0.8347107438016529
+     "precision": 0.7318840579710145
     },
     "DE_TAXID": {
      "n": 21,
@@ -1090,7 +1090,7 @@
      "strict_recall": 1.0,
      "char_recall": 1.0,
      "low_confidence": false,
-     "precision": 1.0
+     "precision": 0.9896907216494846
     },
     "IFSC": {
      "n": 43,
@@ -1129,7 +1129,7 @@
      "strict_recall": 1.0,
      "char_recall": 1.0,
      "low_confidence": false,
-     "precision": 1.0
+     "precision": 0.7007874015748031
     },
     "PHONE_EU": {
      "n": 128,
@@ -1152,7 +1152,7 @@
       1.0
      ],
      "typed_recall": 1.0,
-     "strict_recall": 1.0,
+     "strict_recall": 0.9916666666666667,
      "char_recall": 1.0,
      "low_confidence": false,
      "precision": 1.0
@@ -1168,7 +1168,7 @@
      "strict_recall": 1.0,
      "char_recall": 1.0,
      "low_confidence": false,
-     "precision": 1.0
+     "precision": 0.9940119760479041
     },
     "UPI": {
      "n": 35,
@@ -1228,7 +1228,7 @@
      "docs": 80
     }
    },
-   "latency_ms_per_letter": 951.9128512626842,
+   "latency_ms_per_letter": 950.943088135006,
    "misses": [
     {
      "doc_id": "d000523",
@@ -1277,8 +1277,8 @@
     ],
     "must_mask_recall": 0.997979797979798,
     "char_recall": 0.9994953176694892,
-    "precision": 0.9908036785285885,
-    "predicted_spans": 2501,
+    "precision": 0.9683470105509965,
+    "predicted_spans": 2559,
     "doc_leak_rate": 0.012626262626262626,
     "hard_case_masked_recall": 0.9960513326752222
    },
@@ -1346,7 +1346,7 @@
      "strict_recall": 1.0,
      "char_recall": 1.0,
      "low_confidence": false,
-     "precision": 0.8416666666666667
+     "precision": 0.7318840579710145
     },
     "DE_TAXID": {
      "n": 21,
@@ -1424,7 +1424,7 @@
      "strict_recall": 1.0,
      "char_recall": 1.0,
      "low_confidence": false,
-     "precision": 1.0
+     "precision": 0.9896907216494846
     },
     "IFSC": {
      "n": 43,
@@ -1463,7 +1463,7 @@
      "strict_recall": 1.0,
      "char_recall": 1.0,
      "low_confidence": false,
-     "precision": 1.0
+     "precision": 0.7007874015748031
     },
     "PHONE_EU": {
      "n": 128,
@@ -1486,7 +1486,7 @@
       1.0
      ],
      "typed_recall": 1.0,
-     "strict_recall": 1.0,
+     "strict_recall": 0.9916666666666667,
      "char_recall": 1.0,
      "low_confidence": false,
      "precision": 1.0
@@ -1502,7 +1502,7 @@
      "strict_recall": 1.0,
      "char_recall": 1.0,
      "low_confidence": false,
-     "precision": 1.0
+     "precision": 0.9940119760479041
     },
     "UPI": {
      "n": 35,
@@ -1562,7 +1562,7 @@
      "docs": 80
     }
    },
-   "latency_ms_per_letter": 3835.1297108582166,
+   "latency_ms_per_letter": 5225.3292765187025,
    "misses": [
     {
      "doc_id": "d000523",

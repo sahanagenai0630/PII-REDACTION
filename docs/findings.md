@@ -52,7 +52,7 @@ personal values fully replaced by placeholders.
 | POLICY_NO · CLAIM_NO | 68 · 79 | 100% | 78–82% | **100%** |
 
 DE_TAXID, FR_NIR, ES_DNI, IFSC and UPI each have fewer than 50 test entities, so read those rows as low
-confidence. CIs are in [results/test_results.md](results/test_results.md).
+confidence. CIs are in [results/archive/test_2026-11-26_set_aside.md](results/archive/test_2026-11-26_set_aside.md) (set aside; the final test run replaces it).
 
 ### By language (hybrid C)
 

@@ -25,6 +25,8 @@ ui/dist/
 # scratch data and model weights. Frozen splits in data/splits/ ARE committed
 # (synthetic, small, and Gemini paraphrasing is not deterministic, so they can't be regenerated exactly)
 data/scratch/
+# the persistent token vault: encrypted, but still personal data. Never in git.
+data/vault/
 models/
 *.safetensors
 *.gguf

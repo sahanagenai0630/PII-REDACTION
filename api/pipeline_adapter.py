@@ -30,7 +30,7 @@ from pipeline import model as model_det
 from pipeline.detect import detect, guess_lang
 from pipeline.hold import decide
 from pipeline.tokenise import Scope, redact, restore
-from pipeline.vault import Vault
+from pipeline.vault import SqliteVault, Vault, open_vault
 
 BUILT_SYSTEMS = frozenset({System.A, System.B, System.C, System.D})
 QUEUE_TTL_SECONDS = 24 * 3600
@@ -100,8 +100,8 @@ class ReviewQueue:
 
 
 class PipelineDetector:
-    def __init__(self, vault: Vault | None = None, queue: ReviewQueue | None = None) -> None:
-        self.vault = vault or Vault()
+    def __init__(self, vault: Vault | SqliteVault | None = None, queue: ReviewQueue | None = None) -> None:
+        self.vault = vault or open_vault()
         self.queue = queue or ReviewQueue()
         self._groups: OrderedDict[str, Scope] = OrderedDict()
         self._group_lock = threading.Lock()
@@ -170,7 +170,8 @@ class PipelineDetector:
             "detector": ComponentStatus.OK,
             "model": ComponentStatus.OK if model_det.is_loaded() else ComponentStatus.DEGRADED,
             "ollama": ComponentStatus.OK if ollama else ComponentStatus.DOWN,
-            "vault": ComponentStatus.DEGRADED,  # encrypted, but in memory: not the planned Postgres vault
+            # encrypted either way; in memory loses every map on restart, so only the persistent store is "ok"
+            "vault": ComponentStatus.OK if getattr(self.vault, "persistent", False) else ComponentStatus.DEGRADED,
         }
 
 
