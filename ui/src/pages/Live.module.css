@@ -327,38 +327,6 @@
   color: var(--err);
 }
 
-/* the bank boundary sits between step 1 and step 2 */
-.boundary {
-  position: absolute;
-  right: -1px;
-  top: -9px;
-  bottom: -9px;
-  width: 0;
-  border-right: 2px dashed var(--navy);
-  z-index: 2;
-}
-
-.boundary {
-  font-size: 0;
-}
-
-.boundary::after {
-  content: "bank boundary";
-  position: absolute;
-  top: -10px;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 1px 7px;
-  border-radius: 999px;
-  background: var(--navy);
-  color: #fff;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
 /* ---- results -------------------------------------------------------------------- */
 
 .result {
@@ -528,9 +496,6 @@
   }
   .stepItem + .stepItem {
     border-top: 0;
-  }
-  .boundary {
-    display: none;
   }
   .run {
     width: 100%;

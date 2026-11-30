@@ -270,11 +270,6 @@ export function Live({ info, onOpenReview, onChanged }: { info: DemoInfo | null;
                 <strong>{s.title}</strong>
                 <span>{s.note}</span>
               </span>
-              {i === 0 && (
-                <span className={styles.boundary} title="Only placeholders cross this line">
-                  <Icon name="lock" size={11} /> leaves the bank: placeholders only
-                </span>
-              )}
             </li>
           ))}
         </ol>
