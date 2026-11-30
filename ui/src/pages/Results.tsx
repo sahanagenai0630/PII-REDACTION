@@ -205,7 +205,7 @@ export function Results() {
                 <th scope="col">Details hidden</th>
                 <th scope="col">Hidden by mistake</th>
                 <th scope="col">Need a person to check</th>
-                <th scope="col">Time per letter</th>
+                <th scope="col">Typical time per letter</th>
               </tr>
             </thead>
             <tbody>
@@ -230,7 +230,7 @@ export function Results() {
                     <td className={styles.num}>{pct(r.overall.must_mask_recall)}</td>
                     <td className={styles.num}>{pct(1 - r.overall.precision)}</td>
                     <td className={styles.num}>{pct(heldShare(s.id), 0)}</td>
-                    <td className={styles.num}>{time(r.latency_ms_per_letter)}</td>
+                    <td className={styles.num}>{time(data?.speed?.rows.find((x) => x.system === s.id)?.p50_ms ?? r.latency_ms_per_letter)}</td>
                   </tr>
                 );
               })}
@@ -239,8 +239,8 @@ export function Results() {
         </div>
         {D && C && (
           <p className={styles.footnote}>
-            The local double-check (D) hides the same details as the hybrid; its benefit is fewer letters for a person to check, at about{" "}
-            {Math.round(D.latency_ms_per_letter / Math.max(1, C.latency_ms_per_letter))}× the time.
+            The local double-check (D) hides the same details as the hybrid; its benefit is fewer letters for a person to check. It is slower
+            when a letter has unsure details, because each one is checked by the local AI.
           </p>
         )}
       </section>
