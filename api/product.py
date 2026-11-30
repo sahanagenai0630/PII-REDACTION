@@ -140,9 +140,15 @@ def build_router(
             curves[f.stem.removeprefix("review_curve_")] = json.loads(f.read_text(encoding="utf-8"))
         if curves:
             out["review_curves"] = curves
-        robustness = DEV_REPORT.parent / "robustness.json"
-        if robustness.exists():
-            out["robustness"] = json.loads(robustness.read_text(encoding="utf-8"))
+        for key, name in (
+            ("roundtrip", "roundtrip_C.json"),
+            ("speed", "speed.json"),
+            ("robustness", "robustness.json"),
+            ("robustness_ids", "robustness_ids.json"),
+        ):
+            f = DEV_REPORT.parent / name
+            if f.exists():
+                out[key] = json.loads(f.read_text(encoding="utf-8"))
         if TEST_PROVISIONAL.exists():
             test = json.loads(TEST_PROVISIONAL.read_text(encoding="utf-8"))
             for sys_result in test.get("systems", {}).values():

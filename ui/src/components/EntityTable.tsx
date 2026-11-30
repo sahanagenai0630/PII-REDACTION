@@ -2,7 +2,7 @@ import { categoryOf, CATEGORY_NAME, friendlyType } from "../entities";
 import type { RedactedSpan } from "../types";
 import styles from "./EntityTable.module.css";
 
-const SOURCE: Record<string, string> = { rule: "Rule", model: "Model", llm: "Local LLM", gold: "Reviewer" };
+const SOURCE: Record<string, string> = { rule: "Rules", model: "AI model", llm: "Local check", gold: "Reviewer" };
 
 /** One row per placeholder: what was found, by which detector, how sure, and whether a checksum backs it. */
 export function EntityTable({
@@ -29,7 +29,7 @@ export function EntityTable({
             <th scope="col">Detail</th>
             <th scope="col">Found by</th>
             <th scope="col">Confidence</th>
-            <th scope="col">Check</th>
+            <th scope="col">ID check</th>
           </tr>
         </thead>
         <tbody>
@@ -66,9 +66,9 @@ export function EntityTable({
                   </div>
                 </td>
                 <td>
-                  {s.validated === true && <span className={`${styles.badge} ${styles.ok}`}>Checksum valid</span>}
-                  {s.validated === false && <span className={`${styles.badge} ${styles.warn}`}>Shape only</span>}
-                  {s.validated === null && <span className={styles.na}>No checksum</span>}
+                  {s.validated === true && <span className={`${styles.badge} ${styles.ok}`}>Valid ID number</span>}
+                  {s.validated === false && <span className={`${styles.badge} ${styles.warn}`}>ID shape only</span>}
+                  {s.validated === null && <span className={styles.na}>–</span>}
                 </td>
               </tr>
             );

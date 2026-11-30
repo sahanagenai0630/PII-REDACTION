@@ -176,6 +176,29 @@ def _trim_id_cues(text: str, s: RawSpan) -> RawSpan:
     return RawSpan(start, end, s.type, s.score, s.source, s.validated) if end > start else s
 
 
+# In the hybrid, a model span typed as an ID with a fixed format must have that format (ignoring spaces
+# and hyphens; PAN allows OCR look-alikes). The model labels ticket numbers ("SR12345678") and 12-digit
+# transaction numbers as "PAN" (dev review, 30 Nov). Real IDs of these types are found by the rules,
+# which also catch shape-only and OCR-noisy forms, so this only removes false alarms.
+_ID_SHAPES: dict[str, re.Pattern[str]] = {
+    "PAN": re.compile(r"[A-Za-z]{5}[0-9OolISB]{4}[A-Za-z]"),
+    "AADHAAR": re.compile(r"[0-9]{12}"),
+    "CARD": re.compile(r"[0-9]{13,19}"),
+    "IBAN": re.compile(r"[A-Za-z]{2}[0-9]{2}[A-Za-z0-9]{11,30}"),
+    "IFSC": re.compile(r"[A-Za-z]{4}0[A-Za-z0-9]{6}"),
+}
+
+
+# Cyrillic letters that look like Latin ones. Folded for the shape test only, so an ID written with
+# look-alike letters to dodge the rules still counts as having the ID's shape (eval/robustness_ids.py).
+_LOOKALIKE = str.maketrans("АВЕКМНОРСТХаеорсухіІ", "ABEKMHOPCTXaeopcyxiI")
+
+
+def _has_id_shape(etype: str, text: str) -> bool:
+    shape = _ID_SHAPES.get(etype)
+    return shape is None or shape.fullmatch(re.sub(r"[\s\-]", "", text).translate(_LOOKALIKE)) is not None
+
+
 def _is_noise_name(text: str) -> bool:
     if len(text.strip()) < 3 or "\n" in text:
         return True
@@ -203,7 +226,10 @@ def raw_detect(text: str, system: str, lang: str = "en", model_cache: list[RawSp
         if s.type not in CONTEXT_TYPES and s.type not in ("EMAIL", "UPI"):
             if not any(c.isdigit() for c in frag) or s.score < MODEL_ID_MIN_SCORE:
                 continue
+            # trim cue words first ("PAN AKRPK4821M"), then the remaining span must have the ID's shape
             s = _trim_id_cues(text, s)
+            if not _has_id_shape(s.type, text[s.start : s.end]):
+                continue
         kept.append(s)
     model_spans = kept
     return merge(rule_spans + model_spans, "C")

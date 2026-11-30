@@ -1,17 +1,13 @@
-# Robustness: dev split (120 letters)
+# Robustness: dev split, 150 letters
 
-Share of structured identifiers fully masked after rewriting them one way at a time.
-Names, addresses and dates are untouched. Synthetic letters only.
+Details hidden = must-mask details fully covered by a mask (the leak view). 'Changed details' are the ones the change actually touched. Synthetic letters only.
 
-| Perturbation | A | B | C |
-|---|---|---|---|
-| Unchanged (baseline) | 100.0% | 91.2% | 100.0% |
-| Zero-width characters inside | 100.0% | 91.2% | 100.0% |
-| Full-width digits | 100.0% | 91.2% | 100.0% |
-| Devanagari digits | 100.0% | 91.2% | 100.0% |
-| Extra hyphens | 23.8% | 92.2% | 93.8% |
-| Split over two lines | 2.6% | 90.3% | 89.8% |
-| Lowercase letters | 67.9% | 91.7% | 97.6% |
-| Look-alike letters (Cyrillic) | 24.5% | 92.4% | 93.6% |
-
-421 identifiers per perturbation.
+| change | letters | details changed | A: changed details hidden | A: all details hidden (clean 99.1%) | C: changed details hidden | C: all details hidden (clean 99.9%) |
+|---|---|---|---|---|---|---|
+| lowercase | 150 | 907 | 63.4% | 63.4% | 95.9% | 95.9% |
+| typos | 150 | 907 | 94.4% | 94.4% | 98.9% | 98.9% |
+| split_ids | 150 | 417 | 8.2% | 56.9% | 60.7% | 81.8% |
+| ocr_noise | 150 | 300 | 26.0% | 74.6% | 56.3% | 85.3% |
+| devanagari_digits | 150 | 474 | 100.0% | 99.1% | 100.0% | 99.9% |
+| spelled_digits | 150 | 97 | 0.0% | 88.4% | 11.3% | 90.3% |
+| long_thread | 25 | 907 | 99.1% | 99.1% | 99.8% | 99.8% |

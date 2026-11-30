@@ -76,15 +76,9 @@ i7-8665U, 8 threads, no GPU). Each number has a 95% confidence interval in
 | **Personal details masked** | 99.1% | 89.8% | **99.8%** | 99.8% |
 | Names masked | 97.7% | 91.7% | **99.8%** | 99.8% |
 | Addresses masked | 98.3% | 66.7% | 98.3% | 98.3% |
-| Precision (masks on real personal details) | 100.0% | 94.5% | 96.8% | 98.1% |
-| Letters with at least one detail not fully masked | 4.8% | 33.6% | **1.3%** | 1.3% |
-| Time per letter (CPU) | 2 ms | 0.7 s | 0.7 s | 4.8 s |
-
-† D was last evaluated on 26 Nov, before the 29 Nov hybrid merge fix (D builds on C). Its column is from
-that earlier code and will be refreshed when D is re-run. A, B and C are from 29 Nov.
-C's precision fell from 98.1% to 96.8% with the fix: it now keeps the model's lower-confidence ID guesses
-(down to 0.35), so it masks some order and reference numbers too. That is the price of masking IDs
-written with extra hyphens, line breaks or look-alike letters (see [Robustness](#robustness)).
+| Precision (masks on real personal details) | 100.0% | 94.5% | 99.0% | 99.1% |
+| Letters with at least one detail not fully masked | 4.8% | 33.6% | **1.3%** | **1.3%** |
+| Time per letter (CPU) | 2 ms | 1.1 s | 1.1 s | 4.8 s |
 
 ### What would actually have left the network
 
@@ -96,7 +90,7 @@ leaves. Every personal value in a letter is treated as a canary and searched for
 |---|---|---|---|---|
 | **Personal values observed outbound** | 19 (names) | 30 | **0** | 0 |
 | Values left partly visible (for example a city with the street masked) | 1 | 7 | 2 | 4 |
-| Letters held for a human | 40% | 60% | 42% | 34% |
+| Letters held for a human | 40% | 60% | 45% | **37%** |
 
 Source: [`docs/results/dev/privacy_run.md`](docs/results/dev/privacy_run.md).
 
@@ -115,7 +109,7 @@ So the hybrid beats rules on names, with an interval that excludes zero. On addr
 
 On dev, D sent 118 uncertain spans to the local Qwen model. It confirmed 117, unmasked 1, and failed on
 none. So D catches nothing that C misses. Its value is **review workload**: because confirmed spans are
-no longer "uncertain", D held 34% of letters for a human instead of C's 44% (26 Nov code), still with 0 values outbound. It
+no longer "uncertain", D holds 37% of letters for a human instead of 45%, still with 0 values outbound. It
 costs about 4× the time per letter on CPU.
 
 ### Robustness
@@ -192,22 +186,21 @@ and Hinglish are always reported as separate rows.
 
 ## The product
 
-The gateway serves a React UI on <http://localhost:8000>.
+The gateway serves a React UI on <http://localhost:8000>, laid out as a product with a sidebar.
 
-- **Live redaction.** Pick a synthetic sample letter (or edit one) and a system, A to D, then run it. An
-  animated pipeline shows each step and where the network boundary is. Four linked panels show the
-  original letter with every detail highlighted, the text sent to the LLM, the LLM's reply and the
-  restored reply. Hover over any detail to see its type, which detector found it, its confidence and
-  whether its checksum passed. A table below lists every placeholder.
-- **Case officer and viewer.** The switch at the top right signs you in as one of two demo roles. A case
-  officer (restore role) sees the restored reply, and every restore is audited. A viewer can use the LLM
-  but never gets real values back: the restored panel stays locked.
-- **Review queue.** Held letters wait here. A reviewer can unmask a wrong highlight, select missed text to
-  mask it, then approve and send, or reject. Every action goes to an audit trail that never contains
-  values.
-- **Results.** The dev results: headline numbers per system, hybrid versus rules, what would have left
-  the network, share of details masked per type with intervals (chart or table), and a per-language view.
-- **How it works.** The flow, the guarantees and the limitations.
+- **Redact.** Pick a synthetic sample letter (or edit it) and press **Protect and send**. Three numbered
+  steps follow: the customer letter, what the AI received (personal details swapped for placeholders, with
+  a count of what was hidden and "0 left the bank"), and the reply, with a toggle between the real values
+  and the text as the AI wrote it. The detection method (hybrid by default) and a table of every detail
+  found are one click away, under "Detection" and "Show details".
+- **Review.** Letters held for a person. Click a highlight to unmask it, select missed text to mask it,
+  then approve and send, or reject. Every action goes to an activity log that never contains the data.
+- **Results.** What we set out to prove, what we found, four key findings, the four approaches side by
+  side, how to read the numbers, and a breakdown by type of detail (with filters) and by language.
+- **How it works.** The flow, the safeguards, the approaches and the limits.
+
+The demo signs in as a user allowed to see real values. The permission rule is enforced by the gateway:
+without the restore role, real values are never returned, and every restore is logged.
 
 ---
 

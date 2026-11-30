@@ -1,0 +1,41 @@
+# Pass marks and thresholds for the POC (gate G2, CLAUDE.md sections 9 and 10).
+#
+# status: proposed  ->  becomes "frozen" only when the leads sign off as the DPO persona and a human
+# marks G2 passed in TRACKER.md. After that nobody edits this file (hard rule 9), and the single
+# test-split run (G3) is judged against exactly these numbers.
+#
+# Every value here is also the default in code; tests/unit/test_thresholds.py checks they agree.
+
+status: proposed
+proposed_on: 2026-11-30
+signed_off_by: null        # names of the leads, filled in at sign-off
+signed_off_on: null
+
+# Which recall the marks apply to (open question D3). Proposal: character recall, the leak view:
+# the share of each detail's characters that are masked by any mask. A detail masked with a slightly
+# different boundary or the wrong label did not leak, so it should not fail a privacy mark. Strict
+# span recall is still reported next to it.
+recall_basis: character    # proposed; alternative: strict
+precision_basis: lenient   # proposed: a mask that overlaps the real detail is not a false alarm
+
+pass_marks:
+  checksum_ids:      {recall: 0.99, precision_floor: 0.95}   # PAN, AADHAAR, IBAN, CARD, DE_TAXID, FR_NIR, ES_DNI
+  other_structured:  {recall: 0.97, precision_floor: 0.90}   # PHONE_*, EMAIL, IFSC, UPI, ACCOUNT/POLICY/CLAIM_NO
+  dob:               {recall: 0.95, precision_floor: 0.85}
+  name:              {recall: 0.92, precision_floor: 0.85, also_report_recall: 0.95}
+  address:           {recall: 0.88, precision_floor: 0.80, also_report_recall: 0.90}
+overall_precision_floor: 0.85        # all must-mask types, micro-averaged, on top of every group floor
+hybrid_vs_rules: "C or D beats A on NAME and ADDRESS, with the interval on the difference excluding 0"
+
+thresholds:
+  model_threshold: 0.35      # detector confidence needed to report a span (PII_MODEL_THRESHOLD)
+  model_id_min_score: 0.35   # hybrid keeps a model-only ID span only above this, and only with the ID's shape.
+                             # Was 0.60. Lowered on 30 Nov when the two hybrid fixes were combined: IDs written
+                             # with hyphens, line breaks or look-alike letters score 0.40-0.49 and were dropped
+                             # (eval/robustness_ids.py); the ID-shape check now removes the false alarms that
+                             # 0.60 used to. To be agreed by Sahana and Suraj before sign-off.
+  escalate_low: 0.50         # system D: model spans in [low, high) go to the local LLM check
+  escalate_high: 0.85
+  hold_low: 0.50             # a letter is held if a model span is in [low, high)
+  hold_high: 0.70            # was 0.85; dev review curve: same leaks caught, fewer letters held
+  hinglish_name_min: 0.85    # Hinglish letters with a model name below this are held

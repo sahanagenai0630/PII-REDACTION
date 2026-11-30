@@ -1,46 +1,47 @@
-"""eval/robustness.py: every rewrite keeps exact gold offsets, and only structured IDs are rewritten."""
+"""Robustness perturbations keep the gold labels exact (offsets move with the edits)."""
 
 from __future__ import annotations
+
+import random
 
 import pytest
 
 from contracts.dataset import DatasetRecord
-from eval.robustness import PERTURBATIONS, masked, perturb
-
-TEXT = "I am Rajesh Kumar, PAN AKRPK4821M, Aadhaar 3588 1399 8697."
+from eval import robustness as rb
 
 
-def _rec() -> DatasetRecord:
-    ents = []
-    for value, etype in (("Rajesh Kumar", "NAME"), ("AKRPK4821M", "PAN"), ("3588 1399 8697", "AADHAAR")):
-        i = TEXT.index(value)
-        ents.append({"start": i, "end": i + len(value), "type": etype, "value": value, "canonical": value})
+def _rec(doc_id: str) -> DatasetRecord:
+    text = "Dear Sir, I am Asha Rao, call me on 9845012763 or account 50100234567891. Thanks."
+    gold = [("NAME", "Asha Rao"), ("PHONE_IN", "9845012763"), ("ACCOUNT_NO", "50100234567891")]
+    ents = [
+        {"start": text.index(v), "end": text.index(v) + len(v), "type": t, "value": v, "canonical": v} for t, v in gold
+    ]
     return DatasetRecord.model_validate(
-        {
-            "doc_id": "d000001",
-            "template_id": "t",
-            "split": "dev",
-            "lang": "en",
-            "doc_type": "complaint",
-            "text": TEXT,
-            "entities": ents,
-            "meta": {"seed": 1, "generator_version": "t"},
-        }
-    )
+        {"doc_id": doc_id, "template_id": "t", "split": "dev", "lang": "en", "doc_type": "complaint", "text": text,
+         "entities": ents, "meta": {"seed": 1, "generator_version": "test", "canary": False}}
+    )  # fmt: skip
 
 
-@pytest.mark.parametrize("name", list(PERTURBATIONS))
-def test_offsets_stay_exact_and_names_untouched(name):
-    text, gold = perturb(_rec(), PERTURBATIONS[name])
-    assert "Rajesh Kumar" in text
-    assert [g[2] for g in gold] == ["PAN", "AADHAAR"]
-    for start, end, _ in gold:
-        assert text[start:end] == PERTURBATIONS[name]({"PAN": "AKRPK4821M", "AADHAAR": "3588 1399 8697"}[_])
+@pytest.mark.parametrize("name", sorted(rb.PERTURBATIONS))
+def test_perturbed_gold_still_points_at_the_changed_value(name: str) -> None:
+    rec = _rec("d000001")
+    letter = rb.PERTURBATIONS[name](rec, random.Random(1))
+    assert len(letter.gold) == 3
+    for s, e, t in letter.gold:
+        piece = letter.text[s:e]
+        assert piece.strip() and not piece.startswith(" ")
+    if name == "spelled_digits":
+        assert "nine eight four" in letter.text and letter.touched == {1}
+    if name == "split_ids":
+        s, e, _ = letter.gold[2]
+        assert letter.text[s:e].replace(" ", "").replace("\n", "").replace("-", "") == "50100234567891"
+    if name == "devanagari_digits":
+        s, e, _ = letter.gold[1]
+        assert letter.text[s:e] == "९८४५०१२७६३"
 
 
-def test_masked_ignores_invisible_characters():
-    text, gold = perturb(_rec(), PERTURBATIONS["zero_width"])
-    pan = gold[0]
-    visible_only = [(pan[0], pan[0] + 5), (pan[0] + 6, pan[1])]  # skips the zero-width char in the middle
-    assert masked(text, visible_only, pan)
-    assert not masked(text, [(pan[0], pan[0] + 3)], pan)
+def test_long_threads_shift_offsets() -> None:
+    recs = [_rec(f"d00000{i}") for i in range(1, 7)]
+    (thread,) = rb.long_threads(recs)
+    assert len(thread.gold) == 18
+    assert all(thread.text[s:e] in ("Asha Rao", "9845012763", "50100234567891") for s, e, _ in thread.gold)

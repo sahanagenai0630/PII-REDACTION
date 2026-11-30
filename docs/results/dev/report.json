@@ -4,7 +4,8 @@
   "systems": [
     "A",
     "B",
-    "C"
+    "C",
+    "D"
   ],
   "not_run": [],
   "bootstrap": {
@@ -45,7 +46,7 @@
       "ADDRESS"
     ]
   },
-  "git": "3a4e602+uncommitted changes",
+  "git": "1bbd84c+uncommitted changes",
   "synthetic_only": true,
   "cells": [
     {
@@ -14633,7 +14634,7 @@
       "type": "all",
       "lang": "es",
       "n": 410,
-      "n_pred": 432,
+      "n_pred": 428,
       "low_confidence": false,
       "shape_only": 0,
       "recall_strict": {
@@ -14646,13 +14647,13 @@
         "den": 410
       },
       "precision_strict": {
-        "value": 0.9490740740740741,
+        "value": 0.9579439252336449,
         "ci": {
-          "lo": 0.9289055945960669,
-          "hi": 0.9676835842113497
+          "lo": 0.9380261521395676,
+          "hi": 0.976304718048693
         },
         "num": 410,
-        "den": 432
+        "den": 428
       },
       "recall_lenient": {
         "value": 1.0,
@@ -14664,13 +14665,13 @@
         "den": 410
       },
       "precision_lenient": {
-        "value": 0.9490740740740741,
+        "value": 0.9579439252336449,
         "ci": {
-          "lo": 0.9289055945960669,
-          "hi": 0.9676835842113497
+          "lo": 0.9380261521395676,
+          "hi": 0.976304718048693
         },
         "num": 410,
-        "den": 432
+        "den": 428
       },
       "char_recall": {
         "value": 1.0,
@@ -14687,26 +14688,26 @@
       "type": "all",
       "lang": "all",
       "n": 2475,
-      "n_pred": 2559,
+      "n_pred": 2502,
       "low_confidence": false,
       "shape_only": 10,
       "recall_strict": {
-        "value": 0.9781818181818182,
+        "value": 0.9785858585858586,
         "ci": {
-          "lo": 0.9727957408225374,
-          "hi": 0.9838537476026874
+          "lo": 0.9730252853916179,
+          "hi": 0.9841919652648469
         },
-        "num": 2421,
+        "num": 2422,
         "den": 2475
       },
       "precision_strict": {
-        "value": 0.9460726846424384,
+        "value": 0.9680255795363709,
         "ci": {
-          "lo": 0.9368919099027057,
-          "hi": 0.9554264915462849
+          "lo": 0.9610474238614626,
+          "hi": 0.9752900758240813
         },
-        "num": 2421,
-        "den": 2559
+        "num": 2422,
+        "den": 2502
       },
       "recall_lenient": {
         "value": 1.0,
@@ -14718,13 +14719,13 @@
         "den": 2475
       },
       "precision_lenient": {
-        "value": 0.9683470105509965,
+        "value": 0.9904076738609112,
         "ci": {
-          "lo": 0.9602914507193613,
-          "hi": 0.9755447974299483
+          "lo": 0.985871132905459,
+          "hi": 0.9941871843888043
         },
         "num": 2478,
-        "den": 2559
+        "den": 2502
       },
       "char_recall": {
         "value": 0.9993783832785101,
@@ -14795,7 +14796,7 @@
       "type": "IBAN",
       "lang": "all",
       "n": 96,
-      "n_pred": 97,
+      "n_pred": 96,
       "low_confidence": false,
       "shape_only": 0,
       "recall_strict": {
@@ -14808,13 +14809,13 @@
         "den": 96
       },
       "precision_strict": {
-        "value": 0.9896907216494846,
+        "value": 1.0,
         "ci": {
-          "lo": 0.967032967032967,
+          "lo": 1.0,
           "hi": 1.0
         },
         "num": 96,
-        "den": 97
+        "den": 96
       },
       "recall_lenient": {
         "value": 1.0,
@@ -14826,13 +14827,13 @@
         "den": 96
       },
       "precision_lenient": {
-        "value": 0.9896907216494846,
+        "value": 1.0,
         "ci": {
-          "lo": 0.967032967032967,
+          "lo": 1.0,
           "hi": 1.0
         },
         "num": 96,
-        "den": 97
+        "den": 96
       },
       "char_recall": {
         "value": 1.0,
@@ -14903,7 +14904,7 @@
       "type": "group:checksum_ids",
       "lang": "all",
       "n": 453,
-      "n_pred": 492,
+      "n_pred": 453,
       "low_confidence": false,
       "shape_only": 10,
       "recall_strict": {
@@ -14916,13 +14917,13 @@
         "den": 453
       },
       "precision_strict": {
-        "value": 0.9207317073170732,
+        "value": 1.0,
         "ci": {
-          "lo": 0.8936510342151847,
-          "hi": 0.9478083870382137
+          "lo": 1.0,
+          "hi": 1.0
         },
         "num": 453,
-        "den": 492
+        "den": 453
       },
       "recall_lenient": {
         "value": 1.0,
@@ -14934,13 +14935,13 @@
         "den": 453
       },
       "precision_lenient": {
-        "value": 0.9207317073170732,
+        "value": 1.0,
         "ci": {
-          "lo": 0.8936510342151847,
-          "hi": 0.9478083870382137
+          "lo": 1.0,
+          "hi": 1.0
         },
         "num": 453,
-        "den": 492
+        "den": 453
       },
       "char_recall": {
         "value": 1.0,
@@ -14957,7 +14958,7 @@
       "type": "CLAIM_NO",
       "lang": "es",
       "n": 24,
-      "n_pred": 45,
+      "n_pred": 41,
       "low_confidence": true,
       "shape_only": 0,
       "recall_strict": {
@@ -14970,13 +14971,13 @@
         "den": 24
       },
       "precision_strict": {
-        "value": 0.5333333333333333,
+        "value": 0.5853658536585366,
         "ci": {
-          "lo": 0.4146341463414634,
-          "hi": 0.65
+          "lo": 0.4583333333333333,
+          "hi": 0.7188368055555555
         },
         "num": 24,
-        "den": 45
+        "den": 41
       },
       "recall_lenient": {
         "value": 1.0,
@@ -14988,13 +14989,13 @@
         "den": 24
       },
       "precision_lenient": {
-        "value": 0.5333333333333333,
+        "value": 0.5853658536585366,
         "ci": {
-          "lo": 0.4146341463414634,
-          "hi": 0.65
+          "lo": 0.4583333333333333,
+          "hi": 0.7188368055555555
         },
         "num": 24,
-        "den": 45
+        "den": 41
       },
       "char_recall": {
         "value": 1.0,
@@ -15011,7 +15012,7 @@
       "type": "CLAIM_NO",
       "lang": "all",
       "n": 101,
-      "n_pred": 138,
+      "n_pred": 121,
       "low_confidence": false,
       "shape_only": 0,
       "recall_strict": {
@@ -15024,13 +15025,13 @@
         "den": 101
       },
       "precision_strict": {
-        "value": 0.7318840579710145,
+        "value": 0.8347107438016529,
         "ci": {
-          "lo": 0.6577181208053692,
-          "hi": 0.8092281970421923
+          "lo": 0.7630724538619276,
+          "hi": 0.8991612924239464
         },
         "num": 101,
-        "den": 138
+        "den": 121
       },
       "recall_lenient": {
         "value": 1.0,
@@ -15042,13 +15043,13 @@
         "den": 101
       },
       "precision_lenient": {
-        "value": 0.7318840579710145,
+        "value": 0.8347107438016529,
         "ci": {
-          "lo": 0.6577181208053692,
-          "hi": 0.8092281970421923
+          "lo": 0.7630724538619276,
+          "hi": 0.8991612924239464
         },
         "num": 101,
-        "den": 138
+        "den": 121
       },
       "char_recall": {
         "value": 1.0,
@@ -15065,7 +15066,7 @@
       "type": "group:other_structured",
       "lang": "es",
       "n": 149,
-      "n_pred": 170,
+      "n_pred": 166,
       "low_confidence": false,
       "shape_only": 0,
       "recall_strict": {
@@ -15078,13 +15079,13 @@
         "den": 149
       },
       "precision_strict": {
-        "value": 0.8764705882352941,
+        "value": 0.8975903614457831,
         "ci": {
-          "lo": 0.8296703296703297,
-          "hi": 0.9189228245586628
+          "lo": 0.8536554570091155,
+          "hi": 0.9418004798818752
         },
         "num": 149,
-        "den": 170
+        "den": 166
       },
       "recall_lenient": {
         "value": 1.0,
@@ -15096,13 +15097,13 @@
         "den": 149
       },
       "precision_lenient": {
-        "value": 0.8764705882352941,
+        "value": 0.8975903614457831,
         "ci": {
-          "lo": 0.8296703296703297,
-          "hi": 0.9189228245586628
+          "lo": 0.8536554570091155,
+          "hi": 0.9418004798818752
         },
         "num": 149,
-        "den": 170
+        "den": 166
       },
       "char_recall": {
         "value": 1.0,
@@ -15119,26 +15120,26 @@
       "type": "group:other_structured",
       "lang": "all",
       "n": 931,
-      "n_pred": 969,
+      "n_pred": 951,
       "low_confidence": false,
       "shape_only": 0,
       "recall_strict": {
-        "value": 0.9688506981740065,
+        "value": 0.9699248120300752,
         "ci": {
-          "lo": 0.9579364822235485,
-          "hi": 0.9787956762566138
+          "lo": 0.9584665300546448,
+          "hi": 0.9799576788033522
         },
-        "num": 902,
+        "num": 903,
         "den": 931
       },
       "precision_strict": {
-        "value": 0.9308565531475749,
+        "value": 0.9495268138801262,
         "ci": {
-          "lo": 0.9144221182138338,
-          "hi": 0.9464911435284455
+          "lo": 0.9354158653846154,
+          "hi": 0.9615404564315353
         },
-        "num": 902,
-        "den": 969
+        "num": 903,
+        "den": 951
       },
       "recall_lenient": {
         "value": 1.0,
@@ -15150,13 +15151,13 @@
         "den": 931
       },
       "precision_lenient": {
-        "value": 0.9607843137254902,
+        "value": 0.9789695057833859,
         "ci": {
-          "lo": 0.9469852540769825,
-          "hi": 0.9730579242082762
+          "lo": 0.968509842978933,
+          "hi": 0.9882362347924245
         },
         "num": 931,
-        "den": 969
+        "den": 951
       },
       "char_recall": {
         "value": 1.0,
@@ -15929,7 +15930,7 @@
       "type": "all",
       "lang": "fr",
       "n": 366,
-      "n_pred": 372,
+      "n_pred": 367,
       "low_confidence": false,
       "shape_only": 0,
       "recall_strict": {
@@ -15942,13 +15943,13 @@
         "den": 366
       },
       "precision_strict": {
-        "value": 0.9596774193548387,
+        "value": 0.9727520435967303,
         "ci": {
-          "lo": 0.9354770558836892,
-          "hi": 0.9797301573725624
+          "lo": 0.9556684927384882,
+          "hi": 0.9870179692430332
         },
         "num": 357,
-        "den": 372
+        "den": 367
       },
       "recall_lenient": {
         "value": 1.0,
@@ -15960,13 +15961,13 @@
         "den": 366
       },
       "precision_lenient": {
-        "value": 0.9838709677419355,
+        "value": 0.997275204359673,
         "ci": {
-          "lo": 0.9636544696779938,
+          "lo": 0.9909677297252657,
           "hi": 1.0
         },
         "num": 366,
-        "den": 372
+        "den": 367
       },
       "char_recall": {
         "value": 1.0,
@@ -16037,7 +16038,7 @@
       "type": "POLICY_NO",
       "lang": "all",
       "n": 166,
-      "n_pred": 167,
+      "n_pred": 166,
       "low_confidence": false,
       "shape_only": 0,
       "recall_strict": {
@@ -16050,13 +16051,13 @@
         "den": 166
       },
       "precision_strict": {
-        "value": 0.9940119760479041,
+        "value": 1.0,
         "ci": {
-          "lo": 0.9815922517609634,
+          "lo": 1.0,
           "hi": 1.0
         },
         "num": 166,
-        "den": 167
+        "den": 166
       },
       "recall_lenient": {
         "value": 1.0,
@@ -16068,13 +16069,13 @@
         "den": 166
       },
       "precision_lenient": {
-        "value": 0.9940119760479041,
+        "value": 1.0,
         "ci": {
-          "lo": 0.9815922517609634,
+          "lo": 1.0,
           "hi": 1.0
         },
         "num": 166,
-        "den": 167
+        "den": 166
       },
       "char_recall": {
         "value": 1.0,
@@ -16091,7 +16092,7 @@
       "type": "group:other_structured",
       "lang": "fr",
       "n": 115,
-      "n_pred": 121,
+      "n_pred": 116,
       "low_confidence": false,
       "shape_only": 0,
       "recall_strict": {
@@ -16104,13 +16105,13 @@
         "den": 115
       },
       "precision_strict": {
-        "value": 0.9504132231404959,
+        "value": 0.9913793103448276,
         "ci": {
-          "lo": 0.8925619834710744,
+          "lo": 0.9714285714285714,
           "hi": 1.0
         },
         "num": 115,
-        "den": 121
+        "den": 116
       },
       "recall_lenient": {
         "value": 1.0,
@@ -16122,13 +16123,13 @@
         "den": 115
       },
       "precision_lenient": {
-        "value": 0.9504132231404959,
+        "value": 0.9913793103448276,
         "ci": {
-          "lo": 0.8925619834710744,
+          "lo": 0.9714285714285714,
           "hi": 1.0
         },
         "num": 115,
-        "den": 121
+        "den": 116
       },
       "char_recall": {
         "value": 1.0,
@@ -16901,7 +16902,7 @@
       "type": "all",
       "lang": "de",
       "n": 396,
-      "n_pred": 399,
+      "n_pred": 397,
       "low_confidence": false,
       "shape_only": 0,
       "recall_strict": {
@@ -16914,13 +16915,13 @@
         "den": 396
       },
       "precision_strict": {
-        "value": 0.9849624060150376,
+        "value": 0.9899244332493703,
         "ci": {
-          "lo": 0.9720089890846829,
-          "hi": 0.995518153567776
+          "lo": 0.9788577916484893,
+          "hi": 0.997773198060587
         },
         "num": 393,
-        "den": 399
+        "den": 397
       },
       "recall_lenient": {
         "value": 1.0,
@@ -16932,13 +16933,13 @@
         "den": 396
       },
       "precision_lenient": {
-        "value": 0.9924812030075187,
+        "value": 0.9974811083123426,
         "ci": {
-          "lo": 0.9828559148587802,
+          "lo": 0.9914995953055443,
           "hi": 1.0
         },
         "num": 396,
-        "den": 399
+        "den": 397
       },
       "char_recall": {
         "value": 1.0,
@@ -17009,7 +17010,7 @@
       "type": "group:other_structured",
       "lang": "de",
       "n": 140,
-      "n_pred": 143,
+      "n_pred": 141,
       "low_confidence": false,
       "shape_only": 0,
       "recall_strict": {
@@ -17022,13 +17023,13 @@
         "den": 140
       },
       "precision_strict": {
-        "value": 0.9790209790209791,
+        "value": 0.9929078014184397,
         "ci": {
-          "lo": 0.9532140899122807,
+          "lo": 0.976,
           "hi": 1.0
         },
         "num": 140,
-        "den": 143
+        "den": 141
       },
       "recall_lenient": {
         "value": 1.0,
@@ -17040,13 +17041,13 @@
         "den": 140
       },
       "precision_lenient": {
-        "value": 0.9790209790209791,
+        "value": 0.9929078014184397,
         "ci": {
-          "lo": 0.9532140899122807,
+          "lo": 0.976,
           "hi": 1.0
         },
         "num": 140,
-        "den": 143
+        "den": 141
       },
       "char_recall": {
         "value": 1.0,
@@ -17657,7 +17658,7 @@
       "type": "all",
       "lang": "en",
       "n": 516,
-      "n_pred": 533,
+      "n_pred": 518,
       "low_confidence": false,
       "shape_only": 5,
       "recall_strict": {
@@ -17670,13 +17671,13 @@
         "den": 516
       },
       "precision_strict": {
-        "value": 0.9418386491557224,
+        "value": 0.9691119691119691,
         "ci": {
-          "lo": 0.9217519850247399,
-          "hi": 0.961687394007914
+          "lo": 0.955788967611336,
+          "hi": 0.9826319901774752
         },
         "num": 502,
-        "den": 533
+        "den": 518
       },
       "recall_lenient": {
         "value": 1.0,
@@ -17688,13 +17689,13 @@
         "den": 516
       },
       "precision_lenient": {
-        "value": 0.9681050656660413,
+        "value": 0.9961389961389961,
         "ci": {
-          "lo": 0.950663529550524,
-          "hi": 0.9831121897920225
+          "lo": 0.9907403829641078,
+          "hi": 1.0
         },
         "num": 516,
-        "den": 533
+        "den": 518
       },
       "char_recall": {
         "value": 1.0,
@@ -17765,7 +17766,7 @@
       "type": "group:other_structured",
       "lang": "en",
       "n": 196,
-      "n_pred": 200,
+      "n_pred": 197,
       "low_confidence": false,
       "shape_only": 0,
       "recall_strict": {
@@ -17778,13 +17779,13 @@
         "den": 196
       },
       "precision_strict": {
-        "value": 0.91,
+        "value": 0.9238578680203046,
         "ci": {
-          "lo": 0.8749854651162791,
-          "hi": 0.944169486745629
+          "lo": 0.8893682399213373,
+          "hi": 0.9567567567567568
         },
         "num": 182,
-        "den": 200
+        "den": 197
       },
       "recall_lenient": {
         "value": 1.0,
@@ -17796,13 +17797,13 @@
         "den": 196
       },
       "precision_lenient": {
-        "value": 0.98,
+        "value": 0.9949238578680203,
         "ci": {
-          "lo": 0.9611029411764707,
-          "hi": 0.995049504950495
+          "lo": 0.9840382635552505,
+          "hi": 1.0
         },
         "num": 196,
-        "den": 200
+        "den": 197
       },
       "char_recall": {
         "value": 1.0,
@@ -17873,7 +17874,7 @@
       "type": "group:checksum_ids",
       "lang": "en",
       "n": 94,
-      "n_pred": 106,
+      "n_pred": 94,
       "low_confidence": false,
       "shape_only": 5,
       "recall_strict": {
@@ -17886,13 +17887,13 @@
         "den": 94
       },
       "precision_strict": {
-        "value": 0.8867924528301887,
+        "value": 1.0,
         "ci": {
-          "lo": 0.8130822125978269,
-          "hi": 0.9494949494949495
+          "lo": 1.0,
+          "hi": 1.0
         },
         "num": 94,
-        "den": 106
+        "den": 94
       },
       "recall_lenient": {
         "value": 1.0,
@@ -17904,13 +17905,13 @@
         "den": 94
       },
       "precision_lenient": {
-        "value": 0.8867924528301887,
+        "value": 1.0,
         "ci": {
-          "lo": 0.8130822125978269,
-          "hi": 0.9494949494949495
+          "lo": 1.0,
+          "hi": 1.0
         },
         "num": 94,
-        "den": 106
+        "den": 94
       },
       "char_recall": {
         "value": 1.0,
@@ -18039,21 +18040,21 @@
       "low_confidence": false,
       "shape_only": 0,
       "recall_strict": {
-        "value": 0.9916666666666667,
+        "value": 1.0,
         "ci": {
-          "lo": 0.9724706931702345,
+          "lo": 1.0,
           "hi": 1.0
         },
-        "num": 119,
+        "num": 120,
         "den": 120
       },
       "precision_strict": {
-        "value": 0.9916666666666667,
+        "value": 1.0,
         "ci": {
-          "lo": 0.9724706931702345,
+          "lo": 1.0,
           "hi": 1.0
         },
-        "num": 119,
+        "num": 120,
         "den": 120
       },
       "recall_lenient": {
@@ -18197,7 +18198,7 @@
       "type": "all",
       "lang": "hi",
       "n": 312,
-      "n_pred": 323,
+      "n_pred": 317,
       "low_confidence": false,
       "shape_only": 3,
       "recall_strict": {
@@ -18210,13 +18211,13 @@
         "den": 312
       },
       "precision_strict": {
-        "value": 0.9071207430340558,
+        "value": 0.9242902208201893,
         "ci": {
-          "lo": 0.8724047950772088,
-          "hi": 0.9413796261210055
+          "lo": 0.8928571428571429,
+          "hi": 0.9528619528619529
         },
         "num": 293,
-        "den": 323
+        "den": 317
       },
       "recall_lenient": {
         "value": 1.0,
@@ -18228,13 +18229,13 @@
         "den": 312
       },
       "precision_lenient": {
-        "value": 0.9752321981424149,
+        "value": 0.9936908517350158,
         "ci": {
-          "lo": 0.9536983204134367,
-          "hi": 0.9931740614334471
+          "lo": 0.9851810237203495,
+          "hi": 1.0
         },
         "num": 315,
-        "den": 323
+        "den": 317
       },
       "char_recall": {
         "value": 0.994868505452213,
@@ -18305,7 +18306,7 @@
       "type": "group:other_structured",
       "lang": "hi",
       "n": 142,
-      "n_pred": 145,
+      "n_pred": 142,
       "low_confidence": false,
       "shape_only": 0,
       "recall_strict": {
@@ -18318,13 +18319,13 @@
         "den": 142
       },
       "precision_strict": {
-        "value": 0.8827586206896552,
+        "value": 0.9014084507042254,
         "ci": {
-          "lo": 0.8342657342657344,
-          "hi": 0.9310344827586207
+          "lo": 0.8529354765161878,
+          "hi": 0.9428672745694022
         },
         "num": 128,
-        "den": 145
+        "den": 142
       },
       "recall_lenient": {
         "value": 1.0,
@@ -18336,13 +18337,13 @@
         "den": 142
       },
       "precision_lenient": {
-        "value": 0.9793103448275862,
+        "value": 1.0,
         "ci": {
-          "lo": 0.9527465316835395,
+          "lo": 1.0,
           "hi": 1.0
         },
         "num": 142,
-        "den": 145
+        "den": 142
       },
       "char_recall": {
         "value": 1.0,
@@ -18359,7 +18360,7 @@
       "type": "CLAIM_NO",
       "lang": "hi",
       "n": 18,
-      "n_pred": 20,
+      "n_pred": 18,
       "low_confidence": true,
       "shape_only": 0,
       "recall_strict": {
@@ -18372,13 +18373,13 @@
         "den": 18
       },
       "precision_strict": {
-        "value": 0.9,
+        "value": 1.0,
         "ci": {
-          "lo": 0.7692307692307693,
+          "lo": 1.0,
           "hi": 1.0
         },
         "num": 18,
-        "den": 20
+        "den": 18
       },
       "recall_lenient": {
         "value": 1.0,
@@ -18390,13 +18391,13 @@
         "den": 18
       },
       "precision_lenient": {
-        "value": 0.9,
+        "value": 1.0,
         "ci": {
-          "lo": 0.7692307692307693,
+          "lo": 1.0,
           "hi": 1.0
         },
         "num": 18,
-        "den": 20
+        "den": 18
       },
       "char_recall": {
         "value": 1.0,
@@ -18899,26 +18900,26 @@
       "type": "all",
       "lang": "hi-Latn",
       "n": 475,
-      "n_pred": 500,
+      "n_pred": 475,
       "low_confidence": false,
       "shape_only": 2,
       "recall_strict": {
-        "value": 0.9810526315789474,
+        "value": 0.9831578947368421,
         "ci": {
-          "lo": 0.9690721649484536,
-          "hi": 0.991190393384342
+          "lo": 0.9713102977199924,
+          "hi": 0.9930240633074935
         },
-        "num": 466,
+        "num": 467,
         "den": 475
       },
       "precision_strict": {
-        "value": 0.932,
+        "value": 0.9831578947368421,
         "ci": {
-          "lo": 0.9115212882231661,
-          "hi": 0.951465083635513
+          "lo": 0.9713102977199924,
+          "hi": 0.9930240633074935
         },
-        "num": 466,
-        "den": 500
+        "num": 467,
+        "den": 475
       },
       "recall_lenient": {
         "value": 1.0,
@@ -18930,13 +18931,13 @@
         "den": 475
       },
       "precision_lenient": {
-        "value": 0.95,
+        "value": 1.0,
         "ci": {
-          "lo": 0.9306478564580194,
-          "hi": 0.9686685645978168
+          "lo": 1.0,
+          "hi": 1.0
         },
         "num": 475,
-        "den": 500
+        "den": 475
       },
       "char_recall": {
         "value": 1.0,
@@ -19007,26 +19008,26 @@
       "type": "group:other_structured",
       "lang": "hi-Latn",
       "n": 189,
-      "n_pred": 190,
+      "n_pred": 189,
       "low_confidence": false,
       "shape_only": 0,
       "recall_strict": {
-        "value": 0.9947089947089947,
+        "value": 1.0,
         "ci": {
-          "lo": 0.9821428571428571,
+          "lo": 1.0,
           "hi": 1.0
         },
-        "num": 188,
+        "num": 189,
         "den": 189
       },
       "precision_strict": {
-        "value": 0.9894736842105263,
+        "value": 1.0,
         "ci": {
-          "lo": 0.9746835443037974,
+          "lo": 1.0,
           "hi": 1.0
         },
-        "num": 188,
-        "den": 190
+        "num": 189,
+        "den": 189
       },
       "recall_lenient": {
         "value": 1.0,
@@ -19038,13 +19039,13 @@
         "den": 189
       },
       "precision_lenient": {
-        "value": 0.9947368421052631,
+        "value": 1.0,
         "ci": {
-          "lo": 0.9834231123388583,
+          "lo": 1.0,
           "hi": 1.0
         },
         "num": 189,
-        "den": 190
+        "den": 189
       },
       "char_recall": {
         "value": 1.0,
@@ -19115,7 +19116,7 @@
       "type": "CLAIM_NO",
       "lang": "hi-Latn",
       "n": 17,
-      "n_pred": 18,
+      "n_pred": 17,
       "low_confidence": true,
       "shape_only": 0,
       "recall_strict": {
@@ -19128,13 +19129,13 @@
         "den": 17
       },
       "precision_strict": {
-        "value": 0.9444444444444444,
+        "value": 1.0,
         "ci": {
-          "lo": 0.8181818181818182,
+          "lo": 1.0,
           "hi": 1.0
         },
         "num": 17,
-        "den": 18
+        "den": 17
       },
       "recall_lenient": {
         "value": 1.0,
@@ -19146,13 +19147,13 @@
         "den": 17
       },
       "precision_lenient": {
-        "value": 0.9444444444444444,
+        "value": 1.0,
         "ci": {
-          "lo": 0.8181818181818182,
+          "lo": 1.0,
           "hi": 1.0
         },
         "num": 17,
-        "den": 18
+        "den": 17
       },
       "char_recall": {
         "value": 1.0,
@@ -19277,7 +19278,7 @@
       "type": "CLAIM_NO",
       "lang": "de",
       "n": 14,
-      "n_pred": 17,
+      "n_pred": 15,
       "low_confidence": true,
       "shape_only": 0,
       "recall_strict": {
@@ -19290,13 +19291,13 @@
         "den": 14
       },
       "precision_strict": {
-        "value": 0.8235294117647058,
+        "value": 0.9333333333333333,
         "ci": {
-          "lo": 0.6428571428571429,
+          "lo": 0.7692307692307693,
           "hi": 1.0
         },
         "num": 14,
-        "den": 17
+        "den": 15
       },
       "recall_lenient": {
         "value": 1.0,
@@ -19308,13 +19309,13 @@
         "den": 14
       },
       "precision_lenient": {
-        "value": 0.8235294117647058,
+        "value": 0.9333333333333333,
         "ci": {
-          "lo": 0.6428571428571429,
+          "lo": 0.7692307692307693,
           "hi": 1.0
         },
         "num": 14,
-        "den": 17
+        "den": 15
       },
       "char_recall": {
         "value": 1.0,
@@ -19655,7 +19656,7 @@
       "type": "group:checksum_ids",
       "lang": "hi-Latn",
       "n": 81,
-      "n_pred": 105,
+      "n_pred": 81,
       "low_confidence": false,
       "shape_only": 2,
       "recall_strict": {
@@ -19668,13 +19669,13 @@
         "den": 81
       },
       "precision_strict": {
-        "value": 0.7714285714285715,
+        "value": 1.0,
         "ci": {
-          "lo": 0.689309600862999,
-          "hi": 0.8557692307692307
+          "lo": 1.0,
+          "hi": 1.0
         },
         "num": 81,
-        "den": 105
+        "den": 81
       },
       "recall_lenient": {
         "value": 1.0,
@@ -19686,13 +19687,13 @@
         "den": 81
       },
       "precision_lenient": {
-        "value": 0.7714285714285715,
+        "value": 1.0,
         "ci": {
-          "lo": 0.689309600862999,
-          "hi": 0.8557692307692307
+          "lo": 1.0,
+          "hi": 1.0
         },
         "num": 81,
-        "den": 105
+        "den": 81
       },
       "char_recall": {
         "value": 1.0,
@@ -19713,21 +19714,21 @@
       "low_confidence": true,
       "shape_only": 0,
       "recall_strict": {
-        "value": 0.9736842105263158,
+        "value": 1.0,
         "ci": {
-          "lo": 0.9166666666666666,
+          "lo": 1.0,
           "hi": 1.0
         },
-        "num": 37,
+        "num": 38,
         "den": 38
       },
       "precision_strict": {
-        "value": 0.9736842105263158,
+        "value": 1.0,
         "ci": {
-          "lo": 0.9166666666666666,
+          "lo": 1.0,
           "hi": 1.0
         },
-        "num": 37,
+        "num": 38,
         "den": 38
       },
       "recall_lenient": {
@@ -20033,7 +20034,7 @@
       "type": "POLICY_NO",
       "lang": "hi",
       "n": 18,
-      "n_pred": 19,
+      "n_pred": 18,
       "low_confidence": true,
       "shape_only": 0,
       "recall_strict": {
@@ -20046,13 +20047,13 @@
         "den": 18
       },
       "precision_strict": {
-        "value": 0.9473684210526315,
+        "value": 1.0,
         "ci": {
-          "lo": 0.8571428571428571,
+          "lo": 1.0,
           "hi": 1.0
         },
         "num": 18,
-        "den": 19
+        "den": 18
       },
       "recall_lenient": {
         "value": 1.0,
@@ -20064,13 +20065,13 @@
         "den": 18
       },
       "precision_lenient": {
-        "value": 0.9473684210526315,
+        "value": 1.0,
         "ci": {
-          "lo": 0.8571428571428571,
+          "lo": 1.0,
           "hi": 1.0
         },
         "num": 18,
-        "den": 19
+        "den": 18
       },
       "char_recall": {
         "value": 1.0,
@@ -20249,7 +20250,7 @@
       "type": "PAN",
       "lang": "en",
       "n": 40,
-      "n_pred": 52,
+      "n_pred": 40,
       "low_confidence": true,
       "shape_only": 5,
       "recall_strict": {
@@ -20262,13 +20263,13 @@
         "den": 40
       },
       "precision_strict": {
-        "value": 0.7692307692307693,
+        "value": 1.0,
         "ci": {
-          "lo": 0.65,
-          "hi": 0.8909189723320158
+          "lo": 1.0,
+          "hi": 1.0
         },
         "num": 40,
-        "den": 52
+        "den": 40
       },
       "recall_lenient": {
         "value": 1.0,
@@ -20280,13 +20281,13 @@
         "den": 40
       },
       "precision_lenient": {
-        "value": 0.7692307692307693,
+        "value": 1.0,
         "ci": {
-          "lo": 0.65,
-          "hi": 0.8909189723320158
+          "lo": 1.0,
+          "hi": 1.0
         },
         "num": 40,
-        "den": 52
+        "den": 40
       },
       "char_recall": {
         "value": 1.0,
@@ -20303,7 +20304,7 @@
       "type": "PAN",
       "lang": "all",
       "n": 89,
-      "n_pred": 127,
+      "n_pred": 89,
       "low_confidence": false,
       "shape_only": 10,
       "recall_strict": {
@@ -20316,13 +20317,13 @@
         "den": 89
       },
       "precision_strict": {
-        "value": 0.7007874015748031,
+        "value": 1.0,
         "ci": {
-          "lo": 0.6165366245803187,
-          "hi": 0.7845135467980295
+          "lo": 1.0,
+          "hi": 1.0
         },
         "num": 89,
-        "den": 127
+        "den": 89
       },
       "recall_lenient": {
         "value": 1.0,
@@ -20334,13 +20335,13 @@
         "den": 89
       },
       "precision_lenient": {
-        "value": 0.7007874015748031,
+        "value": 1.0,
         "ci": {
-          "lo": 0.6165366245803187,
-          "hi": 0.7845135467980295
+          "lo": 1.0,
+          "hi": 1.0
         },
         "num": 89,
-        "den": 127
+        "den": 89
       },
       "char_recall": {
         "value": 1.0,
@@ -20411,7 +20412,7 @@
       "type": "CLAIM_NO",
       "lang": "en",
       "n": 15,
-      "n_pred": 19,
+      "n_pred": 16,
       "low_confidence": true,
       "shape_only": 0,
       "recall_strict": {
@@ -20424,13 +20425,13 @@
         "den": 15
       },
       "precision_strict": {
-        "value": 0.7894736842105263,
+        "value": 0.9375,
         "ci": {
-          "lo": 0.5881127450980392,
-          "hi": 0.9473684210526315
+          "lo": 0.7857142857142857,
+          "hi": 1.0
         },
         "num": 15,
-        "den": 19
+        "den": 16
       },
       "recall_lenient": {
         "value": 1.0,
@@ -20442,13 +20443,13 @@
         "den": 15
       },
       "precision_lenient": {
-        "value": 0.7894736842105263,
+        "value": 0.9375,
         "ci": {
-          "lo": 0.5881127450980392,
-          "hi": 0.9473684210526315
+          "lo": 0.7857142857142857,
+          "hi": 1.0
         },
         "num": 15,
-        "den": 19
+        "den": 16
       },
       "char_recall": {
         "value": 1.0,
@@ -20843,7 +20844,7 @@
       "type": "group:checksum_ids",
       "lang": "hi",
       "n": 43,
-      "n_pred": 46,
+      "n_pred": 43,
       "low_confidence": true,
       "shape_only": 3,
       "recall_strict": {
@@ -20856,13 +20857,13 @@
         "den": 43
       },
       "precision_strict": {
-        "value": 0.9347826086956522,
+        "value": 1.0,
         "ci": {
-          "lo": 0.85,
+          "lo": 1.0,
           "hi": 1.0
         },
         "num": 43,
-        "den": 46
+        "den": 43
       },
       "recall_lenient": {
         "value": 1.0,
@@ -20874,13 +20875,13 @@
         "den": 43
       },
       "precision_lenient": {
-        "value": 0.9347826086956522,
+        "value": 1.0,
         "ci": {
-          "lo": 0.85,
+          "lo": 1.0,
           "hi": 1.0
         },
         "num": 43,
-        "den": 46
+        "den": 43
       },
       "char_recall": {
         "value": 1.0,
@@ -20897,7 +20898,7 @@
       "type": "PAN",
       "lang": "hi",
       "n": 17,
-      "n_pred": 19,
+      "n_pred": 17,
       "low_confidence": true,
       "shape_only": 3,
       "recall_strict": {
@@ -20910,13 +20911,13 @@
         "den": 17
       },
       "precision_strict": {
-        "value": 0.8947368421052632,
+        "value": 1.0,
         "ci": {
-          "lo": 0.7220238095238095,
+          "lo": 1.0,
           "hi": 1.0
         },
         "num": 17,
-        "den": 19
+        "den": 17
       },
       "recall_lenient": {
         "value": 1.0,
@@ -20928,13 +20929,13 @@
         "den": 17
       },
       "precision_lenient": {
-        "value": 0.8947368421052632,
+        "value": 1.0,
         "ci": {
-          "lo": 0.7220238095238095,
+          "lo": 1.0,
           "hi": 1.0
         },
         "num": 17,
-        "den": 19
+        "den": 17
       },
       "char_recall": {
         "value": 1.0,
@@ -21167,7 +21168,7 @@
       "type": "CLAIM_NO",
       "lang": "fr",
       "n": 13,
-      "n_pred": 19,
+      "n_pred": 14,
       "low_confidence": true,
       "shape_only": 0,
       "recall_strict": {
@@ -21180,13 +21181,13 @@
         "den": 13
       },
       "precision_strict": {
-        "value": 0.6842105263157895,
+        "value": 0.9285714285714286,
         "ci": {
-          "lo": 0.4090909090909091,
+          "lo": 0.75,
           "hi": 1.0
         },
         "num": 13,
-        "den": 19
+        "den": 14
       },
       "recall_lenient": {
         "value": 1.0,
@@ -21198,13 +21199,13 @@
         "den": 13
       },
       "precision_lenient": {
-        "value": 0.6842105263157895,
+        "value": 0.9285714285714286,
         "ci": {
-          "lo": 0.4090909090909091,
+          "lo": 0.75,
           "hi": 1.0
         },
         "num": 13,
-        "den": 19
+        "den": 14
       },
       "char_recall": {
         "value": 1.0,
@@ -21329,7 +21330,7 @@
       "type": "PAN",
       "lang": "hi-Latn",
       "n": 32,
-      "n_pred": 56,
+      "n_pred": 32,
       "low_confidence": true,
       "shape_only": 2,
       "recall_strict": {
@@ -21342,13 +21343,13 @@
         "den": 32
       },
       "precision_strict": {
-        "value": 0.5714285714285714,
+        "value": 1.0,
         "ci": {
-          "lo": 0.4463789682539683,
-          "hi": 0.7059436274509804
+          "lo": 1.0,
+          "hi": 1.0
         },
         "num": 32,
-        "den": 56
+        "den": 32
       },
       "recall_lenient": {
         "value": 1.0,
@@ -21360,13 +21361,13 @@
         "den": 32
       },
       "precision_lenient": {
-        "value": 0.5714285714285714,
+        "value": 1.0,
         "ci": {
-          "lo": 0.4463789682539683,
-          "hi": 0.7059436274509804
+          "lo": 1.0,
+          "hi": 1.0
         },
         "num": 32,
-        "den": 56
+        "den": 32
       },
       "char_recall": {
         "value": 1.0,
@@ -21545,7 +21546,7 @@
       "type": "IBAN",
       "lang": "hi",
       "n": 0,
-      "n_pred": 1,
+      "n_pred": 0,
       "low_confidence": true,
       "shape_only": 0,
       "recall_strict": {
@@ -21558,13 +21559,13 @@
         "den": 0
       },
       "precision_strict": {
-        "value": 0.0,
+        "value": null,
         "ci": {
-          "lo": 0.0,
-          "hi": 0.0
+          "lo": null,
+          "hi": null
         },
         "num": 0,
-        "den": 1
+        "den": 0
       },
       "recall_lenient": {
         "value": null,
@@ -21576,13 +21577,7195 @@
         "den": 0
       },
       "precision_lenient": {
-        "value": 0.0,
+        "value": null,
         "ci": {
-          "lo": 0.0,
-          "hi": 0.0
+          "lo": null,
+          "hi": null
         },
         "num": 0,
-        "den": 1
+        "den": 0
+      },
+      "char_recall": {
+        "value": null,
+        "ci": {
+          "lo": null,
+          "hi": null
+        },
+        "num": 0,
+        "den": 0
+      }
+    },
+    {
+      "system": "D",
+      "type": "NAME",
+      "lang": "es",
+      "n": 137,
+      "n_pred": 137,
+      "low_confidence": false,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 137,
+        "den": 137
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 137,
+        "den": 137
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 137,
+        "den": 137
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 137,
+        "den": 137
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 1776,
+        "den": 1776
+      }
+    },
+    {
+      "system": "D",
+      "type": "NAME",
+      "lang": "all",
+      "n": 823,
+      "n_pred": 826,
+      "low_confidence": false,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 0.982989064398542,
+        "ci": {
+          "lo": 0.9738471060902568,
+          "hi": 0.9915568528463394
+        },
+        "num": 809,
+        "den": 823
+      },
+      "precision_strict": {
+        "value": 0.9794188861985472,
+        "ci": {
+          "lo": 0.9688901085533557,
+          "hi": 0.9892601431980907
+        },
+        "num": 809,
+        "den": 826
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 823,
+        "den": 823
+      },
+      "precision_lenient": {
+        "value": 0.9963680387409201,
+        "ci": {
+          "lo": 0.9916765755053508,
+          "hi": 1.0
+        },
+        "num": 823,
+        "den": 826
+      },
+      "char_recall": {
+        "value": 0.9987839101964453,
+        "ci": {
+          "lo": 0.9968928841838779,
+          "hi": 1.0
+        },
+        "num": 10677,
+        "den": 10690
+      }
+    },
+    {
+      "system": "D",
+      "type": "group:name",
+      "lang": "es",
+      "n": 137,
+      "n_pred": 137,
+      "low_confidence": false,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 137,
+        "den": 137
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 137,
+        "den": 137
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 137,
+        "den": 137
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 137,
+        "den": 137
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 1776,
+        "den": 1776
+      }
+    },
+    {
+      "system": "D",
+      "type": "group:name",
+      "lang": "all",
+      "n": 823,
+      "n_pred": 826,
+      "low_confidence": false,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 0.982989064398542,
+        "ci": {
+          "lo": 0.9738471060902568,
+          "hi": 0.9915568528463394
+        },
+        "num": 809,
+        "den": 823
+      },
+      "precision_strict": {
+        "value": 0.9794188861985472,
+        "ci": {
+          "lo": 0.9688901085533557,
+          "hi": 0.9892601431980907
+        },
+        "num": 809,
+        "den": 826
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 823,
+        "den": 823
+      },
+      "precision_lenient": {
+        "value": 0.9963680387409201,
+        "ci": {
+          "lo": 0.9916765755053508,
+          "hi": 1.0
+        },
+        "num": 823,
+        "den": 826
+      },
+      "char_recall": {
+        "value": 0.9987839101964453,
+        "ci": {
+          "lo": 0.9968928841838779,
+          "hi": 1.0
+        },
+        "num": 10677,
+        "den": 10690
+      }
+    },
+    {
+      "system": "D",
+      "type": "all",
+      "lang": "es",
+      "n": 410,
+      "n_pred": 427,
+      "low_confidence": false,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 410,
+        "den": 410
+      },
+      "precision_strict": {
+        "value": 0.9601873536299765,
+        "ci": {
+          "lo": 0.9414037024456522,
+          "hi": 0.9773891982434696
+        },
+        "num": 410,
+        "den": 427
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 410,
+        "den": 410
+      },
+      "precision_lenient": {
+        "value": 0.9601873536299765,
+        "ci": {
+          "lo": 0.9414037024456522,
+          "hi": 0.9773891982434696
+        },
+        "num": 410,
+        "den": 427
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 6569,
+        "den": 6569
+      }
+    },
+    {
+      "system": "D",
+      "type": "all",
+      "lang": "all",
+      "n": 2475,
+      "n_pred": 2501,
+      "low_confidence": false,
+      "shape_only": 10,
+      "recall_strict": {
+        "value": 0.9785858585858586,
+        "ci": {
+          "lo": 0.9730252853916179,
+          "hi": 0.9841919652648469
+        },
+        "num": 2422,
+        "den": 2475
+      },
+      "precision_strict": {
+        "value": 0.9684126349460216,
+        "ci": {
+          "lo": 0.9615226522737534,
+          "hi": 0.9756107297599922
+        },
+        "num": 2422,
+        "den": 2501
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 2475,
+        "den": 2475
+      },
+      "precision_lenient": {
+        "value": 0.9908036785285885,
+        "ci": {
+          "lo": 0.9863833875199337,
+          "hi": 0.9943713475001956
+        },
+        "num": 2478,
+        "den": 2501
+      },
+      "char_recall": {
+        "value": 0.9993783832785101,
+        "ci": {
+          "lo": 0.9987201480623001,
+          "hi": 0.9998951817645992
+        },
+        "num": 38585,
+        "den": 38609
+      }
+    },
+    {
+      "system": "D",
+      "type": "IBAN",
+      "lang": "es",
+      "n": 30,
+      "n_pred": 30,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 30,
+        "den": 30
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 30,
+        "den": 30
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 30,
+        "den": 30
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 30,
+        "den": 30
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 815,
+        "den": 815
+      }
+    },
+    {
+      "system": "D",
+      "type": "IBAN",
+      "lang": "all",
+      "n": 96,
+      "n_pred": 96,
+      "low_confidence": false,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 96,
+        "den": 96
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 96,
+        "den": 96
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 96,
+        "den": 96
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 96,
+        "den": 96
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 2680,
+        "den": 2680
+      }
+    },
+    {
+      "system": "D",
+      "type": "group:checksum_ids",
+      "lang": "es",
+      "n": 84,
+      "n_pred": 84,
+      "low_confidence": false,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 84,
+        "den": 84
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 84,
+        "den": 84
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 84,
+        "den": 84
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 84,
+        "den": 84
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 1387,
+        "den": 1387
+      }
+    },
+    {
+      "system": "D",
+      "type": "group:checksum_ids",
+      "lang": "all",
+      "n": 453,
+      "n_pred": 453,
+      "low_confidence": false,
+      "shape_only": 10,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 453,
+        "den": 453
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 453,
+        "den": 453
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 453,
+        "den": 453
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 453,
+        "den": 453
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 7072,
+        "den": 7072
+      }
+    },
+    {
+      "system": "D",
+      "type": "CLAIM_NO",
+      "lang": "es",
+      "n": 24,
+      "n_pred": 40,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 24,
+        "den": 24
+      },
+      "precision_strict": {
+        "value": 0.6,
+        "ci": {
+          "lo": 0.47619047619047616,
+          "hi": 0.7297557172557172
+        },
+        "num": 24,
+        "den": 40
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 24,
+        "den": 24
+      },
+      "precision_lenient": {
+        "value": 0.6,
+        "ci": {
+          "lo": 0.47619047619047616,
+          "hi": 0.7297557172557172
+        },
+        "num": 24,
+        "den": 40
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 336,
+        "den": 336
+      }
+    },
+    {
+      "system": "D",
+      "type": "CLAIM_NO",
+      "lang": "all",
+      "n": 101,
+      "n_pred": 120,
+      "low_confidence": false,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 101,
+        "den": 101
+      },
+      "precision_strict": {
+        "value": 0.8416666666666667,
+        "ci": {
+          "lo": 0.7769,
+          "hi": 0.9022002103786816
+        },
+        "num": 101,
+        "den": 120
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 101,
+        "den": 101
+      },
+      "precision_lenient": {
+        "value": 0.8416666666666667,
+        "ci": {
+          "lo": 0.7769,
+          "hi": 0.9022002103786816
+        },
+        "num": 101,
+        "den": 120
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 1353,
+        "den": 1353
+      }
+    },
+    {
+      "system": "D",
+      "type": "group:other_structured",
+      "lang": "es",
+      "n": 149,
+      "n_pred": 165,
+      "low_confidence": false,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 149,
+        "den": 149
+      },
+      "precision_strict": {
+        "value": 0.9030303030303031,
+        "ci": {
+          "lo": 0.8603351955307262,
+          "hi": 0.9466842105263158
+        },
+        "num": 149,
+        "den": 165
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 149,
+        "den": 149
+      },
+      "precision_lenient": {
+        "value": 0.9030303030303031,
+        "ci": {
+          "lo": 0.8603351955307262,
+          "hi": 0.9466842105263158
+        },
+        "num": 149,
+        "den": 165
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 2235,
+        "den": 2235
+      }
+    },
+    {
+      "system": "D",
+      "type": "group:other_structured",
+      "lang": "all",
+      "n": 931,
+      "n_pred": 950,
+      "low_confidence": false,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 0.9699248120300752,
+        "ci": {
+          "lo": 0.9584665300546448,
+          "hi": 0.9799576788033522
+        },
+        "num": 903,
+        "den": 931
+      },
+      "precision_strict": {
+        "value": 0.9505263157894737,
+        "ci": {
+          "lo": 0.9365223593008695,
+          "hi": 0.9622641509433962
+        },
+        "num": 903,
+        "den": 950
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 931,
+        "den": 931
+      },
+      "precision_lenient": {
+        "value": 0.98,
+        "ci": {
+          "lo": 0.9700506360314212,
+          "hi": 0.9887181510710259
+        },
+        "num": 931,
+        "den": 950
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 13288,
+        "den": 13288
+      }
+    },
+    {
+      "system": "D",
+      "type": "PHONE_EU",
+      "lang": "es",
+      "n": 43,
+      "n_pred": 43,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 43,
+        "den": 43
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 43,
+        "den": 43
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 43,
+        "den": 43
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 43,
+        "den": 43
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 581,
+        "den": 581
+      }
+    },
+    {
+      "system": "D",
+      "type": "PHONE_EU",
+      "lang": "all",
+      "n": 128,
+      "n_pred": 128,
+      "low_confidence": false,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 128,
+        "den": 128
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 128,
+        "den": 128
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 128,
+        "den": 128
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 128,
+        "den": 128
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 1864,
+        "den": 1864
+      }
+    },
+    {
+      "system": "D",
+      "type": "EMAIL",
+      "lang": "es",
+      "n": 26,
+      "n_pred": 26,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 26,
+        "den": 26
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 26,
+        "den": 26
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 26,
+        "den": 26
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 26,
+        "den": 26
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 630,
+        "den": 630
+      }
+    },
+    {
+      "system": "D",
+      "type": "EMAIL",
+      "lang": "all",
+      "n": 144,
+      "n_pred": 144,
+      "low_confidence": false,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 144,
+        "den": 144
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 144,
+        "den": 144
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 144,
+        "den": 144
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 144,
+        "den": 144
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 3388,
+        "den": 3388
+      }
+    },
+    {
+      "system": "D",
+      "type": "ACCOUNT_NO",
+      "lang": "es",
+      "n": 17,
+      "n_pred": 17,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 17,
+        "den": 17
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 17,
+        "den": 17
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 17,
+        "den": 17
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 17,
+        "den": 17
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 68,
+        "den": 68
+      }
+    },
+    {
+      "system": "D",
+      "type": "ACCOUNT_NO",
+      "lang": "all",
+      "n": 194,
+      "n_pred": 194,
+      "low_confidence": false,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 0.8556701030927835,
+        "ci": {
+          "lo": 0.8043148880105402,
+          "hi": 0.9038461538461539
+        },
+        "num": 166,
+        "den": 194
+      },
+      "precision_strict": {
+        "value": 0.8556701030927835,
+        "ci": {
+          "lo": 0.8043148880105402,
+          "hi": 0.9038461538461539
+        },
+        "num": 166,
+        "den": 194
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 194,
+        "den": 194
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 194,
+        "den": 194
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 1506,
+        "den": 1506
+      }
+    },
+    {
+      "system": "D",
+      "type": "ES_DNI",
+      "lang": "es",
+      "n": 34,
+      "n_pred": 34,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 34,
+        "den": 34
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 34,
+        "den": 34
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 34,
+        "den": 34
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 34,
+        "den": 34
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 306,
+        "den": 306
+      }
+    },
+    {
+      "system": "D",
+      "type": "ES_DNI",
+      "lang": "all",
+      "n": 34,
+      "n_pred": 34,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 34,
+        "den": 34
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 34,
+        "den": 34
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 34,
+        "den": 34
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 34,
+        "den": 34
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 306,
+        "den": 306
+      }
+    },
+    {
+      "system": "D",
+      "type": "ADDRESS",
+      "lang": "es",
+      "n": 26,
+      "n_pred": 26,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 26,
+        "den": 26
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 26,
+        "den": 26
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 26,
+        "den": 26
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 26,
+        "den": 26
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 1031,
+        "den": 1031
+      }
+    },
+    {
+      "system": "D",
+      "type": "ADDRESS",
+      "lang": "all",
+      "n": 177,
+      "n_pred": 180,
+      "low_confidence": false,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 0.9378531073446328,
+        "ci": {
+          "lo": 0.9028532818532818,
+          "hi": 0.9702395685997172
+        },
+        "num": 166,
+        "den": 177
+      },
+      "precision_strict": {
+        "value": 0.9222222222222223,
+        "ci": {
+          "lo": 0.8756587837837838,
+          "hi": 0.9636387187941592
+        },
+        "num": 166,
+        "den": 180
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 177,
+        "den": 177
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 180,
+        "den": 180
+      },
+      "char_recall": {
+        "value": 0.9983323226197696,
+        "ci": {
+          "lo": 0.9959125210536466,
+          "hi": 1.0
+        },
+        "num": 6585,
+        "den": 6596
+      }
+    },
+    {
+      "system": "D",
+      "type": "group:address",
+      "lang": "es",
+      "n": 26,
+      "n_pred": 26,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 26,
+        "den": 26
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 26,
+        "den": 26
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 26,
+        "den": 26
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 26,
+        "den": 26
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 1031,
+        "den": 1031
+      }
+    },
+    {
+      "system": "D",
+      "type": "group:address",
+      "lang": "all",
+      "n": 177,
+      "n_pred": 180,
+      "low_confidence": false,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 0.9378531073446328,
+        "ci": {
+          "lo": 0.9028532818532818,
+          "hi": 0.9702395685997172
+        },
+        "num": 166,
+        "den": 177
+      },
+      "precision_strict": {
+        "value": 0.9222222222222223,
+        "ci": {
+          "lo": 0.8756587837837838,
+          "hi": 0.9636387187941592
+        },
+        "num": 166,
+        "den": 180
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 177,
+        "den": 177
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 180,
+        "den": 180
+      },
+      "char_recall": {
+        "value": 0.9983323226197696,
+        "ci": {
+          "lo": 0.9959125210536466,
+          "hi": 1.0
+        },
+        "num": 6585,
+        "den": 6596
+      }
+    },
+    {
+      "system": "D",
+      "type": "NAME",
+      "lang": "fr",
+      "n": 121,
+      "n_pred": 121,
+      "low_confidence": false,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 0.9256198347107438,
+        "ci": {
+          "lo": 0.8732338475296221,
+          "hi": 0.9672131147540983
+        },
+        "num": 112,
+        "den": 121
+      },
+      "precision_strict": {
+        "value": 0.9256198347107438,
+        "ci": {
+          "lo": 0.8732338475296221,
+          "hi": 0.9672131147540983
+        },
+        "num": 112,
+        "den": 121
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 121,
+        "den": 121
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 121,
+        "den": 121
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 1709,
+        "den": 1709
+      }
+    },
+    {
+      "system": "D",
+      "type": "group:name",
+      "lang": "fr",
+      "n": 121,
+      "n_pred": 121,
+      "low_confidence": false,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 0.9256198347107438,
+        "ci": {
+          "lo": 0.8732338475296221,
+          "hi": 0.9672131147540983
+        },
+        "num": 112,
+        "den": 121
+      },
+      "precision_strict": {
+        "value": 0.9256198347107438,
+        "ci": {
+          "lo": 0.8732338475296221,
+          "hi": 0.9672131147540983
+        },
+        "num": 112,
+        "den": 121
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 121,
+        "den": 121
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 121,
+        "den": 121
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 1709,
+        "den": 1709
+      }
+    },
+    {
+      "system": "D",
+      "type": "all",
+      "lang": "fr",
+      "n": 366,
+      "n_pred": 367,
+      "low_confidence": false,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 0.9754098360655737,
+        "ci": {
+          "lo": 0.9586957321109013,
+          "hi": 0.9888009049773756
+        },
+        "num": 357,
+        "den": 366
+      },
+      "precision_strict": {
+        "value": 0.9727520435967303,
+        "ci": {
+          "lo": 0.9556684927384882,
+          "hi": 0.9870179692430332
+        },
+        "num": 357,
+        "den": 367
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 366,
+        "den": 366
+      },
+      "precision_lenient": {
+        "value": 0.997275204359673,
+        "ci": {
+          "lo": 0.9909677297252657,
+          "hi": 1.0
+        },
+        "num": 366,
+        "den": 367
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 6702,
+        "den": 6702
+      }
+    },
+    {
+      "system": "D",
+      "type": "POLICY_NO",
+      "lang": "fr",
+      "n": 27,
+      "n_pred": 27,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 27,
+        "den": 27
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 27,
+        "den": 27
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 27,
+        "den": 27
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 27,
+        "den": 27
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 420,
+        "den": 420
+      }
+    },
+    {
+      "system": "D",
+      "type": "POLICY_NO",
+      "lang": "all",
+      "n": 166,
+      "n_pred": 166,
+      "low_confidence": false,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 166,
+        "den": 166
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 166,
+        "den": 166
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 166,
+        "den": 166
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 166,
+        "den": 166
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 2631,
+        "den": 2631
+      }
+    },
+    {
+      "system": "D",
+      "type": "group:other_structured",
+      "lang": "fr",
+      "n": 115,
+      "n_pred": 116,
+      "low_confidence": false,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 115,
+        "den": 115
+      },
+      "precision_strict": {
+        "value": 0.9913793103448276,
+        "ci": {
+          "lo": 0.9714285714285714,
+          "hi": 1.0
+        },
+        "num": 115,
+        "den": 116
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 115,
+        "den": 115
+      },
+      "precision_lenient": {
+        "value": 0.9913793103448276,
+        "ci": {
+          "lo": 0.9714285714285714,
+          "hi": 1.0
+        },
+        "num": 115,
+        "den": 116
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 1804,
+        "den": 1804
+      }
+    },
+    {
+      "system": "D",
+      "type": "FR_NIR",
+      "lang": "fr",
+      "n": 29,
+      "n_pred": 29,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 29,
+        "den": 29
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 29,
+        "den": 29
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 29,
+        "den": 29
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 29,
+        "den": 29
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 567,
+        "den": 567
+      }
+    },
+    {
+      "system": "D",
+      "type": "FR_NIR",
+      "lang": "all",
+      "n": 29,
+      "n_pred": 29,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 29,
+        "den": 29
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 29,
+        "den": 29
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 29,
+        "den": 29
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 29,
+        "den": 29
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 567,
+        "den": 567
+      }
+    },
+    {
+      "system": "D",
+      "type": "group:checksum_ids",
+      "lang": "fr",
+      "n": 73,
+      "n_pred": 73,
+      "low_confidence": false,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 73,
+        "den": 73
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 73,
+        "den": 73
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 73,
+        "den": 73
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 73,
+        "den": 73
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 1667,
+        "den": 1667
+      }
+    },
+    {
+      "system": "D",
+      "type": "DOB",
+      "lang": "fr",
+      "n": 25,
+      "n_pred": 25,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 25,
+        "den": 25
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 25,
+        "den": 25
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 25,
+        "den": 25
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 25,
+        "den": 25
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 250,
+        "den": 250
+      }
+    },
+    {
+      "system": "D",
+      "type": "DOB",
+      "lang": "all",
+      "n": 91,
+      "n_pred": 92,
+      "low_confidence": false,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 91,
+        "den": 91
+      },
+      "precision_strict": {
+        "value": 0.9891304347826086,
+        "ci": {
+          "lo": 0.9636079545454546,
+          "hi": 1.0
+        },
+        "num": 91,
+        "den": 92
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 91,
+        "den": 91
+      },
+      "precision_lenient": {
+        "value": 0.9891304347826086,
+        "ci": {
+          "lo": 0.9636079545454546,
+          "hi": 1.0
+        },
+        "num": 91,
+        "den": 92
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 963,
+        "den": 963
+      }
+    },
+    {
+      "system": "D",
+      "type": "group:dob",
+      "lang": "fr",
+      "n": 25,
+      "n_pred": 25,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 25,
+        "den": 25
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 25,
+        "den": 25
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 25,
+        "den": 25
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 25,
+        "den": 25
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 250,
+        "den": 250
+      }
+    },
+    {
+      "system": "D",
+      "type": "group:dob",
+      "lang": "all",
+      "n": 91,
+      "n_pred": 92,
+      "low_confidence": false,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 91,
+        "den": 91
+      },
+      "precision_strict": {
+        "value": 0.9891304347826086,
+        "ci": {
+          "lo": 0.9636079545454546,
+          "hi": 1.0
+        },
+        "num": 91,
+        "den": 92
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 91,
+        "den": 91
+      },
+      "precision_lenient": {
+        "value": 0.9891304347826086,
+        "ci": {
+          "lo": 0.9636079545454546,
+          "hi": 1.0
+        },
+        "num": 91,
+        "den": 92
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 963,
+        "den": 963
+      }
+    },
+    {
+      "system": "D",
+      "type": "PHONE_EU",
+      "lang": "fr",
+      "n": 34,
+      "n_pred": 34,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 34,
+        "den": 34
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 34,
+        "den": 34
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 34,
+        "den": 34
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 34,
+        "den": 34
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 548,
+        "den": 548
+      }
+    },
+    {
+      "system": "D",
+      "type": "EMAIL",
+      "lang": "fr",
+      "n": 25,
+      "n_pred": 25,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 25,
+        "den": 25
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 25,
+        "den": 25
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 25,
+        "den": 25
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 25,
+        "den": 25
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 601,
+        "den": 601
+      }
+    },
+    {
+      "system": "D",
+      "type": "IBAN",
+      "lang": "fr",
+      "n": 30,
+      "n_pred": 30,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 30,
+        "den": 30
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 30,
+        "den": 30
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 30,
+        "den": 30
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 30,
+        "den": 30
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 948,
+        "den": 948
+      }
+    },
+    {
+      "system": "D",
+      "type": "CARD",
+      "lang": "fr",
+      "n": 14,
+      "n_pred": 14,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 14,
+        "den": 14
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 14,
+        "den": 14
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 14,
+        "den": 14
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 14,
+        "den": 14
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 152,
+        "den": 152
+      }
+    },
+    {
+      "system": "D",
+      "type": "CARD",
+      "lang": "all",
+      "n": 123,
+      "n_pred": 123,
+      "low_confidence": false,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 123,
+        "den": 123
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 123,
+        "den": 123
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 123,
+        "den": 123
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 123,
+        "den": 123
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 1548,
+        "den": 1548
+      }
+    },
+    {
+      "system": "D",
+      "type": "NAME",
+      "lang": "de",
+      "n": 137,
+      "n_pred": 137,
+      "low_confidence": false,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 0.9781021897810219,
+        "ci": {
+          "lo": 0.9495798319327731,
+          "hi": 1.0
+        },
+        "num": 134,
+        "den": 137
+      },
+      "precision_strict": {
+        "value": 0.9781021897810219,
+        "ci": {
+          "lo": 0.9495798319327731,
+          "hi": 1.0
+        },
+        "num": 134,
+        "den": 137
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 137,
+        "den": 137
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 137,
+        "den": 137
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 1823,
+        "den": 1823
+      }
+    },
+    {
+      "system": "D",
+      "type": "group:name",
+      "lang": "de",
+      "n": 137,
+      "n_pred": 137,
+      "low_confidence": false,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 0.9781021897810219,
+        "ci": {
+          "lo": 0.9495798319327731,
+          "hi": 1.0
+        },
+        "num": 134,
+        "den": 137
+      },
+      "precision_strict": {
+        "value": 0.9781021897810219,
+        "ci": {
+          "lo": 0.9495798319327731,
+          "hi": 1.0
+        },
+        "num": 134,
+        "den": 137
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 137,
+        "den": 137
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 137,
+        "den": 137
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 1823,
+        "den": 1823
+      }
+    },
+    {
+      "system": "D",
+      "type": "all",
+      "lang": "de",
+      "n": 396,
+      "n_pred": 397,
+      "low_confidence": false,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 0.9924242424242424,
+        "ci": {
+          "lo": 0.982506009922766,
+          "hi": 1.0
+        },
+        "num": 393,
+        "den": 396
+      },
+      "precision_strict": {
+        "value": 0.9899244332493703,
+        "ci": {
+          "lo": 0.9788577916484893,
+          "hi": 0.997773198060587
+        },
+        "num": 393,
+        "den": 397
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 396,
+        "den": 396
+      },
+      "precision_lenient": {
+        "value": 0.9974811083123426,
+        "ci": {
+          "lo": 0.9914995953055443,
+          "hi": 1.0
+        },
+        "num": 396,
+        "den": 397
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 6368,
+        "den": 6368
+      }
+    },
+    {
+      "system": "D",
+      "type": "POLICY_NO",
+      "lang": "de",
+      "n": 28,
+      "n_pred": 28,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 28,
+        "den": 28
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 28,
+        "den": 28
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 28,
+        "den": 28
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 28,
+        "den": 28
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 434,
+        "den": 434
+      }
+    },
+    {
+      "system": "D",
+      "type": "group:other_structured",
+      "lang": "de",
+      "n": 140,
+      "n_pred": 141,
+      "low_confidence": false,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 140,
+        "den": 140
+      },
+      "precision_strict": {
+        "value": 0.9929078014184397,
+        "ci": {
+          "lo": 0.976,
+          "hi": 1.0
+        },
+        "num": 140,
+        "den": 141
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 140,
+        "den": 140
+      },
+      "precision_lenient": {
+        "value": 0.9929078014184397,
+        "ci": {
+          "lo": 0.976,
+          "hi": 1.0
+        },
+        "num": 140,
+        "den": 141
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 2095,
+        "den": 2095
+      }
+    },
+    {
+      "system": "D",
+      "type": "PHONE_EU",
+      "lang": "de",
+      "n": 51,
+      "n_pred": 51,
+      "low_confidence": false,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 51,
+        "den": 51
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 51,
+        "den": 51
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 51,
+        "den": 51
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 51,
+        "den": 51
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 735,
+        "den": 735
+      }
+    },
+    {
+      "system": "D",
+      "type": "EMAIL",
+      "lang": "de",
+      "n": 28,
+      "n_pred": 28,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 28,
+        "den": 28
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 28,
+        "den": 28
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 28,
+        "den": 28
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 28,
+        "den": 28
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 667,
+        "den": 667
+      }
+    },
+    {
+      "system": "D",
+      "type": "ADDRESS",
+      "lang": "de",
+      "n": 23,
+      "n_pred": 23,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 23,
+        "den": 23
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 23,
+        "den": 23
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 23,
+        "den": 23
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 23,
+        "den": 23
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 867,
+        "den": 867
+      }
+    },
+    {
+      "system": "D",
+      "type": "group:address",
+      "lang": "de",
+      "n": 23,
+      "n_pred": 23,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 23,
+        "den": 23
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 23,
+        "den": 23
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 23,
+        "den": 23
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 23,
+        "den": 23
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 867,
+        "den": 867
+      }
+    },
+    {
+      "system": "D",
+      "type": "DOB",
+      "lang": "de",
+      "n": 18,
+      "n_pred": 18,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 18,
+        "den": 18
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 18,
+        "den": 18
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 18,
+        "den": 18
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 18,
+        "den": 18
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 180,
+        "den": 180
+      }
+    },
+    {
+      "system": "D",
+      "type": "group:dob",
+      "lang": "de",
+      "n": 18,
+      "n_pred": 18,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 18,
+        "den": 18
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 18,
+        "den": 18
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 18,
+        "den": 18
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 18,
+        "den": 18
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 180,
+        "den": 180
+      }
+    },
+    {
+      "system": "D",
+      "type": "POLICY_NO",
+      "lang": "es",
+      "n": 39,
+      "n_pred": 39,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 39,
+        "den": 39
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 39,
+        "den": 39
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 39,
+        "den": 39
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 39,
+        "den": 39
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 620,
+        "den": 620
+      }
+    },
+    {
+      "system": "D",
+      "type": "DOB",
+      "lang": "es",
+      "n": 14,
+      "n_pred": 15,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 14,
+        "den": 14
+      },
+      "precision_strict": {
+        "value": 0.9333333333333333,
+        "ci": {
+          "lo": 0.75,
+          "hi": 1.0
+        },
+        "num": 14,
+        "den": 15
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 14,
+        "den": 14
+      },
+      "precision_lenient": {
+        "value": 0.9333333333333333,
+        "ci": {
+          "lo": 0.75,
+          "hi": 1.0
+        },
+        "num": 14,
+        "den": 15
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 140,
+        "den": 140
+      }
+    },
+    {
+      "system": "D",
+      "type": "group:dob",
+      "lang": "es",
+      "n": 14,
+      "n_pred": 15,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 14,
+        "den": 14
+      },
+      "precision_strict": {
+        "value": 0.9333333333333333,
+        "ci": {
+          "lo": 0.75,
+          "hi": 1.0
+        },
+        "num": 14,
+        "den": 15
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 14,
+        "den": 14
+      },
+      "precision_lenient": {
+        "value": 0.9333333333333333,
+        "ci": {
+          "lo": 0.75,
+          "hi": 1.0
+        },
+        "num": 14,
+        "den": 15
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 140,
+        "den": 140
+      }
+    },
+    {
+      "system": "D",
+      "type": "NAME",
+      "lang": "en",
+      "n": 170,
+      "n_pred": 171,
+      "low_confidence": false,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 170,
+        "den": 170
+      },
+      "precision_strict": {
+        "value": 0.9941520467836257,
+        "ci": {
+          "lo": 0.9814793281653748,
+          "hi": 1.0
+        },
+        "num": 170,
+        "den": 171
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 170,
+        "den": 170
+      },
+      "precision_lenient": {
+        "value": 0.9941520467836257,
+        "ci": {
+          "lo": 0.9814793281653748,
+          "hi": 1.0
+        },
+        "num": 170,
+        "den": 171
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 2154,
+        "den": 2154
+      }
+    },
+    {
+      "system": "D",
+      "type": "group:name",
+      "lang": "en",
+      "n": 170,
+      "n_pred": 171,
+      "low_confidence": false,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 170,
+        "den": 170
+      },
+      "precision_strict": {
+        "value": 0.9941520467836257,
+        "ci": {
+          "lo": 0.9814793281653748,
+          "hi": 1.0
+        },
+        "num": 170,
+        "den": 171
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 170,
+        "den": 170
+      },
+      "precision_lenient": {
+        "value": 0.9941520467836257,
+        "ci": {
+          "lo": 0.9814793281653748,
+          "hi": 1.0
+        },
+        "num": 170,
+        "den": 171
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 2154,
+        "den": 2154
+      }
+    },
+    {
+      "system": "D",
+      "type": "all",
+      "lang": "en",
+      "n": 516,
+      "n_pred": 518,
+      "low_confidence": false,
+      "shape_only": 5,
+      "recall_strict": {
+        "value": 0.9728682170542635,
+        "ci": {
+          "lo": 0.9597944552456442,
+          "hi": 0.9840714122345573
+        },
+        "num": 502,
+        "den": 516
+      },
+      "precision_strict": {
+        "value": 0.9691119691119691,
+        "ci": {
+          "lo": 0.955788967611336,
+          "hi": 0.9826319901774752
+        },
+        "num": 502,
+        "den": 518
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 516,
+        "den": 516
+      },
+      "precision_lenient": {
+        "value": 0.9961389961389961,
+        "ci": {
+          "lo": 0.9907403829641078,
+          "hi": 1.0
+        },
+        "num": 516,
+        "den": 518
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 7339,
+        "den": 7339
+      }
+    },
+    {
+      "system": "D",
+      "type": "ACCOUNT_NO",
+      "lang": "en",
+      "n": 62,
+      "n_pred": 62,
+      "low_confidence": false,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 0.7741935483870968,
+        "ci": {
+          "lo": 0.6666666666666666,
+          "hi": 0.8644182317911132
+        },
+        "num": 48,
+        "den": 62
+      },
+      "precision_strict": {
+        "value": 0.7741935483870968,
+        "ci": {
+          "lo": 0.6666666666666666,
+          "hi": 0.8644182317911132
+        },
+        "num": 48,
+        "den": 62
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 62,
+        "den": 62
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 62,
+        "den": 62
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 586,
+        "den": 586
+      }
+    },
+    {
+      "system": "D",
+      "type": "group:other_structured",
+      "lang": "en",
+      "n": 196,
+      "n_pred": 197,
+      "low_confidence": false,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 0.9285714285714286,
+        "ci": {
+          "lo": 0.8935166211293261,
+          "hi": 0.9578947368421052
+        },
+        "num": 182,
+        "den": 196
+      },
+      "precision_strict": {
+        "value": 0.9238578680203046,
+        "ci": {
+          "lo": 0.8893682399213373,
+          "hi": 0.9567567567567568
+        },
+        "num": 182,
+        "den": 197
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 196,
+        "den": 196
+      },
+      "precision_lenient": {
+        "value": 0.9949238578680203,
+        "ci": {
+          "lo": 0.9840382635552505,
+          "hi": 1.0
+        },
+        "num": 196,
+        "den": 197
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 2622,
+        "den": 2622
+      }
+    },
+    {
+      "system": "D",
+      "type": "CARD",
+      "lang": "en",
+      "n": 30,
+      "n_pred": 30,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 30,
+        "den": 30
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 30,
+        "den": 30
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 30,
+        "den": 30
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 30,
+        "den": 30
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 333,
+        "den": 333
+      }
+    },
+    {
+      "system": "D",
+      "type": "group:checksum_ids",
+      "lang": "en",
+      "n": 94,
+      "n_pred": 94,
+      "low_confidence": false,
+      "shape_only": 5,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 94,
+        "den": 94
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 94,
+        "den": 94
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 94,
+        "den": 94
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 94,
+        "den": 94
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 1049,
+        "den": 1049
+      }
+    },
+    {
+      "system": "D",
+      "type": "POLICY_NO",
+      "lang": "en",
+      "n": 27,
+      "n_pred": 27,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 27,
+        "den": 27
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 27,
+        "den": 27
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 27,
+        "den": 27
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 27,
+        "den": 27
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 438,
+        "den": 438
+      }
+    },
+    {
+      "system": "D",
+      "type": "PHONE_IN",
+      "lang": "en",
+      "n": 42,
+      "n_pred": 42,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 42,
+        "den": 42
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 42,
+        "den": 42
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 42,
+        "den": 42
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 42,
+        "den": 42
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 523,
+        "den": 523
+      }
+    },
+    {
+      "system": "D",
+      "type": "PHONE_IN",
+      "lang": "all",
+      "n": 120,
+      "n_pred": 120,
+      "low_confidence": false,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 120,
+        "den": 120
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 120,
+        "den": 120
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 120,
+        "den": 120
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 120,
+        "den": 120
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 1493,
+        "den": 1493
+      }
+    },
+    {
+      "system": "D",
+      "type": "NAME",
+      "lang": "hi",
+      "n": 99,
+      "n_pred": 101,
+      "low_confidence": false,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 0.9797979797979798,
+        "ci": {
+          "lo": 0.95,
+          "hi": 1.0
+        },
+        "num": 97,
+        "den": 99
+      },
+      "precision_strict": {
+        "value": 0.9603960396039604,
+        "ci": {
+          "lo": 0.912267801857585,
+          "hi": 1.0
+        },
+        "num": 97,
+        "den": 101
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 99,
+        "den": 99
+      },
+      "precision_lenient": {
+        "value": 0.9801980198019802,
+        "ci": {
+          "lo": 0.9545454545454546,
+          "hi": 1.0
+        },
+        "num": 99,
+        "den": 101
+      },
+      "char_recall": {
+        "value": 0.9893529893529893,
+        "ci": {
+          "lo": 0.9737069908415649,
+          "hi": 1.0
+        },
+        "num": 1208,
+        "den": 1221
+      }
+    },
+    {
+      "system": "D",
+      "type": "group:name",
+      "lang": "hi",
+      "n": 99,
+      "n_pred": 101,
+      "low_confidence": false,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 0.9797979797979798,
+        "ci": {
+          "lo": 0.95,
+          "hi": 1.0
+        },
+        "num": 97,
+        "den": 99
+      },
+      "precision_strict": {
+        "value": 0.9603960396039604,
+        "ci": {
+          "lo": 0.912267801857585,
+          "hi": 1.0
+        },
+        "num": 97,
+        "den": 101
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 99,
+        "den": 99
+      },
+      "precision_lenient": {
+        "value": 0.9801980198019802,
+        "ci": {
+          "lo": 0.9545454545454546,
+          "hi": 1.0
+        },
+        "num": 99,
+        "den": 101
+      },
+      "char_recall": {
+        "value": 0.9893529893529893,
+        "ci": {
+          "lo": 0.9737069908415649,
+          "hi": 1.0
+        },
+        "num": 1208,
+        "den": 1221
+      }
+    },
+    {
+      "system": "D",
+      "type": "all",
+      "lang": "hi",
+      "n": 312,
+      "n_pred": 317,
+      "low_confidence": false,
+      "shape_only": 3,
+      "recall_strict": {
+        "value": 0.9391025641025641,
+        "ci": {
+          "lo": 0.9153488294537451,
+          "hi": 0.9623875098628794
+        },
+        "num": 293,
+        "den": 312
+      },
+      "precision_strict": {
+        "value": 0.9242902208201893,
+        "ci": {
+          "lo": 0.8928571428571429,
+          "hi": 0.9528619528619529
+        },
+        "num": 293,
+        "den": 317
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 312,
+        "den": 312
+      },
+      "precision_lenient": {
+        "value": 0.9936908517350158,
+        "ci": {
+          "lo": 0.9851810237203495,
+          "hi": 1.0
+        },
+        "num": 315,
+        "den": 317
+      },
+      "char_recall": {
+        "value": 0.994868505452213,
+        "ci": {
+          "lo": 0.9898348999675614,
+          "hi": 0.9990253252928054
+        },
+        "num": 4653,
+        "den": 4677
+      }
+    },
+    {
+      "system": "D",
+      "type": "ACCOUNT_NO",
+      "lang": "hi",
+      "n": 30,
+      "n_pred": 30,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 0.5333333333333333,
+        "ci": {
+          "lo": 0.34369283536585366,
+          "hi": 0.7272727272727273
+        },
+        "num": 16,
+        "den": 30
+      },
+      "precision_strict": {
+        "value": 0.5333333333333333,
+        "ci": {
+          "lo": 0.34369283536585366,
+          "hi": 0.7272727272727273
+        },
+        "num": 16,
+        "den": 30
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 30,
+        "den": 30
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 30,
+        "den": 30
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 272,
+        "den": 272
+      }
+    },
+    {
+      "system": "D",
+      "type": "group:other_structured",
+      "lang": "hi",
+      "n": 142,
+      "n_pred": 142,
+      "low_confidence": false,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 0.9014084507042254,
+        "ci": {
+          "lo": 0.8529354765161878,
+          "hi": 0.9428672745694022
+        },
+        "num": 128,
+        "den": 142
+      },
+      "precision_strict": {
+        "value": 0.9014084507042254,
+        "ci": {
+          "lo": 0.8529354765161878,
+          "hi": 0.9428672745694022
+        },
+        "num": 128,
+        "den": 142
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 142,
+        "den": 142
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 142,
+        "den": 142
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 1909,
+        "den": 1909
+      }
+    },
+    {
+      "system": "D",
+      "type": "CLAIM_NO",
+      "lang": "hi",
+      "n": 18,
+      "n_pred": 18,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 18,
+        "den": 18
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 18,
+        "den": 18
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 18,
+        "den": 18
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 18,
+        "den": 18
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 243,
+        "den": 243
+      }
+    },
+    {
+      "system": "D",
+      "type": "IFSC",
+      "lang": "hi",
+      "n": 10,
+      "n_pred": 10,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 10,
+        "den": 10
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 10,
+        "den": 10
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 10,
+        "den": 10
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 10,
+        "den": 10
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 110,
+        "den": 110
+      }
+    },
+    {
+      "system": "D",
+      "type": "IFSC",
+      "lang": "all",
+      "n": 43,
+      "n_pred": 43,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 43,
+        "den": 43
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 43,
+        "den": 43
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 43,
+        "den": 43
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 43,
+        "den": 43
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 473,
+        "den": 473
+      }
+    },
+    {
+      "system": "D",
+      "type": "ADDRESS",
+      "lang": "hi",
+      "n": 21,
+      "n_pred": 24,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 0.8571428571428571,
+        "ci": {
+          "lo": 0.7082720588235295,
+          "hi": 1.0
+        },
+        "num": 18,
+        "den": 21
+      },
+      "precision_strict": {
+        "value": 0.75,
+        "ci": {
+          "lo": 0.5483137829912023,
+          "hi": 1.0
+        },
+        "num": 18,
+        "den": 24
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 21,
+        "den": 21
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 24,
+        "den": 24
+      },
+      "char_recall": {
+        "value": 0.9873563218390805,
+        "ci": {
+          "lo": 0.9678315277687137,
+          "hi": 1.0
+        },
+        "num": 859,
+        "den": 870
+      }
+    },
+    {
+      "system": "D",
+      "type": "group:address",
+      "lang": "hi",
+      "n": 21,
+      "n_pred": 24,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 0.8571428571428571,
+        "ci": {
+          "lo": 0.7082720588235295,
+          "hi": 1.0
+        },
+        "num": 18,
+        "den": 21
+      },
+      "precision_strict": {
+        "value": 0.75,
+        "ci": {
+          "lo": 0.5483137829912023,
+          "hi": 1.0
+        },
+        "num": 18,
+        "den": 24
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 21,
+        "den": 21
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 24,
+        "den": 24
+      },
+      "char_recall": {
+        "value": 0.9873563218390805,
+        "ci": {
+          "lo": 0.9678315277687137,
+          "hi": 1.0
+        },
+        "num": 859,
+        "den": 870
+      }
+    },
+    {
+      "system": "D",
+      "type": "IBAN",
+      "lang": "de",
+      "n": 36,
+      "n_pred": 36,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 36,
+        "den": 36
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 36,
+        "den": 36
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 36,
+        "den": 36
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 36,
+        "den": 36
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 917,
+        "den": 917
+      }
+    },
+    {
+      "system": "D",
+      "type": "group:checksum_ids",
+      "lang": "de",
+      "n": 78,
+      "n_pred": 78,
+      "low_confidence": false,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 78,
+        "den": 78
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 78,
+        "den": 78
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 78,
+        "den": 78
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 78,
+        "den": 78
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 1403,
+        "den": 1403
+      }
+    },
+    {
+      "system": "D",
+      "type": "CARD",
+      "lang": "de",
+      "n": 21,
+      "n_pred": 21,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 21,
+        "den": 21
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 21,
+        "den": 21
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 21,
+        "den": 21
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 21,
+        "den": 21
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 225,
+        "den": 225
+      }
+    },
+    {
+      "system": "D",
+      "type": "NAME",
+      "lang": "hi-Latn",
+      "n": 159,
+      "n_pred": 159,
+      "low_confidence": false,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 159,
+        "den": 159
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 159,
+        "den": 159
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 159,
+        "den": 159
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 159,
+        "den": 159
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 2007,
+        "den": 2007
+      }
+    },
+    {
+      "system": "D",
+      "type": "group:name",
+      "lang": "hi-Latn",
+      "n": 159,
+      "n_pred": 159,
+      "low_confidence": false,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 159,
+        "den": 159
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 159,
+        "den": 159
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 159,
+        "den": 159
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 159,
+        "den": 159
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 2007,
+        "den": 2007
+      }
+    },
+    {
+      "system": "D",
+      "type": "all",
+      "lang": "hi-Latn",
+      "n": 475,
+      "n_pred": 475,
+      "low_confidence": false,
+      "shape_only": 2,
+      "recall_strict": {
+        "value": 0.9831578947368421,
+        "ci": {
+          "lo": 0.9713102977199924,
+          "hi": 0.9930240633074935
+        },
+        "num": 467,
+        "den": 475
+      },
+      "precision_strict": {
+        "value": 0.9831578947368421,
+        "ci": {
+          "lo": 0.9713102977199924,
+          "hi": 0.9930240633074935
+        },
+        "num": 467,
+        "den": 475
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 475,
+        "den": 475
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 475,
+        "den": 475
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 6954,
+        "den": 6954
+      }
+    },
+    {
+      "system": "D",
+      "type": "ACCOUNT_NO",
+      "lang": "hi-Latn",
+      "n": 50,
+      "n_pred": 50,
+      "low_confidence": false,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 50,
+        "den": 50
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 50,
+        "den": 50
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 50,
+        "den": 50
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 50,
+        "den": 50
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 440,
+        "den": 440
+      }
+    },
+    {
+      "system": "D",
+      "type": "group:other_structured",
+      "lang": "hi-Latn",
+      "n": 189,
+      "n_pred": 189,
+      "low_confidence": false,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 189,
+        "den": 189
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 189,
+        "den": 189
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 189,
+        "den": 189
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 189,
+        "den": 189
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 2623,
+        "den": 2623
+      }
+    },
+    {
+      "system": "D",
+      "type": "POLICY_NO",
+      "lang": "hi-Latn",
+      "n": 27,
+      "n_pred": 27,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 27,
+        "den": 27
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 27,
+        "den": 27
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 27,
+        "den": 27
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 27,
+        "den": 27
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 438,
+        "den": 438
+      }
+    },
+    {
+      "system": "D",
+      "type": "CLAIM_NO",
+      "lang": "hi-Latn",
+      "n": 17,
+      "n_pred": 17,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 17,
+        "den": 17
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 17,
+        "den": 17
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 17,
+        "den": 17
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 17,
+        "den": 17
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 222,
+        "den": 222
+      }
+    },
+    {
+      "system": "D",
+      "type": "ADDRESS",
+      "lang": "hi-Latn",
+      "n": 37,
+      "n_pred": 37,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 0.7837837837837838,
+        "ci": {
+          "lo": 0.6742248062015503,
+          "hi": 0.896551724137931
+        },
+        "num": 29,
+        "den": 37
+      },
+      "precision_strict": {
+        "value": 0.7837837837837838,
+        "ci": {
+          "lo": 0.6742248062015503,
+          "hi": 0.896551724137931
+        },
+        "num": 29,
+        "den": 37
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 37,
+        "den": 37
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 37,
+        "den": 37
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 1251,
+        "den": 1251
+      }
+    },
+    {
+      "system": "D",
+      "type": "group:address",
+      "lang": "hi-Latn",
+      "n": 37,
+      "n_pred": 37,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 0.7837837837837838,
+        "ci": {
+          "lo": 0.6742248062015503,
+          "hi": 0.896551724137931
+        },
+        "num": 29,
+        "den": 37
+      },
+      "precision_strict": {
+        "value": 0.7837837837837838,
+        "ci": {
+          "lo": 0.6742248062015503,
+          "hi": 0.896551724137931
+        },
+        "num": 29,
+        "den": 37
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 37,
+        "den": 37
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 37,
+        "den": 37
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 1251,
+        "den": 1251
+      }
+    },
+    {
+      "system": "D",
+      "type": "CLAIM_NO",
+      "lang": "de",
+      "n": 14,
+      "n_pred": 15,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 14,
+        "den": 14
+      },
+      "precision_strict": {
+        "value": 0.9333333333333333,
+        "ci": {
+          "lo": 0.7692307692307693,
+          "hi": 1.0
+        },
+        "num": 14,
+        "den": 15
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 14,
+        "den": 14
+      },
+      "precision_lenient": {
+        "value": 0.9333333333333333,
+        "ci": {
+          "lo": 0.7692307692307693,
+          "hi": 1.0
+        },
+        "num": 14,
+        "den": 15
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 183,
+        "den": 183
+      }
+    },
+    {
+      "system": "D",
+      "type": "DE_TAXID",
+      "lang": "de",
+      "n": 21,
+      "n_pred": 21,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 21,
+        "den": 21
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 21,
+        "den": 21
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 21,
+        "den": 21
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 21,
+        "den": 21
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 261,
+        "den": 261
+      }
+    },
+    {
+      "system": "D",
+      "type": "DE_TAXID",
+      "lang": "all",
+      "n": 21,
+      "n_pred": 21,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 21,
+        "den": 21
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 21,
+        "den": 21
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 21,
+        "den": 21
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 21,
+        "den": 21
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 261,
+        "den": 261
+      }
+    },
+    {
+      "system": "D",
+      "type": "ACCOUNT_NO",
+      "lang": "fr",
+      "n": 16,
+      "n_pred": 16,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 16,
+        "den": 16
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 16,
+        "den": 16
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 16,
+        "den": 16
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 16,
+        "den": 16
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 64,
+        "den": 64
+      }
+    },
+    {
+      "system": "D",
+      "type": "ADDRESS",
+      "lang": "fr",
+      "n": 32,
+      "n_pred": 32,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 32,
+        "den": 32
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 32,
+        "den": 32
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 32,
+        "den": 32
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 32,
+        "den": 32
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 1272,
+        "den": 1272
+      }
+    },
+    {
+      "system": "D",
+      "type": "group:address",
+      "lang": "fr",
+      "n": 32,
+      "n_pred": 32,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 32,
+        "den": 32
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 32,
+        "den": 32
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 32,
+        "den": 32
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 32,
+        "den": 32
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 1272,
+        "den": 1272
+      }
+    },
+    {
+      "system": "D",
+      "type": "CARD",
+      "lang": "hi-Latn",
+      "n": 21,
+      "n_pred": 21,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 21,
+        "den": 21
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 21,
+        "den": 21
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 21,
+        "den": 21
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 21,
+        "den": 21
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 270,
+        "den": 270
+      }
+    },
+    {
+      "system": "D",
+      "type": "group:checksum_ids",
+      "lang": "hi-Latn",
+      "n": 81,
+      "n_pred": 81,
+      "low_confidence": false,
+      "shape_only": 2,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 81,
+        "den": 81
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 81,
+        "den": 81
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 81,
+        "den": 81
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 81,
+        "den": 81
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 970,
+        "den": 970
+      }
+    },
+    {
+      "system": "D",
+      "type": "PHONE_IN",
+      "lang": "hi-Latn",
+      "n": 38,
+      "n_pred": 38,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 38,
+        "den": 38
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 38,
+        "den": 38
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 38,
+        "den": 38
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 38,
+        "den": 38
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 483,
+        "den": 483
+      }
+    },
+    {
+      "system": "D",
+      "type": "AADHAAR",
+      "lang": "en",
+      "n": 24,
+      "n_pred": 24,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 24,
+        "den": 24
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 24,
+        "den": 24
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 24,
+        "den": 24
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 24,
+        "den": 24
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 316,
+        "den": 316
+      }
+    },
+    {
+      "system": "D",
+      "type": "AADHAAR",
+      "lang": "all",
+      "n": 61,
+      "n_pred": 61,
+      "low_confidence": false,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 61,
+        "den": 61
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 61,
+        "den": 61
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 61,
+        "den": 61
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 61,
+        "den": 61
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 820,
+        "den": 820
+      }
+    },
+    {
+      "system": "D",
+      "type": "IFSC",
+      "lang": "en",
+      "n": 19,
+      "n_pred": 19,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 19,
+        "den": 19
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 19,
+        "den": 19
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 19,
+        "den": 19
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 19,
+        "den": 19
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 209,
+        "den": 209
+      }
+    },
+    {
+      "system": "D",
+      "type": "UPI",
+      "lang": "en",
+      "n": 11,
+      "n_pred": 11,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 11,
+        "den": 11
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 11,
+        "den": 11
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 11,
+        "den": 11
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 11,
+        "den": 11
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 190,
+        "den": 190
+      }
+    },
+    {
+      "system": "D",
+      "type": "UPI",
+      "lang": "all",
+      "n": 35,
+      "n_pred": 35,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 35,
+        "den": 35
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 35,
+        "den": 35
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 35,
+        "den": 35
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 35,
+        "den": 35
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 580,
+        "den": 580
+      }
+    },
+    {
+      "system": "D",
+      "type": "POLICY_NO",
+      "lang": "hi",
+      "n": 18,
+      "n_pred": 18,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 18,
+        "den": 18
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 18,
+        "den": 18
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 18,
+        "den": 18
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 18,
+        "den": 18
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 281,
+        "den": 281
+      }
+    },
+    {
+      "system": "D",
+      "type": "PHONE_IN",
+      "lang": "hi",
+      "n": 40,
+      "n_pred": 40,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 40,
+        "den": 40
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 40,
+        "den": 40
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 40,
+        "den": 40
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 40,
+        "den": 40
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 487,
+        "den": 487
+      }
+    },
+    {
+      "system": "D",
+      "type": "DOB",
+      "lang": "en",
+      "n": 18,
+      "n_pred": 18,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 18,
+        "den": 18
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 18,
+        "den": 18
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 18,
+        "den": 18
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 18,
+        "den": 18
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 209,
+        "den": 209
+      }
+    },
+    {
+      "system": "D",
+      "type": "group:dob",
+      "lang": "en",
+      "n": 18,
+      "n_pred": 18,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 18,
+        "den": 18
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 18,
+        "den": 18
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 18,
+        "den": 18
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 18,
+        "den": 18
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 209,
+        "den": 209
+      }
+    },
+    {
+      "system": "D",
+      "type": "PAN",
+      "lang": "en",
+      "n": 40,
+      "n_pred": 40,
+      "low_confidence": true,
+      "shape_only": 5,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 40,
+        "den": 40
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 40,
+        "den": 40
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 40,
+        "den": 40
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 40,
+        "den": 40
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 400,
+        "den": 400
+      }
+    },
+    {
+      "system": "D",
+      "type": "PAN",
+      "lang": "all",
+      "n": 89,
+      "n_pred": 89,
+      "low_confidence": false,
+      "shape_only": 10,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 89,
+        "den": 89
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 89,
+        "den": 89
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 89,
+        "den": 89
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 89,
+        "den": 89
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 890,
+        "den": 890
+      }
+    },
+    {
+      "system": "D",
+      "type": "AADHAAR",
+      "lang": "hi-Latn",
+      "n": 28,
+      "n_pred": 28,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 28,
+        "den": 28
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 28,
+        "den": 28
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 28,
+        "den": 28
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 28,
+        "den": 28
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 380,
+        "den": 380
+      }
+    },
+    {
+      "system": "D",
+      "type": "CLAIM_NO",
+      "lang": "en",
+      "n": 15,
+      "n_pred": 16,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 15,
+        "den": 15
+      },
+      "precision_strict": {
+        "value": 0.9375,
+        "ci": {
+          "lo": 0.7857142857142857,
+          "hi": 1.0
+        },
+        "num": 15,
+        "den": 16
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 15,
+        "den": 15
+      },
+      "precision_lenient": {
+        "value": 0.9375,
+        "ci": {
+          "lo": 0.7857142857142857,
+          "hi": 1.0
+        },
+        "num": 15,
+        "den": 16
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 198,
+        "den": 198
+      }
+    },
+    {
+      "system": "D",
+      "type": "ADDRESS",
+      "lang": "en",
+      "n": 38,
+      "n_pred": 38,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 38,
+        "den": 38
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 38,
+        "den": 38
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 38,
+        "den": 38
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 38,
+        "den": 38
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 1305,
+        "den": 1305
+      }
+    },
+    {
+      "system": "D",
+      "type": "group:address",
+      "lang": "en",
+      "n": 38,
+      "n_pred": 38,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 38,
+        "den": 38
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 38,
+        "den": 38
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 38,
+        "den": 38
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 38,
+        "den": 38
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 1305,
+        "den": 1305
+      }
+    },
+    {
+      "system": "D",
+      "type": "ACCOUNT_NO",
+      "lang": "de",
+      "n": 19,
+      "n_pred": 19,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 19,
+        "den": 19
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 19,
+        "den": 19
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 19,
+        "den": 19
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 19,
+        "den": 19
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 76,
+        "den": 76
+      }
+    },
+    {
+      "system": "D",
+      "type": "DOB",
+      "lang": "hi-Latn",
+      "n": 9,
+      "n_pred": 9,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 9,
+        "den": 9
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 9,
+        "den": 9
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 9,
+        "den": 9
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 9,
+        "den": 9
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 103,
+        "den": 103
+      }
+    },
+    {
+      "system": "D",
+      "type": "group:dob",
+      "lang": "hi-Latn",
+      "n": 9,
+      "n_pred": 9,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 9,
+        "den": 9
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 9,
+        "den": 9
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 9,
+        "den": 9
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 9,
+        "den": 9
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 103,
+        "den": 103
+      }
+    },
+    {
+      "system": "D",
+      "type": "EMAIL",
+      "lang": "hi-Latn",
+      "n": 26,
+      "n_pred": 26,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 26,
+        "den": 26
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 26,
+        "den": 26
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 26,
+        "den": 26
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 26,
+        "den": 26
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 605,
+        "den": 605
+      }
+    },
+    {
+      "system": "D",
+      "type": "CARD",
+      "lang": "hi",
+      "n": 17,
+      "n_pred": 17,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 17,
+        "den": 17
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 17,
+        "den": 17
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 17,
+        "den": 17
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 17,
+        "den": 17
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 302,
+        "den": 302
+      }
+    },
+    {
+      "system": "D",
+      "type": "group:checksum_ids",
+      "lang": "hi",
+      "n": 43,
+      "n_pred": 43,
+      "low_confidence": true,
+      "shape_only": 3,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 43,
+        "den": 43
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 43,
+        "den": 43
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 43,
+        "den": 43
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 43,
+        "den": 43
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 596,
+        "den": 596
+      }
+    },
+    {
+      "system": "D",
+      "type": "PAN",
+      "lang": "hi",
+      "n": 17,
+      "n_pred": 17,
+      "low_confidence": true,
+      "shape_only": 3,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 17,
+        "den": 17
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 17,
+        "den": 17
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 17,
+        "den": 17
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 17,
+        "den": 17
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 170,
+        "den": 170
+      }
+    },
+    {
+      "system": "D",
+      "type": "EMAIL",
+      "lang": "hi",
+      "n": 19,
+      "n_pred": 19,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 19,
+        "den": 19
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 19,
+        "den": 19
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 19,
+        "den": 19
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 19,
+        "den": 19
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 407,
+        "den": 407
+      }
+    },
+    {
+      "system": "D",
+      "type": "UPI",
+      "lang": "hi",
+      "n": 7,
+      "n_pred": 7,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 7,
+        "den": 7
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 7,
+        "den": 7
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 7,
+        "den": 7
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 7,
+        "den": 7
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 109,
+        "den": 109
+      }
+    },
+    {
+      "system": "D",
+      "type": "DOB",
+      "lang": "hi",
+      "n": 7,
+      "n_pred": 7,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 7,
+        "den": 7
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 7,
+        "den": 7
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 7,
+        "den": 7
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 7,
+        "den": 7
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 81,
+        "den": 81
+      }
+    },
+    {
+      "system": "D",
+      "type": "group:dob",
+      "lang": "hi",
+      "n": 7,
+      "n_pred": 7,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 7,
+        "den": 7
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 7,
+        "den": 7
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 7,
+        "den": 7
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 7,
+        "den": 7
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 81,
+        "den": 81
+      }
+    },
+    {
+      "system": "D",
+      "type": "CLAIM_NO",
+      "lang": "fr",
+      "n": 13,
+      "n_pred": 14,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 13,
+        "den": 13
+      },
+      "precision_strict": {
+        "value": 0.9285714285714286,
+        "ci": {
+          "lo": 0.75,
+          "hi": 1.0
+        },
+        "num": 13,
+        "den": 14
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 13,
+        "den": 13
+      },
+      "precision_lenient": {
+        "value": 0.9285714285714286,
+        "ci": {
+          "lo": 0.75,
+          "hi": 1.0
+        },
+        "num": 13,
+        "den": 14
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 171,
+        "den": 171
+      }
+    },
+    {
+      "system": "D",
+      "type": "CARD",
+      "lang": "es",
+      "n": 20,
+      "n_pred": 20,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 20,
+        "den": 20
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 20,
+        "den": 20
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 20,
+        "den": 20
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 20,
+        "den": 20
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 266,
+        "den": 266
+      }
+    },
+    {
+      "system": "D",
+      "type": "AADHAAR",
+      "lang": "hi",
+      "n": 9,
+      "n_pred": 9,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 9,
+        "den": 9
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 9,
+        "den": 9
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 9,
+        "den": 9
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 9,
+        "den": 9
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 124,
+        "den": 124
+      }
+    },
+    {
+      "system": "D",
+      "type": "PAN",
+      "lang": "hi-Latn",
+      "n": 32,
+      "n_pred": 32,
+      "low_confidence": true,
+      "shape_only": 2,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 32,
+        "den": 32
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 32,
+        "den": 32
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 32,
+        "den": 32
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 32,
+        "den": 32
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 320,
+        "den": 320
+      }
+    },
+    {
+      "system": "D",
+      "type": "UPI",
+      "lang": "hi-Latn",
+      "n": 17,
+      "n_pred": 17,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 17,
+        "den": 17
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 17,
+        "den": 17
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 17,
+        "den": 17
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 17,
+        "den": 17
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 281,
+        "den": 281
+      }
+    },
+    {
+      "system": "D",
+      "type": "IFSC",
+      "lang": "hi-Latn",
+      "n": 14,
+      "n_pred": 14,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 14,
+        "den": 14
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 14,
+        "den": 14
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 14,
+        "den": 14
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 14,
+        "den": 14
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 154,
+        "den": 154
+      }
+    },
+    {
+      "system": "D",
+      "type": "EMAIL",
+      "lang": "en",
+      "n": 20,
+      "n_pred": 20,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 20,
+        "den": 20
+      },
+      "precision_strict": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 20,
+        "den": 20
+      },
+      "recall_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 20,
+        "den": 20
+      },
+      "precision_lenient": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 20,
+        "den": 20
+      },
+      "char_recall": {
+        "value": 1.0,
+        "ci": {
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "num": 478,
+        "den": 478
+      }
+    },
+    {
+      "system": "D",
+      "type": "IBAN",
+      "lang": "hi",
+      "n": 0,
+      "n_pred": 0,
+      "low_confidence": true,
+      "shape_only": 0,
+      "recall_strict": {
+        "value": null,
+        "ci": {
+          "lo": null,
+          "hi": null
+        },
+        "num": 0,
+        "den": 0
+      },
+      "precision_strict": {
+        "value": null,
+        "ci": {
+          "lo": null,
+          "hi": null
+        },
+        "num": 0,
+        "den": 0
+      },
+      "recall_lenient": {
+        "value": null,
+        "ci": {
+          "lo": null,
+          "hi": null
+        },
+        "num": 0,
+        "den": 0
+      },
+      "precision_lenient": {
+        "value": null,
+        "ci": {
+          "lo": null,
+          "hi": null
+        },
+        "num": 0,
+        "den": 0
       },
       "char_recall": {
         "value": null,
@@ -21917,12 +29100,12 @@
         "den": 61
       },
       "false_masking_rate": {
-        "value": 0.01945444475214622,
+        "value": 0.015577402381611741,
         "ci": {
-          "lo": 0.012788475739718733,
-          "hi": 0.02641344543323784
+          "lo": 0.008875377069820611,
+          "hi": 0.022794253704112772
         },
-        "num": 281,
+        "num": 225,
         "den": 14444
       }
     },
@@ -21939,12 +29122,12 @@
         "den": 396
       },
       "false_masking_rate": {
-        "value": 0.013294633202435832,
+        "value": 0.00570257811166126,
         "ci": {
-          "lo": 0.010700382134116955,
-          "hi": 0.016003468014852827
+          "lo": 0.004242272417213398,
+          "hi": 0.00749421148877184
         },
-        "num": 1168,
+        "num": 501,
         "den": 87855
       }
     },
@@ -21961,12 +29144,12 @@
         "den": 58
       },
       "false_masking_rate": {
-        "value": 0.007713017536200247,
+        "value": 0.0032016299206868953,
         "ci": {
-          "lo": 0.0023053824965610526,
-          "hi": 0.01471142292357268
+          "lo": 0.0012374998093029642,
+          "hi": 0.005695771999025611
         },
-        "num": 106,
+        "num": 44,
         "den": 13743
       }
     },
@@ -21983,12 +29166,12 @@
         "den": 64
       },
       "false_masking_rate": {
-        "value": 0.003704720087815587,
+        "value": 0.0017837541163556532,
         "ci": {
-          "lo": 0.0005615358113436515,
-          "hi": 0.007366489720985816
+          "lo": 0.00024171274009883437,
+          "hi": 0.004267926633057695
         },
-        "num": 54,
+        "num": 26,
         "den": 14576
       }
     },
@@ -22005,12 +29188,12 @@
         "den": 81
       },
       "false_masking_rate": {
-        "value": 0.010868455964894377,
+        "value": 0.0026023063577916114,
         "ci": {
-          "lo": 0.006384224735196058,
-          "hi": 0.016157914793434886
+          "lo": 0.0010262965333997323,
+          "hi": 0.004413552232290159
         },
-        "num": 213,
+        "num": 51,
         "den": 19598
       }
     },
@@ -22027,12 +29210,12 @@
         "den": 52
       },
       "false_masking_rate": {
-        "value": 0.013138686131386862,
+        "value": 0.005727119595732734,
         "ci": {
-          "lo": 0.005494409212283045,
-          "hi": 0.021730128213061813
+          "lo": 0.002195410343039345,
+          "hi": 0.010579244758219312
         },
-        "num": 117,
+        "num": 51,
         "den": 8905
       }
     },
@@ -22049,12 +29232,166 @@
         "den": 80
       },
       "false_masking_rate": {
-        "value": 0.02393152088733498,
+        "value": 0.006269214539755259,
         "ci": {
-          "lo": 0.017707767291233467,
-          "hi": 0.030853943363498382
+          "lo": 0.002564682171380154,
+          "hi": 0.01106595236409559
         },
-        "num": 397,
+        "num": 104,
+        "den": 16589
+      }
+    },
+    {
+      "system": "D",
+      "lang": "es",
+      "leak_rate": {
+        "value": 0.0,
+        "ci": {
+          "lo": 0.0,
+          "hi": 0.0
+        },
+        "num": 0,
+        "den": 61
+      },
+      "false_masking_rate": {
+        "value": 0.014885073386873442,
+        "ci": {
+          "lo": 0.008360481562276248,
+          "hi": 0.021934850308212954
+        },
+        "num": 215,
+        "den": 14444
+      }
+    },
+    {
+      "system": "D",
+      "lang": "all",
+      "leak_rate": {
+        "value": 0.012626262626262626,
+        "ci": {
+          "lo": 0.0025252525252525255,
+          "hi": 0.025252525252525252
+        },
+        "num": 5,
+        "den": 396
+      },
+      "false_masking_rate": {
+        "value": 0.005588754197256843,
+        "ci": {
+          "lo": 0.0041092986377896145,
+          "hi": 0.007328201494808431
+        },
+        "num": 491,
+        "den": 87855
+      }
+    },
+    {
+      "system": "D",
+      "lang": "fr",
+      "leak_rate": {
+        "value": 0.0,
+        "ci": {
+          "lo": 0.0,
+          "hi": 0.0
+        },
+        "num": 0,
+        "den": 58
+      },
+      "false_masking_rate": {
+        "value": 0.0032016299206868953,
+        "ci": {
+          "lo": 0.0012374998093029642,
+          "hi": 0.005695771999025611
+        },
+        "num": 44,
+        "den": 13743
+      }
+    },
+    {
+      "system": "D",
+      "lang": "de",
+      "leak_rate": {
+        "value": 0.0,
+        "ci": {
+          "lo": 0.0,
+          "hi": 0.0
+        },
+        "num": 0,
+        "den": 64
+      },
+      "false_masking_rate": {
+        "value": 0.0017837541163556532,
+        "ci": {
+          "lo": 0.00024171274009883437,
+          "hi": 0.004267926633057695
+        },
+        "num": 26,
+        "den": 14576
+      }
+    },
+    {
+      "system": "D",
+      "lang": "en",
+      "leak_rate": {
+        "value": 0.0,
+        "ci": {
+          "lo": 0.0,
+          "hi": 0.0
+        },
+        "num": 0,
+        "den": 81
+      },
+      "false_masking_rate": {
+        "value": 0.0026023063577916114,
+        "ci": {
+          "lo": 0.0010262965333997323,
+          "hi": 0.004413552232290159
+        },
+        "num": 51,
+        "den": 19598
+      }
+    },
+    {
+      "system": "D",
+      "lang": "hi",
+      "leak_rate": {
+        "value": 0.09615384615384616,
+        "ci": {
+          "lo": 0.021265514184397163,
+          "hi": 0.18371126228269083
+        },
+        "num": 5,
+        "den": 52
+      },
+      "false_masking_rate": {
+        "value": 0.005727119595732734,
+        "ci": {
+          "lo": 0.002195410343039345,
+          "hi": 0.010579244758219312
+        },
+        "num": 51,
+        "den": 8905
+      }
+    },
+    {
+      "system": "D",
+      "lang": "hi-Latn",
+      "leak_rate": {
+        "value": 0.0,
+        "ci": {
+          "lo": 0.0,
+          "hi": 0.0
+        },
+        "num": 0,
+        "den": 80
+      },
+      "false_masking_rate": {
+        "value": 0.006269214539755259,
+        "ci": {
+          "lo": 0.002564682171380154,
+          "hi": 0.01106595236409559
+        },
+        "num": 104,
         "den": 16589
       }
     }
@@ -22108,25 +29445,45 @@
       "comparison": "D \u2212 A",
       "type": "NAME",
       "metric": "recall_strict",
-      "not_run": true
+      "value": 0.017010935601458055,
+      "ci": {
+        "lo": 0.006164848948119595,
+        "hi": 0.028968586953542153
+      },
+      "ci_excludes_zero": true
     },
     {
       "comparison": "D \u2212 A",
       "type": "NAME",
       "metric": "char_recall",
-      "not_run": true
+      "value": 0.020954162768942908,
+      "ci": {
+        "lo": 0.011063503822077473,
+        "hi": 0.032295704122808536
+      },
+      "ci_excludes_zero": true
     },
     {
       "comparison": "D \u2212 A",
       "type": "ADDRESS",
       "metric": "recall_strict",
-      "not_run": true
+      "value": 0.0,
+      "ci": {
+        "lo": 0.0,
+        "hi": 0.0
+      },
+      "ci_excludes_zero": false
     },
     {
       "comparison": "D \u2212 A",
       "type": "ADDRESS",
       "metric": "char_recall",
-      "not_run": true
+      "value": 0.002577319587628857,
+      "ci": {
+        "lo": 0.0,
+        "hi": 0.008043372218488068
+      },
+      "ci_excludes_zero": false
     }
   ]
 }

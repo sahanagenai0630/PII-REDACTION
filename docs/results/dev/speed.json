@@ -1,0 +1,43 @@
+{
+ "rows": [
+  {
+   "system": "A",
+   "letters": 100,
+   "p50_ms": 1.0,
+   "p95_ms": 1.6,
+   "mean_ms": 1.0,
+   "letters_per_second": 1026.39
+  },
+  {
+   "system": "B",
+   "letters": 100,
+   "p50_ms": 539.8,
+   "p95_ms": 903.6,
+   "mean_ms": 563.8,
+   "letters_per_second": 1.77
+  },
+  {
+   "system": "C",
+   "letters": 100,
+   "p50_ms": 534.5,
+   "p95_ms": 929.8,
+   "mean_ms": 550.8,
+   "letters_per_second": 1.82
+  },
+  {
+   "system": "D",
+   "letters": 25,
+   "p50_ms": 539.6,
+   "p95_ms": 1144.5,
+   "mean_ms": 1483.2,
+   "letters_per_second": 0.67
+  }
+ ],
+ "split": "dev",
+ "hardware": "Intel64 Family 6 Model 140 Stepping 2, GenuineIntel, 8 threads, Windows",
+ "peak_memory_mb": 2330.6953125,
+ "model_id": "urchade/gliner_multi_pii-v1",
+ "model_mb": 1102.3572912216187,
+ "llm_name": "qwen3.5:2b",
+ "llm_mb": 2559.0866203308105
+}
