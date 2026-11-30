@@ -191,6 +191,37 @@ export interface CurveRow {
   leak_after: number;
 }
 
+export interface RoundtripStudy {
+  provider: string;
+  intent_letters: number;
+  intent_agree: number;
+  reply_letters: number;
+  details_in_baseline: number;
+  details_kept: number;
+  invented: number;
+  letters_with_invented: number;
+  real_values_in_raw_reply: number;
+}
+
+export interface SpeedRow {
+  system: string;
+  letters: number;
+  p50_ms: number;
+  p95_ms: number;
+  letters_per_second: number;
+}
+
+export interface SpeedInfo {
+  rows: SpeedRow[];
+  hardware: string;
+  peak_memory_mb: number | null;
+  model_mb: number | null;
+  llm_name: string | null;
+  llm_mb: number | null;
+}
+
+export type RobustRow = { perturbation: string; letters: number; changed_details: number } & Record<string, number | string | null>;
+
 export interface ResultsPayload {
   split: "dev";
   test: string;
@@ -198,4 +229,7 @@ export interface ResultsPayload {
   report?: unknown;
   privacy?: PrivacyRow[];
   review_curves?: Record<string, CurveRow[]>;
+  roundtrip?: RoundtripStudy;
+  speed?: SpeedInfo;
+  robustness?: RobustRow[];
 }

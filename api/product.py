@@ -133,6 +133,14 @@ def build_router(
             curves[f.stem.removeprefix("review_curve_")] = json.loads(f.read_text(encoding="utf-8"))
         if curves:
             out["review_curves"] = curves
+        for key, name in (
+            ("roundtrip", "roundtrip_C.json"),
+            ("speed", "speed.json"),
+            ("robustness", "robustness.json"),
+        ):
+            f = DEV_REPORT.parent / name
+            if f.exists():
+                out[key] = json.loads(f.read_text(encoding="utf-8"))
         return out
 
     @router.get("/review/queue")

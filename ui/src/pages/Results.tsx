@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { api } from "../api";
 import { Icon, type IconName } from "../components/Icon";
 import { friendlyType } from "../entities";
-import type { EntityType, PrivacyRow, ResultsPayload, ResultsSummary } from "../types";
+import type { EntityType, PrivacyRow, ResultsPayload, ResultsSummary, RobustRow, RoundtripStudy, SpeedInfo } from "../types";
 import ui from "../ui.module.css";
 import styles from "./Results.module.css";
 
@@ -245,6 +245,15 @@ export function Results() {
         )}
       </section>
 
+      {/* ---- answer quality, speed, robustness ------------------------------------------ */}
+      {(data?.roundtrip || data?.speed) && (
+        <div className={styles.pair}>
+          {data?.roundtrip && <Quality r={data.roundtrip} />}
+          {data?.speed && <Speed s={data.speed} />}
+        </div>
+      )}
+      {data?.robustness && data.robustness.length > 1 && <Robustness rows={data.robustness} />}
+
       {/* ---- how to read ------------------------------------------------------------- */}
       <section className={`${ui.card} ${ui.cardPad} ${styles.caveats}`} aria-label="How to read these results">
         <h2 className={ui.cardTitle}>
@@ -273,6 +282,113 @@ export function Results() {
         {open && <Breakdown summary={summary} />}
       </section>
     </div>
+  );
+}
+
+function Stat({ value, label, tone }: { value: string; label: string; tone?: "ok" | "warn" }) {
+  return (
+    <div className={styles.stat}>
+      <span className={`${styles.statValue} ${tone === "ok" ? styles.good : tone === "warn" ? styles.warnText : ""}`}>{value}</span>
+      <span className={styles.statLabel}>{label}</span>
+    </div>
+  );
+}
+
+function Quality({ r }: { r: RoundtripStudy }) {
+  const share = (a: number, b: number) => (b ? `${Math.round((100 * a) / b)}%` : "–");
+  return (
+    <section className={`${ui.card} ${ui.cardPad}`} aria-label="Does masking hurt the answers">
+      <h2 className={ui.cardTitle}>
+        <Icon name="sparkle" size={16} /> Does masking hurt the AI's answers?
+      </h2>
+      <p className={styles.cardSub}>
+        The same {r.intent_letters} letters sent to the same AI twice: as written, and masked through the gateway.
+      </p>
+      <div className={styles.stats}>
+        <Stat value={share(r.intent_agree, r.intent_letters)} label="same request type understood" tone="ok" />
+        <Stat value={share(r.details_kept, r.details_in_baseline)} label="of personal details still in the reply" />
+        <Stat value={String(r.real_values_in_raw_reply)} label="real values seen by the AI" tone="ok" />
+      </div>
+      <p className={styles.small}>
+        The AI made up a placeholder {r.invented} times in {r.reply_letters} replies; each was flagged and never filled in. Tested with a small
+        local model ({r.provider.replace(/^ollama:/, "")}); a larger model is expected to keep more details, not yet measured.
+      </p>
+    </section>
+  );
+}
+
+function Speed({ s }: { s: SpeedInfo }) {
+  const row = (id: string) => s.rows.find((x) => x.system === id);
+  const ms = (x: number | undefined) => (x === undefined ? "–" : x < 1000 ? `${Math.round(x)} ms` : `${(x / 1000).toFixed(1)} s`);
+  return (
+    <section className={`${ui.card} ${ui.cardPad}`} aria-label="Speed">
+      <h2 className={ui.cardTitle}>
+        <Icon name="clock" size={16} /> How fast is it?
+      </h2>
+      <p className={styles.cardSub}>Masking one letter on a laptop CPU, before it can be sent. The AI's own reply time is extra.</p>
+      <div className={styles.stats}>
+        <Stat value={ms(row("C")?.p50_ms)} label="hybrid, typical letter" />
+        <Stat value={ms(row("C")?.p95_ms)} label="hybrid, slowest 5%" />
+        <Stat value={ms(row("A")?.p50_ms)} label="rules only" />
+      </div>
+      <p className={styles.small}>
+        Peak memory {s.peak_memory_mb ? `${(s.peak_memory_mb / 1024).toFixed(1)} GB` : "–"} · detector model {s.model_mb ? `${(s.model_mb / 1024).toFixed(1)} GB` : "–"} ·
+        local AI {s.llm_mb ? `${(s.llm_mb / 1024).toFixed(1)} GB` : "–"}. No GPU on this machine.
+      </p>
+    </section>
+  );
+}
+
+const CHANGE: Record<string, string> = {
+  lowercase: "Whole letter in lower case",
+  typos: "Typos in the text",
+  split_ids: "ID numbers broken by spaces or line breaks",
+  ocr_noise: "Scanning errors in IDs (0→O, 1→l)",
+  devanagari_digits: "ID digits in Devanagari script",
+  spelled_digits: "Phone numbers written in words",
+  long_thread: "Six letters in one long thread",
+};
+
+function Robustness({ rows }: { rows: RobustRow[] }) {
+  const f = (x: number | string | null | undefined) => (typeof x === "number" ? `${(100 * x).toFixed(1)}%` : "–");
+  const clean = rows[0];
+  return (
+    <section className={`${ui.card} ${ui.cardPad}`} aria-label="Messier letters">
+      <div className={ui.cardHead}>
+        <h2 className={ui.cardTitle}>
+          <Icon name="alert" size={16} /> Messier letters
+        </h2>
+        <span className={styles.meta}>
+          {clean?.letters} letters · unchanged: rules {f(clean?.A_all)}, hybrid {f(clean?.C_all)}
+        </span>
+      </div>
+      <p className={styles.cardSub}>Share of the changed details that were still fully hidden after each change.</p>
+      <div className={styles.tableWrap}>
+        <table className={styles.table}>
+          <thead>
+            <tr>
+              <th scope="col">Change</th>
+              <th scope="col">Details changed</th>
+              <th scope="col">Rules only</th>
+              <th scope="col">Hybrid</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.slice(1).map((r) => {
+              const c = typeof r.C_changed === "number" ? r.C_changed : null;
+              return (
+                <tr key={r.perturbation}>
+                  <th scope="row">{CHANGE[r.perturbation] ?? r.perturbation}</th>
+                  <td className={styles.num}>{r.changed_details}</td>
+                  <td className={styles.num}>{f(r.A_changed)}</td>
+                  <td className={`${styles.num} ${c !== null && c < 0.9 ? styles.bad : ""}`}>{f(r.C_changed)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
   );
 }
 
