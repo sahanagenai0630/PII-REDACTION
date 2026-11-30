@@ -53,7 +53,19 @@ function useElapsed(since: number | undefined, running: boolean): number {
 
 const secs = (ms: number | undefined) => (ms === undefined ? "" : ms < 1000 ? `${Math.max(1, Math.round(ms))} ms` : `${(ms / 1000).toFixed(1)} s`);
 
-export function Live({ info, onOpenReview, onChanged }: { info: DemoInfo | null; onOpenReview: () => void; onChanged: () => void }) {
+export function Live({
+  info,
+  onOpenReview,
+  onChanged,
+  preset = null,
+  onPresetUsed,
+}: {
+  info: DemoInfo | null;
+  onOpenReview: () => void;
+  onChanged: () => void;
+  preset?: string | null;
+  onPresetUsed?: () => void;
+}) {
   const [samples, setSamples] = useState<Sample[]>([]);
   const [sampleId, setSampleId] = useState("");
   const [text, setText] = useState("");
@@ -65,16 +77,18 @@ export function Live({ info, onOpenReview, onChanged }: { info: DemoInfo | null;
   const [advanced, setAdvanced] = useState(false);
   const [details, setDetails] = useState(false);
   const runId = useRef(0);
+  const loadHeld = useRef(preset === HELD_SAMPLE.id); // opened from Review: load the held sample, ready to run
 
   useEffect(() => {
     api
       .samples()
       .then((s) => {
         const all = [...s, HELD_SAMPLE];
-        const first = all.find((x) => x.id === "claim") ?? all[0] ?? HELD_SAMPLE;
+        const first = loadHeld.current ? HELD_SAMPLE : (all.find((x) => x.id === "claim") ?? all[0] ?? HELD_SAMPLE);
         setSamples(all);
         setSampleId(first.id);
         setText(first.text);
+        if (loadHeld.current) onPresetUsed?.();
       })
       .catch(() => {
         setSamples([HELD_SAMPLE]);

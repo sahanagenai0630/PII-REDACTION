@@ -26,6 +26,7 @@ export default function App() {
   const [tab, setTab] = useState<Tab>(tabFromHash);
   const [info, setInfo] = useState<DemoInfo | null>(null);
   const [offline, setOffline] = useState(false);
+  const [preset, setPreset] = useState<string | null>(null); // a sample to open and run on Redact (from Review)
   const [ready, setReady] = useState(false); // pages wait for the access key, so no request goes out without it
   const misses = useRef(0);
 
@@ -121,8 +122,11 @@ export default function App() {
               <span className={styles.spinner} /> Connecting to the gateway…
             </div>
           )}
-          {ready && tab === "live" && <Live info={info} onOpenReview={() => go("review")} onChanged={refreshInfo} />}
-          {ready && tab === "review" && <Review onChanged={refreshInfo} onTryLive={() => go("live")} />}
+          {ready && tab === "live" && <Live info={info} onOpenReview={() => go("review")} onChanged={refreshInfo} preset={preset} onPresetUsed={() => setPreset(null)} />}
+          {ready && tab === "review" && <Review onChanged={refreshInfo} onTryLive={() => {
+                setPreset("held");
+                go("live");
+              }} />}
           {ready && tab === "results" && <Results />}
           {ready && tab === "about" && <About />}
         </main>
