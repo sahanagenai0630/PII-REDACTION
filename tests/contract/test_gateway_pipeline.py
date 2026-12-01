@@ -130,3 +130,26 @@ def test_demo_session_behind_the_docker_proxy(client: TestClient, monkeypatch: p
     assert keys["officer"] and keys["viewer"]
     monkeypatch.setenv("DEMO_MODE", "false")
     assert from_proxy.get("/demo/session").status_code == 404  # never outside demo mode
+
+
+def test_demo_info_stays_fast_while_the_local_llm_is_busy(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A slow LLM probe (local LLM busy writing a reply) must not make the status call slow: last answer is used."""
+    import time
+
+    from api import product
+    from api.pipeline_adapter import PipelineProxy
+
+    first = client.get("/demo/info").json()["llm"]
+    monkeypatch.setattr(product, "LLM_INFO_TTL", 0.0)  # force a refresh on every call
+    monkeypatch.setattr(product, "LLM_INFO_WAIT", 0.2)
+
+    async def slow_describe(self: PipelineProxy) -> dict[str, str]:
+        import asyncio
+
+        await asyncio.sleep(5)
+        return {"provider": "changed", "label": "changed", "where": "changed"}
+
+    monkeypatch.setattr(PipelineProxy, "describe", slow_describe)
+    t0 = time.monotonic()
+    again = client.get("/demo/info").json()["llm"]
+    assert time.monotonic() - t0 < 2 and again == first

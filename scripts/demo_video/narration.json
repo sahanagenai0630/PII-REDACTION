@@ -1,0 +1,42 @@
+[
+ {
+  "id": "intro",
+  "text": "This is the Privacy Gateway. It sits inside the bank's own network, between staff and a cloud A.I."
+ },
+ {
+  "id": "letter",
+  "text": "Here's an insurance claim email. It has the customer's name, her husband's name, her date of birth, policy and claim numbers, bank details, her address and her phone number."
+ },
+ {
+  "id": "send",
+  "text": "When we press Protect and send, the gateway finds every personal detail and swaps it for a placeholder."
+ },
+ {
+  "id": "masked",
+  "text": "This is all the A.I. ever sees. Every one of those details is now a placeholder. Notice the hospital date and the bill amount stay, because the A.I. needs them, and they don't identify anyone."
+ },
+ {
+  "id": "wait",
+  "text": "The A.I. now writes a reply. On this laptop that takes about a minute, so we'll skip ahead."
+ },
+ {
+  "id": "reply",
+  "text": "The reply comes back with placeholders, and the gateway puts the real details back in, but only for staff allowed to see them."
+ },
+ {
+  "id": "aiview",
+  "text": "And this is exactly what the A.I. wrote. It never saw the customer's real details."
+ },
+ {
+  "id": "details",
+  "text": "Every detail it found is listed here, with its type and its placeholder."
+ },
+ {
+  "id": "results",
+  "text": "On our practice letters, the hybrid let no personal values through. Rules alone let nineteen names slip past."
+ },
+ {
+  "id": "how",
+  "text": "And every safeguard comes with the automated tests that prove it. All the data in this demo is made up."
+ }
+]

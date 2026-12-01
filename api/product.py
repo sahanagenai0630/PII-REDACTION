@@ -15,6 +15,7 @@ The review audit keeps who, when, which action and which entity type. Never a va
 
 from __future__ import annotations
 
+import asyncio
 import json
 import os
 import time
@@ -42,6 +43,8 @@ ROOT = Path(__file__).resolve().parent.parent
 SAMPLES = ROOT / "app" / "static" / "samples.json"
 DEV_RESULTS = ROOT / "docs" / "results" / "dev_results.json"
 DEV_REPORT = ROOT / "docs" / "results" / "dev" / "report.json"
+LLM_INFO_TTL = 15.0  # seconds the live-LLM description is reused by /demo/info
+LLM_INFO_WAIT = 3.0  # longest a refresh may take before the last known description is used
 _LOCAL_HOSTS = {"127.0.0.1", "::1", "localhost", "testclient"}
 
 
@@ -91,9 +94,27 @@ def build_router(
         if not c.can_restore:
             raise ApiError(403, "restore_role_required", "this needs the restore role")
 
+    # Which LLM is live. Probing it costs seconds (a refused port takes about 2 s on Windows) and much more
+    # while the local LLM is writing a reply on CPU, which made the UI's status panel say "offline" mid-demo
+    # (1 Dec). So the answer is kept for LLM_INFO_TTL seconds, and a refresh may take at most LLM_INFO_WAIT
+    # seconds before the last known answer is returned instead. The first answer is always waited for.
+    llm_info: dict[str, Any] = {"at": 0.0, "value": None}
+
+    async def live_llm() -> dict[str, str]:
+        now = time.monotonic()
+        cached = llm_info["value"]
+        if cached is not None and now - llm_info["at"] < LLM_INFO_TTL:
+            return cached  # type: ignore[no-any-return]
+        try:
+            value = await asyncio.wait_for(proxy.describe(), timeout=LLM_INFO_WAIT if cached is not None else None)
+        except TimeoutError:
+            return cached  # type: ignore[no-any-return]
+        llm_info.update(at=time.monotonic(), value=value)
+        return value
+
     @router.get("/demo/info")
     async def info(c: CallerDep) -> dict[str, Any]:
-        llm = await proxy.describe()
+        llm = await live_llm()
         return {
             "llm": llm,
             "model": {"id": model_det.MODEL_ID, "loaded": model_det.is_loaded(), "threshold": model_det.THRESHOLD},

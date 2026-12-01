@@ -138,6 +138,7 @@ replies, and the real details go back in for staff allowed to see them.
 - A web app with four pages: Redact, Review, Results and How it works.
 - A one-machine Docker setup in which the AI parts have no internet access at all.
 - The evaluation tools, and a single-command final run that refuses to run twice.
+- A 90-second narrated demo video of one letter going through the whole flow (`docs/demo/`).
 
 **What we did not build** (from the original plan): a Postgres database for the store (we used an
 encrypted file instead), a fifth approach using only a small AI, realistic fake values instead of
