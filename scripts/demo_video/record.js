@@ -176,8 +176,14 @@ const now = () => Date.now() / 1000;
   await scene("results", async () => {
     await page.evaluate(() => window.scrollTo(0, 0));
     await click("::-p-text(What we found)");
-    await sleep(1800);
-    await smoothScroll(520, 2500);
+    await sleep(1500);
+    // keep moving while the (longer) line plays: findings, then the comparison table, then the weak spots
+    await moveTo(520, 420, 1600);
+    await smoothScroll(420, 2600);
+    await moveTo(760, 520, 1800);
+    await sleep(1200);
+    await smoothScroll(380, 2600);
+    await moveTo(980, 470, 1800);
   });
 
   await scene("how", async () => {

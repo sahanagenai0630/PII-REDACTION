@@ -1,6 +1,6 @@
 # Demo video
 
-The finished video is `docs/demo/privacy_gateway_demo.mp4` (1 min 31 s, 1920×1080, with voice-over).
+The finished video is `docs/demo/privacy_gateway_demo.mp4` (1 min 56 s, 1920×1080, with voice-over).
 
 It is a real recording of the product: one insurance claim letter goes through Redact (masked, sent to
 the local AI, restored), then the Results and How it works pages. Everything plays in real time except

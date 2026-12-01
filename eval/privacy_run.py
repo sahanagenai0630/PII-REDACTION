@@ -6,8 +6,13 @@ For every letter, from the saved predictions (runs/<split>/<SYSTEM>.jsonl, the e
 1. redact it with the real tokeniser;
 2. apply the real hold logic: a held letter is never sent;
 3. build the real outgoing prompt and run the real outbound check: a blocked prompt is never sent;
-4. otherwise the prompt would leave. Scan it for every must-mask gold value of that letter
-   (as written, and with spaces and hyphens removed). Every gold value is a canary.
+4. otherwise the prompt would leave. Every must-mask gold value of that letter is a canary: it reached
+   the LLM if none of its characters were masked, and is partly visible if only some were. Each
+   occurrence is checked on its own, character by character (spaces ignored).
+
+Until 1 Dec this searched the prompt for each value's text instead. That over-counted: a name written
+three times with one copy left visible counted three times, and short values such as "4521" matched other
+numbers. On the final test split it gave 60 for the hybrid where the careful count gives 51.
 
 Reports, per system: letters sent, held, blocked, and "personal values observed outbound" (letters
 and values). Anything above 0 is a leak that would have reached the LLM. Counts and types only:
@@ -18,7 +23,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import sys
 from collections import Counter
 from collections.abc import Sequence
@@ -33,8 +37,6 @@ from eval.score import load_predictions
 from pipeline import llm
 from pipeline.hold import decide
 from pipeline.tokenise import redact
-
-_SEP = re.compile(r"[\s\-]+")
 
 
 @dataclass
@@ -51,31 +53,24 @@ class Outcome:
     blocked_types: Counter[str] = field(default_factory=Counter)
 
 
-def _outbound_values(prompt: str, rec: DatasetRecord) -> list[str]:
-    """Types of the must-mask gold values visible in the outgoing prompt."""
-    squashed = _SEP.sub("", prompt).lower()
-    found = []
+def _visibility(rec: DatasetRecord, spans: Sequence[Span]) -> tuple[list[str], int]:
+    """Must-mask gold values left fully visible (their types) and the number left partly visible."""
+    covered = [False] * len(rec.text)
+    for s in spans:
+        for i in range(max(0, s.start), min(s.end, len(rec.text))):
+            covered[i] = True
+    full: list[str] = []
+    partly = 0
     for g in rec.entities:
         if ENTITY_CLASS[g.type] is not EntityClass.MUST:
             continue
-        value = rec.text[g.start : g.end]
-        if value in prompt or (len(_SEP.sub("", value)) >= 6 and _SEP.sub("", value).lower() in squashed):
-            found.append(g.type.value)
-    return found
-
-
-def _partly_visible(rec: DatasetRecord, spans: Sequence[Span]) -> int:
-    """Must-mask gold values with at least one non-space character outside every predicted span."""
-    covered = [False] * len(rec.text)
-    for s in spans:
-        for i in range(s.start, min(s.end, len(rec.text))):
-            covered[i] = True
-    return sum(
-        1
-        for g in rec.entities
-        if ENTITY_CLASS[g.type] is EntityClass.MUST
-        and not all(covered[i] or rec.text[i].isspace() for i in range(g.start, g.end))
-    )
+        chars = [i for i in range(g.start, g.end) if not rec.text[i].isspace()]
+        shown = [i for i in chars if not covered[i]]
+        if chars and len(shown) == len(chars):
+            full.append(g.type.value)
+        elif shown:
+            partly += 1
+    return full, partly
 
 
 def run_system(system: str, gold: Sequence[DatasetRecord], preds: dict[str, list[Span]]) -> Outcome:
@@ -95,8 +90,8 @@ def run_system(system: str, gold: Sequence[DatasetRecord], preds: dict[str, list
             out.blocked_types.update(e.types)
             continue
         out.sent += 1
-        out.partly_visible += _partly_visible(rec, spans) - len(_outbound_values(prompt, rec))
-        leaked = _outbound_values(prompt, rec)
+        leaked, partly = _visibility(rec, spans)
+        out.partly_visible += partly
         if leaked:
             out.sent_with_leak += 1
             out.values_outbound += len(leaked)

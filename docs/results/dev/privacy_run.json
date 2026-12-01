@@ -6,10 +6,10 @@
   "blocked": 0,
   "sent": 237,
   "sent_with_leak": 13,
-  "values_outbound": 19,
-  "partly_visible": 1,
+  "values_outbound": 15,
+  "partly_visible": 5,
   "by_type": {
-   "NAME": 19
+   "NAME": 15
   },
   "blocked_types": {}
  },
@@ -20,12 +20,12 @@
   "blocked": 0,
   "sent": 157,
   "sent_with_leak": 24,
-  "values_outbound": 30,
-  "partly_visible": 7,
+  "values_outbound": 29,
+  "partly_visible": 8,
   "by_type": {
    "ADDRESS": 16,
    "ACCOUNT_NO": 6,
-   "NAME": 6,
+   "NAME": 5,
    "POLICY_NO": 2
   },
   "blocked_types": {}

@@ -94,8 +94,8 @@ leaves. Every personal value in a letter is treated as a canary and searched for
 
 | | A · Rules | B · Model | C · Hybrid | D · Hybrid + LLM check |
 |---|---|---|---|---|
-| **Personal values observed outbound** | 19 (names) | 30 | **0** | **0** |
-| Values left partly visible (for example a city with the street masked) | 1 | 7 | 2 | 4 |
+| **Personal values observed outbound** | 15 (names) | 29 | **0** | **0** |
+| Values left partly visible (for example a city with the street masked) | 5 | 8 | 2 | 4 |
 | Letters held for a human | 40% | 60% | 43% | **35%** |
 
 Source: [`docs/results/dev/privacy_run.md`](docs/results/dev/privacy_run.md).

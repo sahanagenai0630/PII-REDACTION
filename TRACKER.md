@@ -16,7 +16,7 @@ Single source of truth for tasks, gates and decisions. Claude updates this file 
 | G0 | 2026-11-24 | Plan sent, open items confirmed, project explained back to the leads with sample input/output, design agreed with the leads | waiting | Plan sent 22 Nov, awaiting the leads' replies. This definition (24 Nov) is authoritative; the plan doc's 23 Nov G0 is historical |
 | G1 | 2026-11-26 | Dataset v1 frozen, test split written, hash committed | todo | Ready for a human to mark: 2,000 letters, test hash efe84a67… committed (26 Nov) |
 | G2 | 2026-11-30 | Pass marks and D thresholds frozen, end-to-end demo works | passed | 1 Dec: marked passed by Sahana after the leads signed off configs/thresholds.yaml (decision log); demo recorded (docs/demo/) |
-| G3 | 2026-12-01 | One run on the test split, no tuning after | todo | 1 Dec: the single final run is done (A to D, commit 02d43ea, docs/results/test/RUN_INFO.json); ready for a human to mark passed. No tuning from here on |
+| G3 | 2026-12-01 | One run on the test split, no tuning after | passed | 1 Dec: marked passed by Sahana. Single final run A to D done (commit 02d43ea, docs/results/test/RUN_INFO.json); no tuning from here on |
 | HANDOVER | 2026-12-04 | Project document (13 sections + model docs), demo, technical review with the leads, a lead reproduces results, Prajakta confirms completion | todo | |
 
 ---
@@ -241,3 +241,6 @@ Newest at the bottom. Format: `YYYY-MM-DD · Name · ID · what changed`
 - 2026-12-01 · Sahana · P2-17 · Leads signed off the pass marks and thresholds; configs/thresholds.yaml frozen; G2 marked passed
 - 2026-12-01 · Sahana · P3-01 · Final test-split run (G3) done after the leads' sign-off: hybrid masks 93.1% vs 68.7% for rules; 51 values in 37 of 392 letters would reach the LLM; pass marks missed for checksum IDs (98.8%) and names (90.7%), met for the rest and every precision floor; leaks mostly Hindi names and partial account or card numbers in new phrasings
 - 2026-12-01 · Sahana · P3-08/P3-14 · Project document, findings summary, README and handover updated with the final test result; careful leak count saved; open follow-ups: fix eval/privacy_run.py over-count, re-record the video line "nineteen names" (dev careful count 15), a human to mark G3
+- 2026-12-01 · Sahana · G3 · Gate G3 marked passed (final test run done 1 Dec)
+- 2026-12-01 · Sahana · P3-05 · eval/privacy_run.py now counts leaks character by character per value occurrence (was a text search that over-counted; dev re-run: A 15, B 29, C 0, D 0); new test; the frozen test run's own privacy_run.md kept unchanged as the G3 record
+- 2026-12-01 · Sahana · P2-18 · Demo video re-recorded (1 min 56 s): the Results line now gives the careful count (rules 15) and the fair test result (about 1 letter in 10 still showed a detail); status panel running throughout
