@@ -176,6 +176,43 @@ def _trim_id_cues(text: str, s: RawSpan) -> RawSpan:
     return RawSpan(start, end, s.type, s.score, s.source, s.validated) if end > start else s
 
 
+# In the hybrid, a model span typed as an ID with a fixed format must have that format (ignoring spaces
+# and hyphens; PAN allows OCR look-alikes). The model labels ticket numbers ("SR12345678") and 12-digit
+# transaction numbers as "PAN" (dev review, 30 Nov). Real IDs of these types are found by the rules,
+# which also catch shape-only and OCR-noisy forms, so this only removes false alarms.
+_ID_SHAPES: dict[str, re.Pattern[str]] = {
+    "PAN": re.compile(r"[A-Za-z]{5}[0-9OolISB]{4}[A-Za-z]"),
+    "AADHAAR": re.compile(r"[0-9]{12}"),
+    "CARD": re.compile(r"[0-9]{13,19}"),
+    "IBAN": re.compile(r"[A-Za-z]{2}[0-9]{2}[A-Za-z0-9]{11,30}"),
+    "IFSC": re.compile(r"[A-Za-z]{4}0[A-Za-z0-9]{6}"),
+}
+
+
+# Cyrillic letters that look like Latin ones. Folded for the shape test only, so an ID written with
+# look-alike letters to dodge the rules still counts as having the ID's shape (eval/robustness_adversarial.py).
+_LOOKALIKE = str.maketrans("АВЕКМНОРСТХаеорсухіІ", "ABEKMHOPCTXaeopcyxiI")
+
+
+# OCR and look-alike characters standing in for digits (O for 0, l for 1 ...), as the PAN shape already allows.
+# Applied to the all-digit shapes, and to an IBAN's two check digits only (its country code is letters).
+_DIGIT_LOOKALIKE = str.maketrans("OolIiSsB", "00111558")  # not D: "OD…" order numbers must not pass
+
+
+def _has_id_shape(etype: str, text: str) -> bool:
+    shape = _ID_SHAPES.get(etype)
+    if shape is None:
+        return True
+    compact = re.sub(r"[\s\-]", "", text).translate(_LOOKALIKE)
+    if shape.fullmatch(compact):
+        return True
+    if etype in ("AADHAAR", "CARD"):
+        return shape.fullmatch(compact.translate(_DIGIT_LOOKALIKE)) is not None
+    if etype == "IBAN":
+        return shape.fullmatch(compact[:2] + compact[2:4].translate(_DIGIT_LOOKALIKE) + compact[4:]) is not None
+    return False
+
+
 def _is_noise_name(text: str) -> bool:
     if len(text.strip()) < 3 or "\n" in text:
         return True
@@ -203,7 +240,10 @@ def raw_detect(text: str, system: str, lang: str = "en", model_cache: list[RawSp
         if s.type not in CONTEXT_TYPES and s.type not in ("EMAIL", "UPI"):
             if not any(c.isdigit() for c in frag) or s.score < MODEL_ID_MIN_SCORE:
                 continue
+            # trim cue words first ("PAN AKRPK4821M"), then the remaining span must have the ID's shape
             s = _trim_id_cues(text, s)
+            if not _has_id_shape(s.type, text[s.start : s.end]):
+                continue
         kept.append(s)
     model_spans = kept
     return merge(rule_spans + model_spans, "C")

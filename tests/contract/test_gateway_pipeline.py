@@ -118,3 +118,15 @@ def test_nothing_from_the_letter_reaches_the_logs(client: TestClient, caplog: py
     assert logged  # the gateway did log
     for v in [*VALUES, "4521 8890"]:
         assert v not in logged
+
+
+def test_demo_session_behind_the_docker_proxy(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    """In Docker every request arrives from the proxy's container address, never localhost."""
+    from_proxy = TestClient(client.app, client=("172.18.0.4", 50000))
+    monkeypatch.delenv("DEMO_SESSION_BEHIND_PROXY", raising=False)
+    assert from_proxy.get("/demo/session").status_code == 404  # off by default: only localhost gets the keys
+    monkeypatch.setenv("DEMO_SESSION_BEHIND_PROXY", "true")
+    keys = from_proxy.get("/demo/session").json()
+    assert keys["officer"] and keys["viewer"]
+    monkeypatch.setenv("DEMO_MODE", "false")
+    assert from_proxy.get("/demo/session").status_code == 404  # never outside demo mode

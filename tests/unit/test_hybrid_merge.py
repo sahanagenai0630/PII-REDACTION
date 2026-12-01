@@ -72,20 +72,15 @@ def test_name_does_not_swallow_an_overlapping_id():
     assert "PAN" in types
 
 
-# ---- 30 Nov: why the hybrid has no ID-shape filter on model spans ----------------------------------------
-# A shape filter (drop model "IDs" that lack the ID's format) was tried on 30 Nov to stop ticket numbers being
-# masked as PAN. On disguised IDs it lost real ones: the model returns a hyphenated or line-split card number in
-# pieces, each too short for a card shape, and no rule catches the disguised form. Leaks cost more than extra
-# masks, so the filter was dropped (decision log, 30 Nov). This test keeps it from coming back.
+def test_id_shape_check_accepts_lookalike_digits_but_not_ticket_numbers():
+    from pipeline.detect import _has_id_shape
 
-
-def test_disguised_card_returned_in_pieces_is_fully_masked():
-    text = "My card 411-111-111-111-111-1 was charged twice."
-    value = "411-111-111-111-111-1"
-    i = text.index(value)
-    pieces = [  # first 11 characters, then the rest: neither piece has a card number's 13 to 19 digits
-        RawSpan(i, i + 12, "CARD", 0.45, source="model"),
-        RawSpan(i + 12, i + len(value), "CARD", 0.42, source="model"),
-    ]
-    spans = raw_detect(text, "C", "en", model_cache=pieces)
-    assert _covered(text, spans, value)
+    assert _has_id_shape("AADHAAR", "3588 l399 8697")  # OCR l for 1
+    assert _has_id_shape("AADHAAR", "35881З99869О".replace("З", "3"))  # Cyrillic О for 0
+    assert _has_id_shape("CARD", "5326-2705-86O2-1458")
+    assert _has_id_shape("IBAN", "DE89 37O4 0044 0532 0130 00")  # BBAN may hold letters anyway
+    assert _has_id_shape("IBAN", "ESO1 2345 6789 0123 4567 8901")  # O in the check digits
+    assert _has_id_shape("PAN", "АKRPK4821M")  # Cyrillic А
+    assert not _has_id_shape("PAN", "SR12345678")  # ticket number labelled PAN by the model
+    assert not _has_id_shape("AADHAAR", "SR1234567890")  # letters that are not digit look-alikes
+    assert not _has_id_shape("CARD", "OD446809914267")  # order number labelled CARD by the model

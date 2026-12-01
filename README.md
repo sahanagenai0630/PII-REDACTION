@@ -76,9 +76,14 @@ i7-8665U, 8 threads, no GPU). Each number has a 95% confidence interval in
 | **Personal details masked** | 99.1% | 89.8% | **99.8%** | **99.8%** |
 | Names masked | 97.7% | 91.7% | **99.8%** | **99.8%** |
 | Addresses masked | 98.3% | 66.7% | 98.3% | 98.3% |
-| Precision (masks on real personal details) | 100.0% | 94.5% | 96.8% | 96.8% |
-| Letters with at least one detail not fully masked | 4.8% | 33.6% | **1.3%** | **1.3%** |
+| Precision (masks on real personal details) | 100.0% | 94.5% | **98.3%** | 96.8% † |
+| Letters with at least one detail not fully masked | 4.8% | 33.6% | **1.3%** | 1.3% † |
 | Time per letter (CPU, median; slowest 5% in brackets) | 1 ms | 0.7 s (1.2 s) | 0.7 s (1.4 s) | 0.8 s (26 s) |
+
+A, B and C: 30 Nov, on the final combined detection (see [Robustness](#robustness)). Speed: dedicated
+measurement (`docs/results/dev/speed.md`).
+† D: Sahana's 30 Nov evening run, on the detection without the ID-shape check. D builds on C, so its
+column will be refreshed when D is re-run on the final code (about 35 min on CPU).
 
 ### What would actually have left the network
 
@@ -90,7 +95,7 @@ leaves. Every personal value in a letter is treated as a canary and searched for
 |---|---|---|---|---|
 | **Personal values observed outbound** | 19 (names) | 30 | **0** | **0** |
 | Values left partly visible (for example a city with the street masked) | 1 | 7 | 2 | 4 |
-| Letters held for a human | 40% | 60% | 42% | **31%** |
+| Letters held for a human | 40% | 60% | 43% | 31% † |
 
 Source: [`docs/results/dev/privacy_run.md`](docs/results/dev/privacy_run.md).
 
@@ -101,7 +106,7 @@ Paired bootstrap, 1,000 resamples of letters, 95% interval:
 | Comparison | Names, exact spans | Names, characters covered | Addresses |
 |---|---|---|---|
 | C − A | **+1.7 points** (0.6 to 2.9) | **+2.1 points** (1.1 to 3.2) | no clear difference |
-| D − A | **+1.7 points** (0.6 to 2.9) | **+2.1 points** (1.1 to 3.2) | no clear difference |
+| D − A † | **+1.7 points** (0.6 to 2.9) | **+2.1 points** (1.1 to 3.2) | no clear difference |
 
 So the hybrid beats rules on names, with an interval that excludes zero. On addresses it does not.
 
@@ -109,29 +114,49 @@ So the hybrid beats rules on names, with an interval that excludes zero. On addr
 
 D catches nothing that C misses: on dev both hide the same details and both send 0 values out. (In the
 26 Nov count, D sent 118 uncertain spans to the local Qwen model, confirmed 117, unmasked 1 and failed on
-none.) Its value is **review workload**: because confirmed spans are no longer "uncertain", D holds 31% of
-letters for a human instead of 42%. It costs several times the time per letter on CPU.
+none.) Its value is **review workload**: because confirmed spans are no longer "uncertain", D held 31% of
+letters for a human against 42% for C in the same run (†, before the final detection; C now holds 43%).
+It costs several times the time per letter on CPU.
 
 ### Robustness
 
-IDs rewritten in tricky or hostile ways (120 dev letters, 421 IDs per row; `eval/robustness_adversarial.py`). Share
-still fully masked:
+Two runs on dev letters, both on the final combined detection. Share of the changed details still fully masked.
+
+**Messier letters** (`eval/robustness.py`, 150 letters, rules vs hybrid):
+
+| Change to the letter | A · Rules | C · Hybrid |
+|---|---|---|
+| Whole letter in lowercase | 63.4% | **98.2%** |
+| Typos outside personal details | 94.4% | **99.0%** |
+| IDs split by a space or a line break | 8.2% | **90.9%** |
+| OCR noise in IDs (O for 0, l for 1) | 26.0% | **88.7%** |
+| Devanagari digits | 100% | **100%** |
+| Phone numbers spelled out in words | 0.0% | 11.3% |
+| Six letters joined into one long thread | 99.1% | **99.8%** |
+
+**IDs written in hostile ways** (`eval/robustness_adversarial.py`, 120 letters, 421 IDs per row):
 
 | How the IDs were written | A · Rules | B · Model | C · Hybrid |
 |---|---|---|---|
 | Unchanged | 100% | 91.2% | **100%** |
 | Zero-width characters, full-width or Devanagari digits | 100% | 91.2% | **100%** |
-| Extra hyphens | 23.8% | 92.2% | **93.8%** |
-| Split over two lines | 2.6% | **90.3%** | 89.8% |
+| Extra hyphens | 23.8% | **92.2%** | 89.8% |
+| Split over two lines | 2.6% | **90.3%** | 85.7% |
 | Lowercase | 67.9% | 91.7% | **97.6%** |
-| Cyrillic look-alike letters | 24.5% | 92.4% | **93.6%** |
+| Cyrillic look-alike letters | 24.5% | **92.4%** | 86.7% |
 
-Rules alone break on formatting they were not written for. Before the 29 Nov merge fix the hybrid fell
-to 62.9% on line-split IDs: a rule matched part of the ID, won the merge, and the model's span over the
-whole ID was dropped. The hybrid now keeps the union of both, and keeps the model's ID guesses down to
-the model's own threshold.
-That costs precision: the hybrid also masks some order and reference numbers (96.8%, against 98.3% with
-an ID-shape filter that was tried and dropped on 30 Nov because it lost disguised IDs; decision log).
+Rules alone break on formatting they were not written for. The final hybrid combines two fixes:
+- **keep the whole ID** (Suraj, 29 Nov): when a rule matches only part of an ID, the hybrid takes the
+  union with the model's span, and keeps the model's ID guesses down to the model's own threshold (0.35).
+  Before this, split IDs in the hybrid were masked only 60.7% of the time;
+- **an ID must look like one** (Sahana, 30 Nov): a model guess typed PAN, Aadhaar, card, IBAN or IFSC must
+  have that ID's shape. It was first dropped because it lost disguised IDs; it is back, now ignoring
+  spaces, hyphens and OCR or Cyrillic look-alike characters. It stops the model masking ticket and order
+  numbers as "PAN": precision 98.3% instead of 96.8% without it.
+
+The cost shows in the last table: when the model gives a real ID the wrong type, the shape check drops
+its span, so on hyphenated, line-split and look-alike IDs the hybrid stays a few points below the model
+alone (without the check it reached 93.8%, 89.8% and 93.6%). Spelled-out phone numbers are a known miss.
 
 ### Where it is weakest
 
@@ -208,6 +233,22 @@ without the restore role, real values are never returned, and every restore is l
 
 ## Quick start
 
+### With Docker (recommended)
+
+```sh
+git clone -b suraj git@github.com:sahanagenai0630/PII-REDACTION.git
+cd PII-REDACTION
+make deploy-setup     # once: vault key in .env.secrets, build the image, pull the local LLM (~17 GB disk)
+make deploy           # proxy + gateway + ollama; open http://localhost:8000
+make deploy-test      # 12-check smoke test
+```
+
+The gateway and the LLM run on an internal Docker network with no internet access; only the proxy is
+published, on 127.0.0.1. Details, backups and troubleshooting: [`docs/deployment.md`](docs/deployment.md).
+Handover summary for the leads: [`docs/handover.md`](docs/handover.md).
+
+### From source
+
 **You need:** Python 3.11 or 3.12, [uv](https://docs.astral.sh/uv/), Node 20+ (for the UI), about 3 GB of
 disk, and [Ollama](https://ollama.com) for the LLM step. Without Ollama the demo uses an offline stub and
 says so.
@@ -238,7 +279,8 @@ the two demo roles at every start and hands them to the page only on localhost.
 | `make report SPLIT=dev` | Full report: strict, lenient and character recall, precision, 95% intervals, pass-mark groups, C − A and D − A | `docs/results/dev/report.*` |
 | `make review-curve SPLIT=dev` | Share of letters held versus leaks a reviewer would catch, at several thresholds | `docs/results/dev/review_curve_*` |
 | `uv run python -m eval.privacy_run --split dev` | What would leave the network on the redacted path | `docs/results/dev/privacy_run.*` |
-| `uv run python -m eval.robustness --split dev` | IDs rewritten in tricky or hostile ways (zero-width characters, foreign digits, look-alike letters, line breaks); share still masked per system (about 10 min) | `docs/results/dev/robustness.*` |
+| `uv run python -m eval.robustness --split dev` | Messier letters: lowercase, typos, split IDs, OCR noise, Devanagari digits, spelled-out digits, long threads (rules vs hybrid, about 12 min) | `docs/results/dev/robustness.*` |
+| `uv run python -m eval.robustness_adversarial --split dev` | IDs written in hostile ways: zero-width characters, full-width digits, extra hyphens, line breaks, look-alike letters (A, B, C, about 10 min) | `docs/results/dev/robustness_adversarial.*` |
 | `uv run pytest tests/security` | Security tests: vault at rest, no network egress, raw letters refused by every LLM provider | printed |
 | `uv run python -m eval.data_check --splits train,dev` | Checksum-valid IDs in a letter that are not labelled (currently 0 of 1,608 letters) | printed |
 | `uv run python -m eval.label_review sample --splits train,dev --n 200` | Sample sheet for the human label review | `data/scratch/label_review/` |
@@ -388,8 +430,8 @@ scripts/        demo.py (start the product), status.py (tracker status)
 - **The vault is a local SQLite file, not Postgres.** It is encrypted and survives restarts, but the review
   queue and the restore audit are still in memory. The deployment design is Postgres on an internal
   network with a KMS-held key.
-- **Not built yet:** container-level network isolation (the egress test runs in-process), small-LLM-only
-  system (B-LLM), round-trip quality study, spelled-out digits.
+- **Not built yet:** small-LLM-only system (B-LLM), round-trip quality study, spelled-out digits, TLS and a
+  KMS for a shared (non-localhost) deployment.
 - **Dataset gaps found while building:** account numbers are never 10 digits, so the "account number
   shaped like a mobile number" case is fixed in code but not measured; 5 of 101 German tax IDs in train
   and dev break the official digit-repetition rule (they are still masked, as shape-only).
@@ -403,6 +445,9 @@ Built by Sahana Ganeshvel and Suraj Surve, reviewed by Prajakta and Siddhant (Ge
 
 | Document | What |
 |---|---|
+| [`docs/handover.md`](docs/handover.md) | handover summary: answer, deliverables, how to run and reproduce, open items |
+| [`docs/deployment.md`](docs/deployment.md) | Docker deployment: setup, smoke test, configuration, backups, removal |
+| [`docs/security.md`](docs/security.md) | threat model: each threat, its control and the test that proves it |
 | [`docs/results/dev/report.md`](docs/results/dev/report.md) | full dev results with intervals |
 | [`docs/results/dev/privacy_run.md`](docs/results/dev/privacy_run.md) | what would have left the network |
 | [`docs/dataset_card.md`](docs/dataset_card.md) | how the data was made, counts, known gaps |

@@ -5,9 +5,9 @@ Details hidden = must-mask details fully covered by a mask (the leak view). 'Cha
 | change | letters | details changed | A: changed details hidden | A: all details hidden (clean 99.1%) | C: changed details hidden | C: all details hidden (clean 99.9%) |
 |---|---|---|---|---|---|---|
 | lowercase | 150 | 907 | 63.4% | 63.4% | 98.2% | 98.2% |
-| typos | 150 | 907 | 94.4% | 94.4% | 99.3% | 99.3% |
-| split_ids | 150 | 417 | 8.2% | 56.9% | 93.0% | 96.7% |
-| ocr_noise | 150 | 300 | 26.0% | 74.6% | 95.0% | 98.1% |
+| typos | 150 | 907 | 94.4% | 94.4% | 99.0% | 99.0% |
+| split_ids | 150 | 417 | 8.2% | 56.9% | 90.9% | 95.7% |
+| ocr_noise | 150 | 300 | 26.0% | 74.6% | 88.7% | 96.0% |
 | devanagari_digits | 150 | 474 | 100.0% | 99.1% | 100.0% | 99.9% |
 | spelled_digits | 150 | 97 | 0.0% | 88.4% | 11.3% | 90.3% |
 | long_thread | 25 | 907 | 99.1% | 99.1% | 99.8% | 99.8% |

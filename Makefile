@@ -1,4 +1,4 @@
-.PHONY: setup test lint up down status report data model eval demo demo-lite llm review-curve final-check final-run
+.PHONY: setup test lint up down status report data model eval demo demo-lite llm review-curve final-check final-run deploy-setup deploy deploy-test deploy-logs deploy-down
 
 SPLIT ?= dev
 
@@ -25,11 +25,32 @@ review-curve:  ## held share vs leaks caught by review, per system, from runs/$(
 report:
 	uv run --locked python -m eval.report --split $(SPLIT)
 
+# ---- Docker deployment (docs/deployment.md) ------------------------------
+DC = docker compose --env-file .env.secrets
+
+deploy-setup:  ## once: vault key in .env.secrets, build the image, pull the local LLM into its volume
+	bash deploy/ensure_vault_key.sh
+	$(DC) build gateway
+	$(DC) --profile setup run --rm ollama-pull
+
+deploy:  ## start the stack; UI on http://localhost:8000
+	$(DC) up --detach --wait proxy gateway ollama
+
+deploy-test:  ## smoke test against the running stack
+	bash deploy/smoke_test.sh
+
+deploy-logs:  ## follow the gateway's value-free JSON log
+	$(DC) logs --tail=100 -f gateway
+
+deploy-down:  ## stop the stack; the vault and model volumes are kept
+	$(DC) down
+
+# the original skeleton targets, kept for the planned Postgres vault (not used by the gateway yet)
 up:
-	docker compose --env-file .env --env-file .env.secrets up --detach --wait
+	docker compose --env-file .env --env-file .env.secrets --profile postgres up --detach --wait postgres
 
 down:
-	docker compose --env-file .env --env-file .env.secrets down
+	docker compose --env-file .env --env-file .env.secrets --profile postgres down
 
 # ---- POC pipeline -------------------------------------------------------
 
