@@ -273,7 +273,10 @@ tests that prove it.
 - Some ID types have fewer than 50 examples in the sealed set, so treat their scores with care.
 - The data has no letters bundled into one prompt, so keeping two customers apart is covered by automated
   tests, not by labelled letters.
-- The human check of 200 letters' labels hasn't been done yet.
+- The labels of 200 letters were checked by an AI review, not by hand (Sahana spot-checks 20). It found a
+  1.5% label error rate, all from one convention: "a/c XX4521" is labelled without the "XX". Nothing was
+  missed. That convention is also why one group of ID numbers scores just under its mark on exact spans,
+  even though every character of them is hidden.
 
 **Known weaknesses:** Hindi in Devanagari, disguised ID numbers, numbers written out in words, and the
 review queue. Around 4 in 10 letters wait for a person, mostly because our made-up letters are full of

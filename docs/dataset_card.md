@@ -137,9 +137,24 @@ python -m eval.label_review score --csv data/scratch/label_review/review.csv
 Label error rate = (wrong type + wrong span + not personal data + missed) / (labels reviewed + missed),
 with a 95% bootstrap interval over letters.
 
-_Pending: Sahana's hand check of the 200-letter sheet (generated, in `data/scratch/label_review/`). Until it
-is done, label quality rests on construction (offsets recorded while filling, checked with
-`text[start:end] == value`) and on the leak check below._
+**Result (1 Dec): label error rate 1.5%** (95% interval 0.9% to 2.2%, resampling letters). 1,262 labels in
+200 train and dev letters were checked: 1,243 correct, 19 with the wrong span, 0 with the wrong type, 0 labelled
+that are not personal data, and **0 personal details missed**.
+
+**How it was checked.** The plan was a hand check by Sahana. At her request, the 200 letters were reviewed by
+Claude (an AI assistant) instead, in four batches, each against the same written rules from the project brief
+(what counts as personal data, span conventions, decoys). Every label's offsets were also checked by script.
+Sahana spot-checks 20 of the letters by hand (`data/scratch/label_review/spotcheck_20.md`); until then, read
+this as an AI review, not a human one.
+
+**All 19 errors are one convention.** Partial account numbers written with a mask, such as "a/c XX4521", are
+labelled over the digits only (`4521`); the brief says the label should include the mask characters
+(`XX4521`). A script confirms this holds for all 140 such values in train and dev, and the test split was made
+by the same generator. It leaks nothing (the `XX` is not personal data), but it does affect exact-span scores:
+the hybrid masks `XX4521` as the brief asks, so on dev all 28 of these count as boundary misses. That alone
+explains why "other structured" IDs score 96.9% on exact spans (mark: 97%) while every character of them is
+masked. The data is not changed (frozen at G1, test hash committed); the convention is recorded here and in the
+decision log.
 
 **Generated-data leak check** (`eval/data_check.py`): the rules found **0** checksum-valid IDs in train and
 dev that are not in the labels, so no unlabelled personal data was introduced by generation.
