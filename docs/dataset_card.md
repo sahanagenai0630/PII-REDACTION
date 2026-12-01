@@ -1,8 +1,18 @@
 # Dataset card: synthetic bank and insurance letters (v1.0)
 
+Final version, 1 Dec 2026. Written by Suraj (26 Nov), checked and completed by Sahana: train and dev counts re-counted from
+the files; test counts are from generation time (the sealed test file is not opened before the final run).
+
 **Synthetic only. Not representative of real customer traffic.** Every name, address and identifier is
 made up. IDs are generated to pass their checksums (so the detectors are tested on realistic shapes) but
 belong to nobody.
+
+**In short.** We couldn't use real customer letters, so we wrote a generator that produces realistic
+ones: complaints, claim emails, card disputes and chat messages, in six languages, each with the exact
+position of every personal detail recorded as it is written. Some letters are deliberately awkward (IDs
+broken across lines, scanning errors, names that are also ordinary words) because real letters are. The
+letters used for the final test are written in different wording, so they test whether the filter copes
+with something it hasn't seen.
 
 ## Summary
 
@@ -12,7 +22,7 @@ belong to nobody.
 | Languages | English, Hindi (Devanagari), Hinglish (romanised Hindi), German, French, Spanish |
 | Document types | complaint, claim email, detail update, charge dispute, mail thread with quoted reply, chat message, forwarded mail with signature |
 | Identifier types | 18 (below), 12,360 labelled values |
-| Hard-case letters | 702 (35%) |
+| Hard-case letters | 702 (35%) generated in hard mode (tag `hard`). Hard-case features such as honorifics and third parties also occur in ordinary letters: 1,136 of the 1,608 train and dev letters carry at least one hard-case tag |
 | Generator | `datagen/generate.py`, version 1.0, seed 42 (`make data`) |
 | Files | `data/splits/{train,dev,test}.jsonl`; one letter per line, format in [contracts.md](contracts.md) §3 |
 | Test hash | `data/splits/test.sha256` → `efe84a67e9d55c4dc90d1514635ae0393bf9d4675ddbbb8149115c9f3736a4e2` |
@@ -48,7 +58,9 @@ Train and dev letters use the main sentence pools in `datagen/templates.py`. The
 to write and tune the rules and the merge logic. **Test letters use only** `datagen/templates_test.py`:
 the same slots in different wording (for example "Customer name: X", "last four digits", "Endziffern",
 key-value lines, other closings). This measures how detectors handle phrasing they were not built for.
-The test split was scored once, after the detectors were frozen.
+The test split is scored once, after the pass marks and thresholds are frozen (gate G3). An early run on
+26 Nov, made before that freeze, was set aside with the leads and archived in `docs/results/archive/`; the
+team saw its numbers, so the final run is not fully blind (every change since was tuned on dev only).
 
 ## Counts per identifier type
 
@@ -95,15 +107,22 @@ line breaks), `ocr_noise` (`O`/`0`, `l`/`1`, `S`/`5`, `B`/`8` inside a PAN), `lo
 
 - **No LLM paraphrasing.** Wording comes from hand-written templates. Real letters are more varied, longer
   and messier. The planned Gemini paraphrase step was not run.
-- **No human label review.** Labels are exact by construction, but nobody has checked that letters read
-  naturally. Some sentence joins are awkward.
+- **Human label review pending.** Labels are exact by construction, but the 200-letter hand check (below)
+  has not been done yet. Some sentence joins are awkward.
 - **Hindi is written by a non-native template author** and has a small vocabulary. Faker's `hi_IN`
   addresses are partly odd.
 - Thin cells: DE_TAXID, FR_NIR, ES_DNI, IFSC and UPI each have fewer than 50 test entities.
 - **Not covered:** GSTIN, voter ID, passport, driving licence, VAT ID, spelled-out digits, scanned images,
   very long threads, and adversarial text.
-- About 2% of letters are flagged `canary` in `meta` for a future outbound-traffic scan. That scan was not
-  run.
+- **No multi-letter groups.** The plan asked for 100 groups of letters sharing one prompt (`group_id`), to
+  test that `[NAME_1]` can never mean two people. None were generated. The case is covered by code tests
+  (placeholders never cross requests; one numbering per `group_id`) and by a robustness run that joins six
+  letters into one thread, but not by labelled data.
+- About 3% of letters are flagged `canary` in `meta` (28 in train, 17 in dev). The privacy run goes further
+  and treats **every** personal value in a letter as a canary when scanning what would be sent.
+- Messy and hostile variants (lowercase, typos, split IDs, OCR noise, look-alike letters, zero-width
+  characters, spelled-out digits) are not stored in the dataset; the two robustness tools generate them
+  from dev letters at evaluation time (`eval/robustness.py`, `eval/robustness_adversarial.py`).
 
 ## Label quality
 
@@ -118,7 +137,12 @@ python -m eval.label_review score --csv data/scratch/label_review/review.csv
 Label error rate = (wrong type + wrong span + not personal data + missed) / (labels reviewed + missed),
 with a 95% bootstrap interval over letters.
 
-_Not yet available._
+_Pending: Sahana's hand check of the 200-letter sheet (generated, in `data/scratch/label_review/`). Until it
+is done, label quality rests on construction (offsets recorded while filling, checked with
+`text[start:end] == value`) and on the leak check below._
+
+**Generated-data leak check** (`eval/data_check.py`): the rules found **0** checksum-valid IDs in train and
+dev that are not in the labels, so no unlabelled personal data was introduced by generation.
 
 ## Limitations that apply to every result on this data
 
