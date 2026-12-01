@@ -37,9 +37,11 @@ def _splits(tmp_path: Path) -> Path:
     return d
 
 
-def test_real_tracker_g2_is_not_passed() -> None:
-    assert gate_status("G2") != "passed"
-    assert not split_unlocked(env=UNLOCKED)
+def test_real_tracker_test_split_still_needs_the_g3_flag() -> None:
+    # Until 1 Dec this asserted that G2 was not passed. G2 was passed after the leads' sign-off (decision log),
+    # so the guard must now unlock only with ALLOW_TEST_SPLIT=G3, never from the tracker alone.
+    assert not split_unlocked(env={})
+    assert split_unlocked(env=UNLOCKED) == (gate_status("G2") == "passed")
 
 
 def test_gate_status_parsing(tmp_path: Path) -> None:
