@@ -8,10 +8,10 @@ Built by Sahana Ganeshvel and Suraj Surve · Reviewed by Prajakta and Siddhant
 > our own code, so nothing here tells you how the system would do on real customer letters. This is an
 > internal proof of concept, not client work.
 
-**A note on the numbers.** Most results below come from our practice letters (the "dev" set). We have
-also kept a separate set of letters aside, written in different wording, that nobody has scored yet. It
-gets scored exactly once, after the leads sign off the pass marks. Those results will go wherever you see
-**[Final test run: pending]**.
+**A note on the numbers.** We scored two sets of made-up letters. The **practice letters** ("dev") share
+wording with the letters our rules were written against, so they show a best case. The **sealed letters**
+("test") were kept aside, written in different wording, and scored exactly once on 1 December, after the
+leads signed off the pass marks. **The sealed-letter result is the fair one**, and it's the one to quote.
 
 ---
 
@@ -165,27 +165,80 @@ All our measurements ran on one laptop (Intel Core i7, 8 threads, no graphics ca
 
 ## 9. Test results and supporting evidence
 
-**[Final test run: pending]** The sealed-letter results go here.
+### The final test: letters in new wording
 
-The results below are from 396 practice letters with 2,475 personal details. Treat them as a best case:
-these letters share wording with the ones our rules were written against.
-
-### The headline
+392 sealed letters, 2,351 personal details, scored once on 1 December against the frozen pass marks
+(commit `02d43ea`). Nothing was tuned afterwards.
 
 | | A · Rules | B · Model | C · Hybrid | D · Hybrid + check |
 |---|---|---|---|---|
-| **Personal values that would have reached the AI** | 19 | 30 | **0** | **0** |
+| Personal details hidden | 68.7% | 87.9% | **93.1%** | **93.1%** |
+| Letters with something left showing (before review) | 83.7% | 38.8% | **25.3%** | **25.3%** |
+| Hidden by mistake | 2.0% | 5.5% | 3.9% | 3.8% |
+| Letters held for a person to check | 42% | 63% | 45% | 33% |
+| **Personal values that would have reached the AI** | 413 | **31** | 51 | 65 |
+| Letters that reached the AI with a value showing | 187 | 29 | 37 | 49 |
+
+**What this tells us.** New wording hurts every approach, and rules most of all. They hid only 69% of
+the details, and would have let over 400 values through. The hybrid is far better but **not leak-proof:
+about 1 in 10 letters (37 of 392) would have reached the AI with a personal detail showing.** The review
+hold caught most risky letters, but not all.
+
+The model on its own leaked the fewest values (31), but only because it held almost two thirds of all
+letters for a person. That makes it the most expensive to run, not the most accurate.
+
+**Against the signed-off pass marks** (a detail counts as caught when every character is hidden;
+precision counted by overlap), the hybrid:
+
+| Kind of detail | Must catch | Hybrid caught | Pass? | Over-masking limit | Hybrid | Pass? |
+|---|---|---|---|---|---|---|
+| ID numbers with a check digit | 99% | 98.8% | **no, just short** | 95% | 99.5% | yes |
+| Other numbers (phone, email, account …) | 97% | 97.5% | yes | 90% | 94.3% | yes |
+| Date of birth | 95% | 100% | yes | 85% | 100% | yes |
+| Names | 92% | 90.7% | **no** | 85% | 95.0% | yes |
+| Addresses | 88% | 96.5% | yes | 80% | 100% | yes |
+| Hybrid beats rules on names and addresses | margin not down to chance | +54 points, +6 points | **yes** | | | |
+
+So the hybrid **passes 3 of the 5 catch targets, all 5 over-masking limits, and clearly beats rules.**
+It misses the targets for check-digit IDs (by 0.2 points) and names (by 1.3 points).
+
+**Where the leaks come from:**
+
+- **Partial account and card numbers in new phrasings.** The rules know "account ending 4521", but not
+  "the card that ends with", "account ke last 4 digit", "cuenta acabada en", "compte finissant par" or the
+  Hindi "खाते के अंतिम अंक". Most missed account and card numbers are of this kind.
+- **Hindi names in Devanagari script.** 65 of the 82 names the hybrid missed. 87% of Hindi letters had
+  something left showing, against 6% to 12% for German, Spanish, English and French, and 34% for Hinglish.
+- **The local double-check (D) makes the leak slightly worse**, not better. It clears unsure details, so
+  fewer letters are held (33% vs 45%), and some of the cleared letters carried a missed value.
+
+How we counted: every personal value in a letter that reached the AI was checked character by character
+against what the filter hid. (The first version of this count searched the outgoing text for each value
+and over-counted, giving 60 for the hybrid. The careful count is 51. Both are in the results folder.)
+Full tables: `docs/results/test/report.md` and `docs/results/test/privacy_run.md`.
+
+### Practice letters (best case)
+
+396 practice letters with 2,475 personal details. These share wording with the ones our rules were
+written against, which is why they look so much better.
+
+### The headline (practice letters)
+
+| | A · Rules | B · Model | C · Hybrid | D · Hybrid + check |
+|---|---|---|---|---|
+| **Personal values that would have reached the AI** | 15 | 29 | **0** | **0** |
 | Personal details hidden | 99.1% | 89.8% | **99.8%** | **99.8%** |
 | Letters with something left showing | 4.8% | 33.6% | **1.3%** | **1.3%** |
 | Hidden by mistake | 0% | 5.5% | 1.7% | 1.6% |
 | Letters held for a person to check | 40% | 60% | 43% | 35% |
 | Time to protect one letter | under 0.01 s | about 1 s | about 1 s | about 1 s (slower when it has to check) |
 
-**What this tells us:** rules alone let 19 names through, and the model alone let 30 details through. The
+**What this tells us:** rules alone let 15 names through, and the model alone let 29 details through. The
 hybrid let none through, because it combines the two and anything it's unsure of waits for a person.
 
-The first row comes from a "privacy run": we pushed every letter through the real pipeline and searched
-everything that would have been sent for any real value from the letter.
+The first row comes from a "privacy run": we pushed every letter through the real pipeline and checked,
+character by character, whether any personal value in a letter that was sent had been left uncovered.
+(Same careful count as for the sealed letters; `docs/results/test/privacy_run_careful.md`.)
 
 ### Does the hybrid beat rules?
 
@@ -198,8 +251,9 @@ letters (counting a detail as caught when every character of it is hidden). The 
 
 ### Where it struggles
 
-- **Hindi in Devanagari script.** About 1 in 10 Hindi letters still had a detail partly showing. Every
-  other language had none. The model was never trained on Hindi, which is the likely reason.
+- **Hindi in Devanagari script.** On practice letters about 1 in 10 Hindi letters still had a detail
+  partly showing; on the sealed letters it was 87%. The model was never trained on Hindi, which is the
+  likely reason.
 - **Deliberately disguised ID numbers.** Numbers with extra hyphens, broken over two lines, or written
   with look-alike letters are caught about 86% to 90% of the time. Plain rules catch almost none of them.
 - **Phone numbers written out in words** ("nine eight four five…"): only about 1 in 10 is caught.
@@ -229,20 +283,23 @@ tests that prove it.
 
 ## 10. Benefits and outcomes
 
-### What we measured (practice letters)
+### What we measured
 
-- **Nothing personal would have left** with the hybrid, compared with 19 values for rules and 30 for the
-  model alone.
+- **On letters in new wording, the hybrid hid 93% of personal details, against 69% for rules alone.**
+  Rules would have let over 400 values through. The hybrid let 51 through, in about 1 in 10 letters.
+  Better by a wide margin, but not leak-proof.
+- **It beats rules on names by 54 points** and on addresses by 6, with margins that aren't down to chance.
+- **It never over-masks beyond the agreed limits.**
+- **On practice letters, nothing personal would have left** with the hybrid, compared with 15 values for
+  rules and 29 for the model alone. That's the best case, not the expected one.
 - **It handles messy letters** that break plain rules: broken-up ID numbers are caught 91% of the time,
   against 8% for rules.
 - **It runs on an ordinary laptop** in about a second per letter, with no graphics card and no internet.
-- **The local double-check (D) doesn't catch more**, but it means fewer letters wait for a person:
-  35% instead of 43%.
+- **The local double-check (D) isn't worth it yet.** It never catches more, and on the sealed letters it
+  let more through (65 values against 51), because it clears letters that the hybrid would have held.
 
 ### What we expect but haven't measured yet
 
-- Lower scores on the sealed letters than on practice letters, because their wording is new to the rules:
-  **[Final test run: pending]**.
 - How it does on real customer letters, which are longer and messier. Unknown.
 - Better replies from a bigger AI model. Likely, but not tested.
 
@@ -278,9 +335,10 @@ tests that prove it.
   missed. That convention is also why one group of ID numbers scores just under its mark on exact spans,
   even though every character of them is hidden.
 
-**Known weaknesses:** Hindi in Devanagari, disguised ID numbers, numbers written out in words, and the
-review queue. Around 4 in 10 letters wait for a person, mostly because our made-up letters are full of
-look-alike numbers.
+**Known weaknesses:** on letters in new wording, about 1 in 10 letters would still reach the AI with a
+personal detail showing. The causes: Hindi names in Devanagari, partial account and card numbers written
+in phrasings the rules don't know, disguised ID numbers, and numbers written out in words. The review queue
+is also long: around 4 in 10 letters wait for a person.
 
 **Engineering limits:** the store is an encrypted file, not a database. On Windows that file isn't locked
 to its owner. Everything runs on a processor without a graphics card, so an AI reply takes 20 to 90
@@ -321,8 +379,9 @@ Running from source, reproducing the results and the final run are covered step 
 1. **Try it on real letters**, inside a client's own environment, and re-measure.
 2. **Fix Hindi:** train the model further on Hindi and Hinglish letters, or send Devanagari text to a
    model that knows Hindi.
-3. **Catch disguised numbers** by teaching the rules hyphenated and broken-up forms, and numbers written
-   in words, without making the filter over-mask.
+3. **Teach the rules more ways of writing partial numbers** ("the card that ends with", "last 4 digit",
+   "acabada en", "finissant par", "अंतिम अंक") and disguised forms (hyphens, line breaks, numbers in
+   words), then re-test on fresh letters, since the sealed set has now been used.
 4. **Shorten the review queue:** tune it with a data protection officer on real letters, and time how long
    a review takes.
 5. **Harden it for production:** a proper database with managed keys, encrypted connections, and a
@@ -366,8 +425,9 @@ end in the time. It handles names well in most of our languages, and it fits on 
 alternatives has no Hindi either. The other knows Hindi but can't take our own labels. We didn't test
 either, so we make no claim about how they compare.
 
-**Evidence.** Adding this model to the rules lifted name detection from 97.7% to 99.8%, a margin that
-isn't down to chance. It also cut the share of letters with something left showing from 4.8% to 1.3%.
+**Evidence.** On the sealed letters, adding this model to the rules lifted names from 35% to 91% (a
+margin of 54 points, not down to chance), and personal details hidden overall from 69% to 93%. On the
+practice letters it lifted names from 97.7% to 99.8%.
 
 **What it needs to run.** An ordinary processor, about 2 GB of memory, and a one-off 1.1 GB download.
 There's no per-use cost.
@@ -399,8 +459,8 @@ in the customer's language, and keeps our placeholders intact when told to.
 
 **Where it falls short (we measured this).** It's slow on a laptop, taking 20 to 90 seconds per reply. It
 invented a placeholder in 5 of 20 replies, though the filter caught each one. As a second opinion it
-agrees with almost everything, so it doesn't catch more personal data. Its value is a shorter review
-queue.
+agrees with almost everything, so it doesn't catch more personal data. On the sealed letters it made
+the leak slightly worse, because it cleared letters that would otherwise have waited for a person.
 
 **Why we chose it.** The double-check in approach D looks at the text around an unsure detail, which can
 contain real personal data. So it has to run locally and can never be a cloud service. Of the local models
@@ -412,8 +472,9 @@ it does so on hardware we already have. A cloud model like Gemini is faster but 
 synthetic data. Its free tier also failed often during our tests. A bigger local model would likely write
 better replies but needs stronger hardware. We didn't measure that.
 
-**Evidence.** With the double-check, 35% of letters waited for a person instead of 43%, with
-the same detection and still nothing leaving. In the answer test, the AI never saw a real value.
+**Evidence.** With the double-check, fewer letters waited for a person (33% instead of 45% on the sealed
+letters), with the same detection. But 65 values would have reached the AI instead of 51, so as built, its
+shorter queue costs privacy. In the answer test, the AI never saw a real value.
 
 **What it needs to run.** Ollama on the same machine or the internal network, and 2.7 GB of disk for the
 2B model (3.4 GB for 4B). A processor works but is slow, so a graphics card is recommended for real use.

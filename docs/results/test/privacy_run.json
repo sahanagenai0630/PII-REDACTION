@@ -1,0 +1,76 @@
+[
+ {
+  "system": "A",
+  "letters": 392,
+  "held": 163,
+  "blocked": 0,
+  "sent": 229,
+  "sent_with_leak": 186,
+  "values_outbound": 511,
+  "partly_visible": -89,
+  "by_type": {
+   "ACCOUNT_NO": 72,
+   "NAME": 404,
+   "ADDRESS": 13,
+   "DOB": 15,
+   "CARD": 7
+  },
+  "blocked_types": {}
+ },
+ {
+  "system": "B",
+  "letters": 392,
+  "held": 246,
+  "blocked": 7,
+  "sent": 139,
+  "sent_with_leak": 25,
+  "values_outbound": 32,
+  "partly_visible": 3,
+  "by_type": {
+   "ADDRESS": 15,
+   "CARD": 5,
+   "POLICY_NO": 2,
+   "ACCOUNT_NO": 4,
+   "NAME": 6
+  },
+  "blocked_types": {
+   "CARD": 1,
+   "ES_DNI": 2,
+   "IFSC": 4
+  }
+ },
+ {
+  "system": "C",
+  "letters": 392,
+  "held": 176,
+  "blocked": 0,
+  "sent": 216,
+  "sent_with_leak": 36,
+  "values_outbound": 60,
+  "partly_visible": -5,
+  "by_type": {
+   "ACCOUNT_NO": 17,
+   "CARD": 9,
+   "NAME": 30,
+   "ADDRESS": 4
+  },
+  "blocked_types": {}
+ },
+ {
+  "system": "D",
+  "letters": 392,
+  "held": 129,
+  "blocked": 0,
+  "sent": 263,
+  "sent_with_leak": 46,
+  "values_outbound": 81,
+  "partly_visible": -10,
+  "by_type": {
+   "ACCOUNT_NO": 20,
+   "CARD": 9,
+   "NAME": 48,
+   "ADDRESS": 4
+  },
+  "blocked_types": {}
+ }
+]

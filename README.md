@@ -54,7 +54,7 @@ the full reports.
 | Restore role, restore audit, logs that never carry values | Built |
 | Product UI (live redaction, review queue, results, how it works) | Built |
 | Privacy run, review-layer curve, generated-data leak check | Built, run on dev |
-| Single final run on the sealed test split | Waiting for the leads (see [Results](#results)) |
+| Single final run on the sealed test split | Done 1 Dec, A to D, after the leads' sign-off (see [Final test result](#final-test-result)) |
 | Docker deployment with the AI parts on a network without internet; no-egress and vault security tests | Built, smoke-tested (12 of 12) |
 | Round-trip answer-quality study | First run on 40 dev letters; human scoring not done |
 | Postgres vault, small-LLM-only system (B-LLM) | Not built |
@@ -166,14 +166,36 @@ alone (without the check it reached 93.8%, 89.8% and 93.6%). Spelled-out phone n
   contain deliberate look-alike numbers (order and transaction numbers shaped like Aadhaar). The real
   mix of such numbers is unknown.
 
-### About the test split
+### Final test result
 
-The test split (392 letters) uses sentence templates the rules were never written against. Under the
-project rules it is scored **once**, after the pass marks are frozen. A run was made on 26 Nov with an
-earlier version of the code, before that freeze; the leads agreed on 30 Nov to **set it aside**. It is kept
-as a record in [`docs/results/archive/`](docs/results/archive/test_2026-11-26_set_aside.md). The final run,
-for all four systems, goes to `docs/results/test/`. Because the team saw the 26 Nov numbers, the final run
-is not fully blind; every change since was tuned on the dev split only.
+The test split (392 letters, 2,351 personal details) uses sentence templates the rules were never written
+against. It was scored **once**, on 1 Dec, after the leads signed off the pass marks (commit `02d43ea`,
+`docs/results/test/RUN_INFO.json`). Nothing was tuned afterwards. **This is the fair result.**
+
+| | A · Rules | B · Model | C · Hybrid | D · Hybrid + LLM check |
+|---|---|---|---|---|
+| Personal details masked | 68.7% | 87.9% | **93.1%** | **93.1%** |
+| Names masked | 35.3% | 88.9% | **89.9%** | 89.8% |
+| Letters with a detail not fully masked (before review) | 83.7% | 38.8% | **25.3%** | **25.3%** |
+| Precision (overlap) | 98.0% | 94.5% | 96.1% | 96.2% |
+| Letters held for a human | 42% | 63% | 45% | 33% |
+| **Personal values that would have reached the LLM** | 413 | **31** | 51 | 65 |
+
+- **Pass marks (signed off: character recall, overlap precision), hybrid C:** met for other structured
+  IDs (97.5%), DOB (100%) and addresses (96.5%); **missed** for checksum IDs (98.8% vs 99%) and names (90.7%
+  vs 92%). Every precision floor is met. C beats A on names (+54 points) and addresses (+6 points), with
+  intervals that exclude zero.
+- **Where the leaks come from:** partial account and card numbers in phrasings the rules don't know ("the
+  card that ends with", "last 4 digit", "acabada en", "finissant par", "अंतिम अंक"), and Hindi names in
+  Devanagari (65 of 82 missed names). Hindi letters: 87% with a detail showing; Hinglish 34%; the other
+  languages 6% to 12%.
+- **D does not help on unseen wording:** it holds fewer letters, so more leaks go out (65 vs 51).
+- **Counting note:** the privacy run's first count searches the outgoing prompt for each value and
+  over-counts (C: 60). The table uses the careful count, character by character per value occurrence.
+
+An earlier test-split run (26 Nov, older code, before the freeze) was set aside with the leads and is
+archived in [`docs/results/archive/`](docs/results/archive/test_2026-11-26_set_aside.md). Because the team
+saw those numbers, this run is not fully blind; every change in between was tuned on the dev split only.
 
 ---
 
