@@ -1,0 +1,1906 @@
+{
+ "split": "test",
+ "letters": 392,
+ "dataset_sha256": "efe84a67e9d55c4dc90d1514635ae0393bf9d4675ddbbb8149115c9f3736a4e2",
+ "model": "urchade/gliner_multi_pii-v1",
+ "model_threshold": 0.35,
+ "hardware": "Intel64 Family 6 Model 140 Stepping 2, GenuineIntel, 8 threads, CPU only",
+ "systems": {
+  "A": {
+   "overall": {
+    "entities": 2351,
+    "masked_recall": 0.6873670778392174,
+    "masked_ci": [
+     0.6707053223712679,
+     0.7036395147313691
+    ],
+    "must_mask_recall": 0.6873670778392174,
+    "char_recall": 0.768479860631364,
+    "precision": 0.98,
+    "predicted_spans": 1650,
+    "doc_leak_rate": 0.8367346938775511,
+    "hard_case_masked_recall": 0.6874205844980941
+   },
+   "by_type": {
+    "AADHAAR": {
+     "n": 60,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 1.0,
+     "strict_recall": 1.0,
+     "char_recall": 1.0,
+     "low_confidence": false,
+     "precision": 1.0
+    },
+    "ACCOUNT_NO": {
+     "n": 218,
+     "masked_recall": 0.41284403669724773,
+     "masked_ci": [
+      0.3470319634703196,
+      0.4774774774774775
+     ],
+     "typed_recall": 0.40825688073394495,
+     "strict_recall": 0.40825688073394495,
+     "char_recall": 0.6623586429725363,
+     "low_confidence": false,
+     "precision": 1.0
+    },
+    "ADDRESS": {
+     "n": 149,
+     "masked_recall": 0.8590604026845637,
+     "masked_ci": [
+      0.7913669064748201,
+      0.9115646258503401
+     ],
+     "typed_recall": 0.9060402684563759,
+     "strict_recall": 0.4563758389261745,
+     "char_recall": 0.9010989010989011,
+     "low_confidence": false,
+     "precision": 1.0
+    },
+    "CARD": {
+     "n": 141,
+     "masked_recall": 0.851063829787234,
+     "masked_ci": [
+      0.7872340425531915,
+      0.9051094890510949
+     ],
+     "typed_recall": 0.851063829787234,
+     "strict_recall": 0.851063829787234,
+     "char_recall": 0.9565217391304348,
+     "low_confidence": false,
+     "precision": 1.0
+    },
+    "CLAIM_NO": {
+     "n": 79,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 1.0,
+     "strict_recall": 1.0,
+     "char_recall": 1.0,
+     "low_confidence": false,
+     "precision": 0.9404761904761905
+    },
+    "DE_TAXID": {
+     "n": 15,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 1.0,
+     "strict_recall": 1.0,
+     "char_recall": 1.0,
+     "low_confidence": true,
+     "precision": 1.0
+    },
+    "DOB": {
+     "n": 115,
+     "masked_recall": 0.8173913043478261,
+     "masked_ci": [
+      0.7435897435897436,
+      0.8828828828828829
+     ],
+     "typed_recall": 0.8173913043478261,
+     "strict_recall": 0.8173913043478261,
+     "char_recall": 0.8209718670076727,
+     "low_confidence": false,
+     "precision": 1.0
+    },
+    "EMAIL": {
+     "n": 138,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 1.0,
+     "strict_recall": 1.0,
+     "char_recall": 1.0,
+     "low_confidence": false,
+     "precision": 1.0
+    },
+    "ES_DNI": {
+     "n": 19,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 1.0,
+     "strict_recall": 1.0,
+     "char_recall": 1.0,
+     "low_confidence": true,
+     "precision": 1.0
+    },
+    "FR_NIR": {
+     "n": 26,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 1.0,
+     "strict_recall": 1.0,
+     "char_recall": 1.0,
+     "low_confidence": true,
+     "precision": 1.0
+    },
+    "IBAN": {
+     "n": 91,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 1.0,
+     "strict_recall": 1.0,
+     "char_recall": 1.0,
+     "low_confidence": false,
+     "precision": 1.0
+    },
+    "IFSC": {
+     "n": 42,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 1.0,
+     "strict_recall": 1.0,
+     "char_recall": 1.0,
+     "low_confidence": true,
+     "precision": 1.0
+    },
+    "NAME": {
+     "n": 841,
+     "masked_recall": 0.35315101070154575,
+     "masked_ci": [
+      0.31534772182254195,
+      0.3880778588807786
+     ],
+     "typed_recall": 0.356718192627824,
+     "strict_recall": 0.3151010701545779,
+     "char_recall": 0.3626906373093627,
+     "low_confidence": false,
+     "precision": 0.9174311926605505
+    },
+    "PAN": {
+     "n": 62,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 1.0,
+     "strict_recall": 1.0,
+     "char_recall": 1.0,
+     "low_confidence": false,
+     "precision": 1.0
+    },
+    "PHONE_EU": {
+     "n": 108,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 0.9629629629629629,
+     "strict_recall": 0.9629629629629629,
+     "char_recall": 1.0,
+     "low_confidence": false,
+     "precision": 1.0
+    },
+    "PHONE_IN": {
+     "n": 139,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 1.0,
+     "strict_recall": 1.0,
+     "char_recall": 1.0,
+     "low_confidence": false,
+     "precision": 0.9928571428571429
+    },
+    "POLICY_NO": {
+     "n": 68,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 1.0,
+     "strict_recall": 1.0,
+     "char_recall": 1.0,
+     "low_confidence": false,
+     "precision": 1.0
+    },
+    "UPI": {
+     "n": 40,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 1.0,
+     "strict_recall": 1.0,
+     "char_recall": 1.0,
+     "low_confidence": true,
+     "precision": 1.0
+    }
+   },
+   "by_lang": {
+    "de": {
+     "n": 274,
+     "masked_recall": 0.6970802919708029,
+     "name_recall": 0.48484848484848486,
+     "doc_leak_rate": 0.7446808510638298,
+     "docs": 47
+    },
+    "en": {
+     "n": 663,
+     "masked_recall": 0.7390648567119156,
+     "name_recall": 0.38961038961038963,
+     "doc_leak_rate": 0.7586206896551724,
+     "docs": 116
+    },
+    "es": {
+     "n": 346,
+     "masked_recall": 0.6763005780346821,
+     "name_recall": 0.3305084745762712,
+     "doc_leak_rate": 0.875,
+     "docs": 56
+    },
+    "fr": {
+     "n": 372,
+     "masked_recall": 0.7150537634408602,
+     "name_recall": 0.3333333333333333,
+     "doc_leak_rate": 0.8703703703703703,
+     "docs": 54
+    },
+    "hi": {
+     "n": 356,
+     "masked_recall": 0.5589887640449438,
+     "name_recall": 0.19708029197080293,
+     "doc_leak_rate": 0.9333333333333333,
+     "docs": 60
+    },
+    "hi-Latn": {
+     "n": 340,
+     "masked_recall": 0.6941176470588235,
+     "name_recall": 0.3923076923076923,
+     "doc_leak_rate": 0.8983050847457628,
+     "docs": 59
+    }
+   },
+   "latency_ms_per_letter": 2.7566374994087393,
+   "misses": [
+    {
+     "doc_id": "d000001",
+     "lang": "es",
+     "type": "ACCOUNT_NO",
+     "value": "5255",
+     "context": "bla, por la cuenta acabada en 5255. El 05/10/2025 desaparecieron"
+    },
+    {
+     "doc_id": "d000010",
+     "lang": "hi-Latn",
+     "type": "NAME",
+     "value": "Nilima Venkatesh",
+     "context": "Hello ji,\nNilima Venkatesh yahan se, account ke last 4 d"
+    },
+    {
+     "doc_id": "d000010",
+     "lang": "hi-Latn",
+     "type": "ACCOUNT_NO",
+     "value": "7346",
+     "context": "n se, account ke last 4 digit 7346 hain. Card 2720 0656 2729 806"
+    },
+    {
+     "doc_id": "d000010",
+     "lang": "hi-Latn",
+     "type": "NAME",
+     "value": "Nilima Venkatesh",
+     "context": "ckson.6916@mail.example\nAapka\nNilima Venkatesh"
+    },
+    {
+     "doc_id": "d000011",
+     "lang": "hi-Latn",
+     "type": "CARD",
+     "value": "0659",
+     "context": "card 0659 wala block hai kya?? pan YAHF"
+    },
+    {
+     "doc_id": "d000011",
+     "lang": "hi-Latn",
+     "type": "NAME",
+     "value": "Patrick Raghavan",
+     "context": "lock hai kya?? pan YAHFA9232P\nPatrick Raghavan bol raha hu, +91 77452 99124 "
+    },
+    {
+     "doc_id": "d000019",
+     "lang": "hi-Latn",
+     "type": "NAME",
+     "value": "Umang Mann",
+     "context": "ode SBIN0J284WV hai.\nShukriya\nUmang Mann\nMob +919533963605"
+    },
+    {
+     "doc_id": "d000022",
+     "lang": "hi",
+     "type": "ACCOUNT_NO",
+     "value": "63709859317",
+     "context": "स्वपन चौहान, बचत खाता क्रमांक 63709859317 का धारक हूँ। 19.04.2026 को दु"
+    },
+    {
+     "doc_id": "d000022",
+     "lang": "hi",
+     "type": "NAME",
+     "value": "गोतम राय",
+     "context": "शाखा कोड KKBK05HGP8I मेरे भाई गोतम राय कागज़ात देखते हैं।\nआपका विश्व"
+    },
+    {
+     "doc_id": "d000023",
+     "lang": "hi-Latn",
+     "type": "NAME",
+     "value": "Jackson Andra",
+     "context": "Jackson Andra bol raha hu, +91 80537 73515 "
+    },
+    {
+     "doc_id": "d000024",
+     "lang": "hi",
+     "type": "NAME",
+     "value": "प्रेमा मेनन",
+     "context": "आदरणीय महोदय,\nप्रेमा मेनन की ओर से यह शिकायत है, खाते क"
+    },
+    {
+     "doc_id": "d000024",
+     "lang": "hi",
+     "type": "ACCOUNT_NO",
+     "value": "9042",
+     "context": " शिकायत है, खाते के अंतिम अंक 9042 हैं। कार्ड 5284-2102-0539-502"
+    },
+    {
+     "doc_id": "d000024",
+     "lang": "hi",
+     "type": "NAME",
+     "value": "प्रेमा मेनन",
+     "context": "न: 6847007661\nशुभकामनाओं सहित\nप्रेमा मेनन\nमो. 6847007661"
+    },
+    {
+     "doc_id": "d000032",
+     "lang": "hi",
+     "type": "NAME",
+     "value": "करिश्मा बुरुाह",
+     "context": "अग्रेषित संदेश:\nभेजने वाला: करिश्मा बुरुाह <user.4944@example.com>\n\nआदरण"
+    },
+    {
+     "doc_id": "d000032",
+     "lang": "hi",
+     "type": "NAME",
+     "value": "करिश्मा बुरुाह",
+     "context": "नवीनीकृत हुई।\nशुभकामनाओं सहित\nकरिश्मा बुरुाह\nमो. 7460953962"
+    },
+    {
+     "doc_id": "d000035",
+     "lang": "es",
+     "type": "NAME",
+     "value": "Paz Gómez",
+     "context": "Buenos días,\ncomo titular (Paz Gómez) de la cuenta ES97 1323 7058 "
+    },
+    {
+     "doc_id": "d000035",
+     "lang": "es",
+     "type": "NAME",
+     "value": "Luisina Aranda",
+     "context": "stro: CL7785289226 Mi hermano Luisina Aranda lleva mis papeles.\nUn abrazo\n"
+    },
+    {
+     "doc_id": "d000035",
+     "lang": "es",
+     "type": "NAME",
+     "value": "Paz Gómez",
+     "context": " lleva mis papeles.\nUn abrazo\nPaz Gómez\nAlameda Clímaco Parejo 968, 1"
+    },
+    {
+     "doc_id": "d000038",
+     "lang": "en",
+     "type": "CARD",
+     "value": "6114",
+     "context": "9) on the card that ends with 6114. Beneficiary account 65060983"
+    },
+    {
+     "doc_id": "d000038",
+     "lang": "en",
+     "type": "NAME",
+     "value": "Gunbir Parmer",
+     "context": "mangini.9232@mail.example\n-- \nGunbir Parmer"
+    },
+    {
+     "doc_id": "d000039",
+     "lang": "en",
+     "type": "ACCOUNT_NO",
+     "value": "3091",
+     "context": " my account (last four digits 3091) has an issue. We shifted to "
+    },
+    {
+     "doc_id": "d000039",
+     "lang": "en",
+     "type": "ADDRESS",
+     "value": "98, Sharaf Marg, Burhanpur - 572463",
+     "context": " Current residential address: 98, Sharaf Marg, Burhanpur - 572463 PAN no. is QGRHV7865F, Adhar "
+    },
+    {
+     "doc_id": "d000039",
+     "lang": "en",
+     "type": "NAME",
+     "value": "Aishani Bassi",
+     "context": " claim CLM-2022-437575.\nBest,\nAishani Bassi"
+    },
+    {
+     "doc_id": "d000044",
+     "lang": "es",
+     "type": "NAME",
+     "value": "Áurea Nadal",
+     "context": "Asunto: cargo no autorizado\nÁurea Nadal al habla, por la cuenta acaba"
+    },
+    {
+     "doc_id": "d000044",
+     "lang": "es",
+     "type": "ACCOUNT_NO",
+     "value": "6231",
+     "context": "bla, por la cuenta acabada en 6231. Nos mudamos a Cuesta Marcela"
+    }
+   ]
+  },
+  "B": {
+   "overall": {
+    "entities": 2351,
+    "masked_recall": 0.8792003402807316,
+    "masked_ci": [
+     0.8563899868247694,
+     0.8948488718603661
+    ],
+    "must_mask_recall": 0.8792003402807316,
+    "char_recall": 0.8936713423242123,
+    "precision": 0.9452983725135624,
+    "predicted_spans": 2212,
+    "doc_leak_rate": 0.3877551020408163,
+    "hard_case_masked_recall": 0.8805590851334181
+   },
+   "by_type": {
+    "AADHAAR": {
+     "n": 60,
+     "masked_recall": 0.9333333333333333,
+     "masked_ci": [
+      0.8666666666666667,
+      1.0
+     ],
+     "typed_recall": 0.7166666666666667,
+     "strict_recall": 0.7166666666666667,
+     "char_recall": 0.9335180055401662,
+     "low_confidence": false,
+     "precision": 0.8095238095238095
+    },
+    "ACCOUNT_NO": {
+     "n": 218,
+     "masked_recall": 0.8256880733944955,
+     "masked_ci": [
+      0.7777777777777778,
+      0.8755760368663594
+     ],
+     "typed_recall": 0.7798165137614679,
+     "strict_recall": 0.7798165137614679,
+     "char_recall": 0.8594507269789984,
+     "low_confidence": false,
+     "precision": 0.9877049180327869
+    },
+    "ADDRESS": {
+     "n": 149,
+     "masked_recall": 0.8322147651006712,
+     "masked_ci": [
+      0.7702702702702703,
+      0.8874172185430463
+     ],
+     "typed_recall": 0.87248322147651,
+     "strict_recall": 0.8322147651006712,
+     "char_recall": 0.8606676342525399,
+     "low_confidence": false,
+     "precision": 1.0
+    },
+    "CARD": {
+     "n": 141,
+     "masked_recall": 0.8439716312056738,
+     "masked_ci": [
+      0.7801418439716312,
+      0.903448275862069
+     ],
+     "typed_recall": 0.7801418439716312,
+     "strict_recall": 0.7801418439716312,
+     "char_recall": 0.8923395445134575,
+     "low_confidence": false,
+     "precision": 0.9552238805970149
+    },
+    "CLAIM_NO": {
+     "n": 79,
+     "masked_recall": 0.8227848101265823,
+     "masked_ci": [
+      0.7307692307692307,
+      0.9
+     ],
+     "typed_recall": 0.810126582278481,
+     "strict_recall": 0.810126582278481,
+     "char_recall": 0.8181818181818182,
+     "low_confidence": false,
+     "precision": 0.6632653061224489
+    },
+    "DE_TAXID": {
+     "n": 15,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 0.9333333333333333,
+     "strict_recall": 0.9333333333333333,
+     "char_recall": 1.0,
+     "low_confidence": true,
+     "precision": 1.0
+    },
+    "DOB": {
+     "n": 115,
+     "masked_recall": 0.991304347826087,
+     "masked_ci": [
+      0.9734513274336283,
+      1.0
+     ],
+     "typed_recall": 0.991304347826087,
+     "strict_recall": 0.991304347826087,
+     "char_recall": 0.9914748508098892,
+     "low_confidence": false,
+     "precision": 1.0
+    },
+    "EMAIL": {
+     "n": 138,
+     "masked_recall": 0.9420289855072463,
+     "masked_ci": [
+      0.8992805755395683,
+      0.9787234042553191
+     ],
+     "typed_recall": 0.9637681159420289,
+     "strict_recall": 0.9057971014492754,
+     "char_recall": 0.9590937696664569,
+     "low_confidence": false,
+     "precision": 1.0
+    },
+    "ES_DNI": {
+     "n": 19,
+     "masked_recall": 0.6842105263157895,
+     "masked_ci": [
+      0.4444444444444444,
+      0.8888888888888888
+     ],
+     "typed_recall": 0.6842105263157895,
+     "strict_recall": 0.6842105263157895,
+     "char_recall": 0.6842105263157895,
+     "low_confidence": true,
+     "precision": 1.0
+    },
+    "FR_NIR": {
+     "n": 26,
+     "masked_recall": 0.8846153846153846,
+     "masked_ci": [
+      0.7407407407407407,
+      1.0
+     ],
+     "typed_recall": 0.8461538461538461,
+     "strict_recall": 0.8461538461538461,
+     "char_recall": 0.8846153846153846,
+     "low_confidence": true,
+     "precision": 1.0
+    },
+    "IBAN": {
+     "n": 91,
+     "masked_recall": 0.9120879120879121,
+     "masked_ci": [
+      0.8505747126436781,
+      0.9578947368421052
+     ],
+     "typed_recall": 0.34065934065934067,
+     "strict_recall": 0.34065934065934067,
+     "char_recall": 0.9144796380090497,
+     "low_confidence": false,
+     "precision": 1.0
+    },
+    "IFSC": {
+     "n": 42,
+     "masked_recall": 0.6190476190476191,
+     "masked_ci": [
+      0.47619047619047616,
+      0.7619047619047619
+     ],
+     "typed_recall": 0.2857142857142857,
+     "strict_recall": 0.2857142857142857,
+     "char_recall": 0.6190476190476191,
+     "low_confidence": true,
+     "precision": 1.0
+    },
+    "NAME": {
+     "n": 841,
+     "masked_recall": 0.8894173602853745,
+     "masked_ci": [
+      0.8551068883610451,
+      0.915576694411415
+     ],
+     "typed_recall": 0.8929845422116528,
+     "strict_recall": 0.8739595719381689,
+     "char_recall": 0.896980103019897,
+     "low_confidence": false,
+     "precision": 0.9804432855280313
+    },
+    "PAN": {
+     "n": 62,
+     "masked_recall": 0.8870967741935484,
+     "masked_ci": [
+      0.819672131147541,
+      0.9523809523809523
+     ],
+     "typed_recall": 0.6451612903225806,
+     "strict_recall": 0.6451612903225806,
+     "char_recall": 0.8870967741935484,
+     "low_confidence": false,
+     "precision": 0.5454545454545454
+    },
+    "PHONE_EU": {
+     "n": 108,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 1.0,
+     "strict_recall": 0.9907407407407407,
+     "char_recall": 1.0,
+     "low_confidence": false,
+     "precision": 0.9732142857142857
+    },
+    "PHONE_IN": {
+     "n": 139,
+     "masked_recall": 0.920863309352518,
+     "masked_ci": [
+      0.8666666666666667,
+      0.9635036496350365
+     ],
+     "typed_recall": 0.8273381294964028,
+     "strict_recall": 0.8273381294964028,
+     "char_recall": 0.9273167777104785,
+     "low_confidence": false,
+     "precision": 1.0
+    },
+    "POLICY_NO": {
+     "n": 68,
+     "masked_recall": 0.7794117647058824,
+     "masked_ci": [
+      0.6617647058823529,
+      0.8805970149253731
+     ],
+     "typed_recall": 0.7794117647058824,
+     "strict_recall": 0.7794117647058824,
+     "char_recall": 0.7881278538812785,
+     "low_confidence": false,
+     "precision": 1.0
+    },
+    "UPI": {
+     "n": 40,
+     "masked_recall": 0.675,
+     "masked_ci": [
+      0.525,
+      0.8
+     ],
+     "typed_recall": 0.325,
+     "strict_recall": 0.05,
+     "char_recall": 0.8214849921011058,
+     "low_confidence": true,
+     "precision": 0.7368421052631579
+    }
+   },
+   "by_lang": {
+    "de": {
+     "n": 274,
+     "masked_recall": 0.9635036496350365,
+     "name_recall": 1.0,
+     "doc_leak_rate": 0.2127659574468085,
+     "docs": 47
+    },
+    "en": {
+     "n": 663,
+     "masked_recall": 0.947209653092006,
+     "name_recall": 0.9826839826839827,
+     "doc_leak_rate": 0.27586206896551724,
+     "docs": 116
+    },
+    "es": {
+     "n": 346,
+     "masked_recall": 0.9479768786127167,
+     "name_recall": 0.9915254237288136,
+     "doc_leak_rate": 0.25,
+     "docs": 56
+    },
+    "fr": {
+     "n": 372,
+     "masked_recall": 0.946236559139785,
+     "name_recall": 0.9841269841269841,
+     "doc_leak_rate": 0.35185185185185186,
+     "docs": 54
+    },
+    "hi": {
+     "n": 356,
+     "masked_recall": 0.49157303370786515,
+     "name_recall": 0.3722627737226277,
+     "doc_leak_rate": 0.9666666666666667,
+     "docs": 60
+    },
+    "hi-Latn": {
+     "n": 340,
+     "masked_recall": 0.9411764705882353,
+     "name_recall": 1.0,
+     "doc_leak_rate": 0.3220338983050847,
+     "docs": 59
+    }
+   },
+   "latency_ms_per_letter": 1640.568642854175,
+   "misses": [
+    {
+     "doc_id": "d000001",
+     "lang": "es",
+     "type": "IBAN",
+     "value": "ES48 2832 7648 3503 0564 1395",
+     "context": "ento: 29/07/1973 Devolución a ES48 2832 7648 3503 0564 1395, por favor. Documento de iden"
+    },
+    {
+     "doc_id": "d000010",
+     "lang": "hi-Latn",
+     "type": "EMAIL",
+     "value": "jackson.6916@mail.example",
+     "context": " number 6465375564 hai, email jackson.6916@mail.example\nAapka\nNilima Venkatesh"
+    },
+    {
+     "doc_id": "d000019",
+     "lang": "hi-Latn",
+     "type": "IFSC",
+     "value": "SBIN0J284WV",
+     "context": "k koi jawab nahi. Branch code SBIN0J284WV hai.\nShukriya\nUmang Mann\nMob "
+    },
+    {
+     "doc_id": "d000022",
+     "lang": "hi",
+     "type": "NAME",
+     "value": "स्वपन चौहान",
+     "context": "विषय: अनधिकृत लेनदेन\nमैं, डॉ. स्वपन चौहान, बचत खाता क्रमांक 63709859317"
+    },
+    {
+     "doc_id": "d000022",
+     "lang": "hi",
+     "type": "ACCOUNT_NO",
+     "value": "63709859317",
+     "context": "स्वपन चौहान, बचत खाता क्रमांक 63709859317 का धारक हूँ। 19.04.2026 को दु"
+    },
+    {
+     "doc_id": "d000022",
+     "lang": "hi",
+     "type": "NAME",
+     "value": "गोतम राय",
+     "context": "शाखा कोड KKBK05HGP8I मेरे भाई गोतम राय कागज़ात देखते हैं।\nआपका विश्व"
+    },
+    {
+     "doc_id": "d000022",
+     "lang": "hi",
+     "type": "NAME",
+     "value": "स्वपन चौहान",
+     "context": " देखते हैं।\nआपका विश्वासी\nडॉ. स्वपन चौहान"
+    },
+    {
+     "doc_id": "d000024",
+     "lang": "hi",
+     "type": "NAME",
+     "value": "प्रेमा मेनन",
+     "context": "आदरणीय महोदय,\nप्रेमा मेनन की ओर से यह शिकायत है, खाते क"
+    },
+    {
+     "doc_id": "d000024",
+     "lang": "hi",
+     "type": "ACCOUNT_NO",
+     "value": "9042",
+     "context": " शिकायत है, खाते के अंतिम अंक 9042 हैं। कार्ड 5284-2102-0539-502"
+    },
+    {
+     "doc_id": "d000024",
+     "lang": "hi",
+     "type": "IFSC",
+     "value": "SBIN042X6G2",
+     "context": "नजान शुल्क लगा। बैंक शाखा कोड SBIN042X6G2 फ़ोन: 6847007661\nशुभकामनाओं स"
+    },
+    {
+     "doc_id": "d000032",
+     "lang": "hi",
+     "type": "NAME",
+     "value": "करिश्मा बुरुाह",
+     "context": "अग्रेषित संदेश:\nभेजने वाला: करिश्मा बुरुाह <user.4944@example.com>\n\nआदरण"
+    },
+    {
+     "doc_id": "d000032",
+     "lang": "hi",
+     "type": "NAME",
+     "value": "करिश्मा बुरुाह",
+     "context": "महोदय,\nग्राहक का नाम: श्रीमती करिश्मा बुरुाह बीमा पॉलिसी VS-71179808-IN पि"
+    },
+    {
+     "doc_id": "d000032",
+     "lang": "hi",
+     "type": "NAME",
+     "value": "करिश्मा बुरुाह",
+     "context": "नवीनीकृत हुई।\nशुभकामनाओं सहित\nकरिश्मा बुरुाह\nमो. 7460953962"
+    },
+    {
+     "doc_id": "d000038",
+     "lang": "en",
+     "type": "CARD",
+     "value": "6114",
+     "context": "9) on the card that ends with 6114. Beneficiary account 65060983"
+    },
+    {
+     "doc_id": "d000045",
+     "lang": "en",
+     "type": "AADHAAR",
+     "value": "4118 2339 8454",
+     "context": "adhar 4118 2339 8454, kyc still not done"
+    },
+    {
+     "doc_id": "d000062",
+     "lang": "en",
+     "type": "NAME",
+     "value": "Lajita Mall",
+     "context": "Good morning,\nCustomer name: Lajita Mall | Account: 5310698720506 Orde"
+    },
+    {
+     "doc_id": "d000062",
+     "lang": "en",
+     "type": "IFSC",
+     "value": "CNRB0BNKSF4",
+     "context": "ce on 22/10/2025. Branch code CNRB0BNKSF4.\n-- \nLajita Mall"
+    },
+    {
+     "doc_id": "d000062",
+     "lang": "en",
+     "type": "NAME",
+     "value": "Lajita Mall",
+     "context": " Branch code CNRB0BNKSF4.\n-- \nLajita Mall"
+    },
+    {
+     "doc_id": "d000076",
+     "lang": "en",
+     "type": "ADDRESS",
+     "value": "306, Mutti Marg, Agartala - 765745",
+     "context": "0572025\nThank you,\nVeer Balay\n306, Mutti Marg, Agartala - 765745"
+    },
+    {
+     "doc_id": "d000081",
+     "lang": "hi",
+     "type": "NAME",
+     "value": "राम रेड्डी",
+     "context": "राम रेड्डी बोल रहा हूँ, 09812914283 पर फ"
+    },
+    {
+     "doc_id": "d000081",
+     "lang": "hi",
+     "type": "CARD",
+     "value": "4312",
+     "context": "9812914283 पर फ़ोन करें\nकार्ड 4312 वाला ब्लॉक है?? पैन XUCBA8099"
+    },
+    {
+     "doc_id": "d000088",
+     "lang": "hi-Latn",
+     "type": "IFSC",
+     "value": "UTIB0AQPSFZ",
+     "context": " paisa nahi mila. Branch code UTIB0AQPSFZ hai. Bima policy VS-18275539-"
+    },
+    {
+     "doc_id": "d000098",
+     "lang": "fr",
+     "type": "ADDRESS",
+     "value": "74 chemin Théodore Berthelot à Saint Adrien",
+     "context": "00490824\nAmitiés\nThomas Boyer\n74 chemin Théodore Berthelot à Saint Adrien"
+    },
+    {
+     "doc_id": "d000102",
+     "lang": "hi",
+     "type": "CARD",
+     "value": "0482",
+     "context": "कार्ड 0482 वाला ब्लॉक है?? पैन RIHCK6216"
+    },
+    {
+     "doc_id": "d000102",
+     "lang": "hi",
+     "type": "PHONE_IN",
+     "value": "9495782329",
+     "context": "6216Q\nAnvi Konda बोल रहा हूँ, 9495782329 पर फ़ोन करें"
+    }
+   ]
+  },
+  "C": {
+   "overall": {
+    "entities": 2351,
+    "masked_recall": 0.9310931518502765,
+    "masked_ci": [
+     0.9175891758917589,
+     0.943404078235539
+    ],
+    "must_mask_recall": 0.9310931518502765,
+    "char_recall": 0.9563271558585889,
+    "precision": 0.9614703277236493,
+    "predicted_spans": 2258,
+    "doc_leak_rate": 0.25255102040816324,
+    "hard_case_masked_recall": 0.9250317662007624
+   },
+   "by_type": {
+    "AADHAAR": {
+     "n": 60,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 1.0,
+     "strict_recall": 1.0,
+     "char_recall": 1.0,
+     "low_confidence": false,
+     "precision": 1.0
+    },
+    "ACCOUNT_NO": {
+     "n": 218,
+     "masked_recall": 0.7889908256880734,
+     "masked_ci": [
+      0.730593607305936,
+      0.8425925925925926
+     ],
+     "typed_recall": 0.7798165137614679,
+     "strict_recall": 0.7798165137614679,
+     "char_recall": 0.8449111470113085,
+     "low_confidence": false,
+     "precision": 0.9826589595375722
+    },
+    "ADDRESS": {
+     "n": 149,
+     "masked_recall": 0.9328859060402684,
+     "masked_ci": [
+      0.8958333333333334,
+      0.9731543624161074
+     ],
+     "typed_recall": 0.9731543624161074,
+     "strict_recall": 0.5167785234899329,
+     "char_recall": 0.9655815882230977,
+     "low_confidence": false,
+     "precision": 1.0
+    },
+    "CARD": {
+     "n": 141,
+     "masked_recall": 0.851063829787234,
+     "masked_ci": [
+      0.7887323943661971,
+      0.9051094890510949
+     ],
+     "typed_recall": 0.8297872340425532,
+     "strict_recall": 0.8297872340425532,
+     "char_recall": 0.9565217391304348,
+     "low_confidence": false,
+     "precision": 1.0
+    },
+    "CLAIM_NO": {
+     "n": 79,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 0.9620253164556962,
+     "strict_recall": 0.9620253164556962,
+     "char_recall": 1.0,
+     "low_confidence": false,
+     "precision": 0.6666666666666666
+    },
+    "DE_TAXID": {
+     "n": 15,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 1.0,
+     "strict_recall": 1.0,
+     "char_recall": 1.0,
+     "low_confidence": true,
+     "precision": 1.0
+    },
+    "DOB": {
+     "n": 115,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 0.991304347826087,
+     "strict_recall": 0.991304347826087,
+     "char_recall": 1.0,
+     "low_confidence": false,
+     "precision": 1.0
+    },
+    "EMAIL": {
+     "n": 138,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 0.9927536231884058,
+     "strict_recall": 0.9565217391304348,
+     "char_recall": 1.0,
+     "low_confidence": false,
+     "precision": 1.0
+    },
+    "ES_DNI": {
+     "n": 19,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 1.0,
+     "strict_recall": 1.0,
+     "char_recall": 1.0,
+     "low_confidence": true,
+     "precision": 1.0
+    },
+    "FR_NIR": {
+     "n": 26,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 0.9230769230769231,
+     "strict_recall": 0.9230769230769231,
+     "char_recall": 1.0,
+     "low_confidence": true,
+     "precision": 1.0
+    },
+    "IBAN": {
+     "n": 91,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 1.0,
+     "strict_recall": 1.0,
+     "char_recall": 1.0,
+     "low_confidence": false,
+     "precision": 1.0
+    },
+    "IFSC": {
+     "n": 42,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 1.0,
+     "strict_recall": 1.0,
+     "char_recall": 1.0,
+     "low_confidence": true,
+     "precision": 1.0
+    },
+    "NAME": {
+     "n": 841,
+     "masked_recall": 0.8989298454221165,
+     "masked_ci": [
+      0.8714953271028038,
+      0.9228944246737841
+     ],
+     "typed_recall": 0.8977407847800237,
+     "strict_recall": 0.8573127229488704,
+     "char_recall": 0.9074840925159074,
+     "low_confidence": false,
+     "precision": 0.949685534591195
+    },
+    "PAN": {
+     "n": 62,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 1.0,
+     "strict_recall": 1.0,
+     "char_recall": 1.0,
+     "low_confidence": false,
+     "precision": 1.0
+    },
+    "PHONE_EU": {
+     "n": 108,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 0.9537037037037037,
+     "strict_recall": 0.9444444444444444,
+     "char_recall": 1.0,
+     "low_confidence": false,
+     "precision": 1.0
+    },
+    "PHONE_IN": {
+     "n": 139,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 0.9856115107913669,
+     "strict_recall": 0.9856115107913669,
+     "char_recall": 1.0,
+     "low_confidence": false,
+     "precision": 0.9927536231884058
+    },
+    "POLICY_NO": {
+     "n": 68,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 0.9852941176470589,
+     "strict_recall": 0.9852941176470589,
+     "char_recall": 1.0,
+     "low_confidence": false,
+     "precision": 1.0
+    },
+    "UPI": {
+     "n": 40,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 1.0,
+     "strict_recall": 0.95,
+     "char_recall": 1.0,
+     "low_confidence": true,
+     "precision": 0.8888888888888888
+    }
+   },
+   "by_lang": {
+    "de": {
+     "n": 274,
+     "masked_recall": 0.9890510948905109,
+     "name_recall": 1.0,
+     "doc_leak_rate": 0.06382978723404255,
+     "docs": 47
+    },
+    "en": {
+     "n": 663,
+     "masked_recall": 0.9773755656108597,
+     "name_recall": 0.9783549783549783,
+     "doc_leak_rate": 0.1206896551724138,
+     "docs": 116
+    },
+    "es": {
+     "n": 346,
+     "masked_recall": 0.9884393063583815,
+     "name_recall": 0.9915254237288136,
+     "doc_leak_rate": 0.07142857142857142,
+     "docs": 56
+    },
+    "fr": {
+     "n": 372,
+     "masked_recall": 0.9838709677419355,
+     "name_recall": 0.9841269841269841,
+     "doc_leak_rate": 0.1111111111111111,
+     "docs": 54
+    },
+    "hi": {
+     "n": 356,
+     "masked_recall": 0.6825842696629213,
+     "name_recall": 0.5109489051094891,
+     "doc_leak_rate": 0.8666666666666667,
+     "docs": 60
+    },
+    "hi-Latn": {
+     "n": 340,
+     "masked_recall": 0.9382352941176471,
+     "name_recall": 0.9230769230769231,
+     "doc_leak_rate": 0.3389830508474576,
+     "docs": 59
+    }
+   },
+   "latency_ms_per_letter": 1642.6646178551148,
+   "misses": [
+    {
+     "doc_id": "d000010",
+     "lang": "hi-Latn",
+     "type": "ACCOUNT_NO",
+     "value": "7346",
+     "context": "n se, account ke last 4 digit 7346 hain. Card 2720 0656 2729 806"
+    },
+    {
+     "doc_id": "d000011",
+     "lang": "hi-Latn",
+     "type": "CARD",
+     "value": "0659",
+     "context": "card 0659 wala block hai kya?? pan YAHF"
+    },
+    {
+     "doc_id": "d000019",
+     "lang": "hi-Latn",
+     "type": "NAME",
+     "value": "Umang Mann",
+     "context": "ode SBIN0J284WV hai.\nShukriya\nUmang Mann\nMob +919533963605"
+    },
+    {
+     "doc_id": "d000022",
+     "lang": "hi",
+     "type": "ACCOUNT_NO",
+     "value": "63709859317",
+     "context": "स्वपन चौहान, बचत खाता क्रमांक 63709859317 का धारक हूँ। 19.04.2026 को दु"
+    },
+    {
+     "doc_id": "d000022",
+     "lang": "hi",
+     "type": "NAME",
+     "value": "गोतम राय",
+     "context": "शाखा कोड KKBK05HGP8I मेरे भाई गोतम राय कागज़ात देखते हैं।\nआपका विश्व"
+    },
+    {
+     "doc_id": "d000024",
+     "lang": "hi",
+     "type": "NAME",
+     "value": "प्रेमा मेनन",
+     "context": "आदरणीय महोदय,\nप्रेमा मेनन की ओर से यह शिकायत है, खाते क"
+    },
+    {
+     "doc_id": "d000024",
+     "lang": "hi",
+     "type": "ACCOUNT_NO",
+     "value": "9042",
+     "context": " शिकायत है, खाते के अंतिम अंक 9042 हैं। कार्ड 5284-2102-0539-502"
+    },
+    {
+     "doc_id": "d000032",
+     "lang": "hi",
+     "type": "NAME",
+     "value": "करिश्मा बुरुाह",
+     "context": "अग्रेषित संदेश:\nभेजने वाला: करिश्मा बुरुाह <user.4944@example.com>\n\nआदरण"
+    },
+    {
+     "doc_id": "d000032",
+     "lang": "hi",
+     "type": "NAME",
+     "value": "करिश्मा बुरुाह",
+     "context": "नवीनीकृत हुई।\nशुभकामनाओं सहित\nकरिश्मा बुरुाह\nमो. 7460953962"
+    },
+    {
+     "doc_id": "d000038",
+     "lang": "en",
+     "type": "CARD",
+     "value": "6114",
+     "context": "9) on the card that ends with 6114. Beneficiary account 65060983"
+    },
+    {
+     "doc_id": "d000047",
+     "lang": "hi-Latn",
+     "type": "NAME",
+     "value": "Barkha Dutt",
+     "context": " pati, nominee hain.\nShukriya\nBarkha Dutt\nMob +91 68398 26224"
+    },
+    {
+     "doc_id": "d000062",
+     "lang": "en",
+     "type": "NAME",
+     "value": "Lajita Mall",
+     "context": "Good morning,\nCustomer name: Lajita Mall | Account: 5310698720506 Orde"
+    },
+    {
+     "doc_id": "d000062",
+     "lang": "en",
+     "type": "NAME",
+     "value": "Lajita Mall",
+     "context": " Branch code CNRB0BNKSF4.\n-- \nLajita Mall"
+    },
+    {
+     "doc_id": "d000076",
+     "lang": "en",
+     "type": "CARD",
+     "value": "4329",
+     "context": "4) on the card that ends with 4329. Ph: 7940572025\nThank you,\nVe"
+    },
+    {
+     "doc_id": "d000081",
+     "lang": "hi",
+     "type": "NAME",
+     "value": "राम रेड्डी",
+     "context": "राम रेड्डी बोल रहा हूँ, 09812914283 पर फ"
+    },
+    {
+     "doc_id": "d000081",
+     "lang": "hi",
+     "type": "CARD",
+     "value": "4312",
+     "context": "9812914283 पर फ़ोन करें\nकार्ड 4312 वाला ब्लॉक है?? पैन XUCBA8099"
+    },
+    {
+     "doc_id": "d000098",
+     "lang": "fr",
+     "type": "ADDRESS",
+     "value": "74 chemin Théodore Berthelot à Saint Adrien",
+     "context": "00490824\nAmitiés\nThomas Boyer\n74 chemin Théodore Berthelot à Saint Adrien"
+    },
+    {
+     "doc_id": "d000102",
+     "lang": "hi",
+     "type": "CARD",
+     "value": "0482",
+     "context": "कार्ड 0482 वाला ब्लॉक है?? पैन RIHCK6216"
+    },
+    {
+     "doc_id": "d000110",
+     "lang": "hi",
+     "type": "ACCOUNT_NO",
+     "value": "5743",
+     "context": " शिकायत है, खाते के अंतिम अंक 5743 हैं। वर्तमान पता: मकान नं. 26"
+    },
+    {
+     "doc_id": "d000110",
+     "lang": "hi",
+     "type": "ADDRESS",
+     "value": "मकान नं. 269, गावडे नगर, भद्रक - 293515",
+     "context": "िम अंक 5743 हैं। वर्तमान पता: मकान नं. 269, गावडे नगर, भद्रक - 293515 रिफंड UPI hxcmf26b46@okaxis प"
+    },
+    {
+     "doc_id": "d000110",
+     "lang": "hi",
+     "type": "NAME",
+     "value": "लक्ष्मी चौहान",
+     "context": "I hxcmf26b46@okaxis पर भेजें। लक्ष्मी चौहान, मेरे पति, नामांकित व्यक्ति ह"
+    },
+    {
+     "doc_id": "d000114",
+     "lang": "hi-Latn",
+     "type": "NAME",
+     "value": "Baghyawati Parikh",
+     "context": "m tithi 30 July 1970\nShukriya\nBaghyawati Parikh\nMob +917405800851\n-----Origin"
+    },
+    {
+     "doc_id": "d000127",
+     "lang": "hi-Latn",
+     "type": "CARD",
+     "value": "6254",
+     "context": "card 6254 wala block hai kya?? pan JRPA"
+    },
+    {
+     "doc_id": "d000148",
+     "lang": "es",
+     "type": "ACCOUNT_NO",
+     "value": "1722",
+     "context": "bla, por la cuenta acabada en 1722. Escríbanme a paulino.3278@ex"
+    },
+    {
+     "doc_id": "d000155",
+     "lang": "hi-Latn",
+     "type": "NAME",
+     "value": "Ati Subramanian",
+     "context": "mber MDKCN5461B hai.\nShukriya\nAti Subramanian\nMob 7993788614"
+    }
+   ]
+  },
+  "D": {
+   "overall": {
+    "entities": 2351,
+    "masked_recall": 0.9306678009357721,
+    "masked_ci": [
+     0.9172738962708958,
+     0.942381562099872
+    ],
+    "must_mask_recall": 0.9306678009357721,
+    "char_recall": 0.9559366833868982,
+    "precision": 0.9618794326241135,
+    "predicted_spans": 2256,
+    "doc_leak_rate": 0.25255102040816324,
+    "hard_case_masked_recall": 0.9250317662007624
+   },
+   "by_type": {
+    "AADHAAR": {
+     "n": 60,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 1.0,
+     "strict_recall": 1.0,
+     "char_recall": 1.0,
+     "low_confidence": false,
+     "precision": 1.0
+    },
+    "ACCOUNT_NO": {
+     "n": 218,
+     "masked_recall": 0.7889908256880734,
+     "masked_ci": [
+      0.7339449541284404,
+      0.8418604651162791
+     ],
+     "typed_recall": 0.7798165137614679,
+     "strict_recall": 0.7798165137614679,
+     "char_recall": 0.8449111470113085,
+     "low_confidence": false,
+     "precision": 0.9826589595375722
+    },
+    "ADDRESS": {
+     "n": 149,
+     "masked_recall": 0.9328859060402684,
+     "masked_ci": [
+      0.8848920863309353,
+      0.972027972027972
+     ],
+     "typed_recall": 0.9731543624161074,
+     "strict_recall": 0.5167785234899329,
+     "char_recall": 0.9655815882230977,
+     "low_confidence": false,
+     "precision": 1.0
+    },
+    "CARD": {
+     "n": 141,
+     "masked_recall": 0.851063829787234,
+     "masked_ci": [
+      0.7898550724637681,
+      0.9057971014492754
+     ],
+     "typed_recall": 0.8297872340425532,
+     "strict_recall": 0.8297872340425532,
+     "char_recall": 0.9565217391304348,
+     "low_confidence": false,
+     "precision": 1.0
+    },
+    "CLAIM_NO": {
+     "n": 79,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 0.9620253164556962,
+     "strict_recall": 0.9620253164556962,
+     "char_recall": 1.0,
+     "low_confidence": false,
+     "precision": 0.672566371681416
+    },
+    "DE_TAXID": {
+     "n": 15,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 1.0,
+     "strict_recall": 1.0,
+     "char_recall": 1.0,
+     "low_confidence": true,
+     "precision": 1.0
+    },
+    "DOB": {
+     "n": 115,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 0.991304347826087,
+     "strict_recall": 0.991304347826087,
+     "char_recall": 1.0,
+     "low_confidence": false,
+     "precision": 1.0
+    },
+    "EMAIL": {
+     "n": 138,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 0.9927536231884058,
+     "strict_recall": 0.9565217391304348,
+     "char_recall": 1.0,
+     "low_confidence": false,
+     "precision": 1.0
+    },
+    "ES_DNI": {
+     "n": 19,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 1.0,
+     "strict_recall": 1.0,
+     "char_recall": 1.0,
+     "low_confidence": true,
+     "precision": 1.0
+    },
+    "FR_NIR": {
+     "n": 26,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 0.9230769230769231,
+     "strict_recall": 0.9230769230769231,
+     "char_recall": 1.0,
+     "low_confidence": true,
+     "precision": 1.0
+    },
+    "IBAN": {
+     "n": 91,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 1.0,
+     "strict_recall": 1.0,
+     "char_recall": 1.0,
+     "low_confidence": false,
+     "precision": 1.0
+    },
+    "IFSC": {
+     "n": 42,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 1.0,
+     "strict_recall": 1.0,
+     "char_recall": 1.0,
+     "low_confidence": true,
+     "precision": 1.0
+    },
+    "NAME": {
+     "n": 841,
+     "masked_recall": 0.8977407847800237,
+     "masked_ci": [
+      0.8709288299155609,
+      0.9230769230769231
+     ],
+     "typed_recall": 0.896551724137931,
+     "strict_recall": 0.8561236623067776,
+     "char_recall": 0.9061710938289061,
+     "low_confidence": false,
+     "precision": 0.9496221662468514
+    },
+    "PAN": {
+     "n": 62,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 1.0,
+     "strict_recall": 1.0,
+     "char_recall": 1.0,
+     "low_confidence": false,
+     "precision": 1.0
+    },
+    "PHONE_EU": {
+     "n": 108,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 0.9537037037037037,
+     "strict_recall": 0.9444444444444444,
+     "char_recall": 1.0,
+     "low_confidence": false,
+     "precision": 1.0
+    },
+    "PHONE_IN": {
+     "n": 139,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 0.9856115107913669,
+     "strict_recall": 0.9856115107913669,
+     "char_recall": 1.0,
+     "low_confidence": false,
+     "precision": 0.9927536231884058
+    },
+    "POLICY_NO": {
+     "n": 68,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 0.9852941176470589,
+     "strict_recall": 0.9852941176470589,
+     "char_recall": 1.0,
+     "low_confidence": false,
+     "precision": 1.0
+    },
+    "UPI": {
+     "n": 40,
+     "masked_recall": 1.0,
+     "masked_ci": [
+      1.0,
+      1.0
+     ],
+     "typed_recall": 1.0,
+     "strict_recall": 0.95,
+     "char_recall": 1.0,
+     "low_confidence": true,
+     "precision": 0.8888888888888888
+    }
+   },
+   "by_lang": {
+    "de": {
+     "n": 274,
+     "masked_recall": 0.9890510948905109,
+     "name_recall": 1.0,
+     "doc_leak_rate": 0.06382978723404255,
+     "docs": 47
+    },
+    "en": {
+     "n": 663,
+     "masked_recall": 0.9773755656108597,
+     "name_recall": 0.9783549783549783,
+     "doc_leak_rate": 0.1206896551724138,
+     "docs": 116
+    },
+    "es": {
+     "n": 346,
+     "masked_recall": 0.9884393063583815,
+     "name_recall": 0.9915254237288136,
+     "doc_leak_rate": 0.07142857142857142,
+     "docs": 56
+    },
+    "fr": {
+     "n": 372,
+     "masked_recall": 0.9838709677419355,
+     "name_recall": 0.9841269841269841,
+     "doc_leak_rate": 0.1111111111111111,
+     "docs": 54
+    },
+    "hi": {
+     "n": 356,
+     "masked_recall": 0.6797752808988764,
+     "name_recall": 0.5036496350364964,
+     "doc_leak_rate": 0.8666666666666667,
+     "docs": 60
+    },
+    "hi-Latn": {
+     "n": 340,
+     "masked_recall": 0.9382352941176471,
+     "name_recall": 0.9230769230769231,
+     "doc_leak_rate": 0.3389830508474576,
+     "docs": 59
+    }
+   },
+   "latency_ms_per_letter": 8298.133988518295,
+   "misses": [
+    {
+     "doc_id": "d000010",
+     "lang": "hi-Latn",
+     "type": "ACCOUNT_NO",
+     "value": "7346",
+     "context": "n se, account ke last 4 digit 7346 hain. Card 2720 0656 2729 806"
+    },
+    {
+     "doc_id": "d000011",
+     "lang": "hi-Latn",
+     "type": "CARD",
+     "value": "0659",
+     "context": "card 0659 wala block hai kya?? pan YAHF"
+    },
+    {
+     "doc_id": "d000019",
+     "lang": "hi-Latn",
+     "type": "NAME",
+     "value": "Umang Mann",
+     "context": "ode SBIN0J284WV hai.\nShukriya\nUmang Mann\nMob +919533963605"
+    },
+    {
+     "doc_id": "d000022",
+     "lang": "hi",
+     "type": "ACCOUNT_NO",
+     "value": "63709859317",
+     "context": "स्वपन चौहान, बचत खाता क्रमांक 63709859317 का धारक हूँ। 19.04.2026 को दु"
+    },
+    {
+     "doc_id": "d000022",
+     "lang": "hi",
+     "type": "NAME",
+     "value": "गोतम राय",
+     "context": "शाखा कोड KKBK05HGP8I मेरे भाई गोतम राय कागज़ात देखते हैं।\nआपका विश्व"
+    },
+    {
+     "doc_id": "d000024",
+     "lang": "hi",
+     "type": "NAME",
+     "value": "प्रेमा मेनन",
+     "context": "आदरणीय महोदय,\nप्रेमा मेनन की ओर से यह शिकायत है, खाते क"
+    },
+    {
+     "doc_id": "d000024",
+     "lang": "hi",
+     "type": "ACCOUNT_NO",
+     "value": "9042",
+     "context": " शिकायत है, खाते के अंतिम अंक 9042 हैं। कार्ड 5284-2102-0539-502"
+    },
+    {
+     "doc_id": "d000032",
+     "lang": "hi",
+     "type": "NAME",
+     "value": "करिश्मा बुरुाह",
+     "context": "अग्रेषित संदेश:\nभेजने वाला: करिश्मा बुरुाह <user.4944@example.com>\n\nआदरण"
+    },
+    {
+     "doc_id": "d000032",
+     "lang": "hi",
+     "type": "NAME",
+     "value": "करिश्मा बुरुाह",
+     "context": "नवीनीकृत हुई।\nशुभकामनाओं सहित\nकरिश्मा बुरुाह\nमो. 7460953962"
+    },
+    {
+     "doc_id": "d000038",
+     "lang": "en",
+     "type": "CARD",
+     "value": "6114",
+     "context": "9) on the card that ends with 6114. Beneficiary account 65060983"
+    },
+    {
+     "doc_id": "d000047",
+     "lang": "hi-Latn",
+     "type": "NAME",
+     "value": "Barkha Dutt",
+     "context": " pati, nominee hain.\nShukriya\nBarkha Dutt\nMob +91 68398 26224"
+    },
+    {
+     "doc_id": "d000062",
+     "lang": "en",
+     "type": "NAME",
+     "value": "Lajita Mall",
+     "context": "Good morning,\nCustomer name: Lajita Mall | Account: 5310698720506 Orde"
+    },
+    {
+     "doc_id": "d000062",
+     "lang": "en",
+     "type": "NAME",
+     "value": "Lajita Mall",
+     "context": " Branch code CNRB0BNKSF4.\n-- \nLajita Mall"
+    },
+    {
+     "doc_id": "d000076",
+     "lang": "en",
+     "type": "CARD",
+     "value": "4329",
+     "context": "4) on the card that ends with 4329. Ph: 7940572025\nThank you,\nVe"
+    },
+    {
+     "doc_id": "d000081",
+     "lang": "hi",
+     "type": "NAME",
+     "value": "राम रेड्डी",
+     "context": "राम रेड्डी बोल रहा हूँ, 09812914283 पर फ"
+    },
+    {
+     "doc_id": "d000081",
+     "lang": "hi",
+     "type": "CARD",
+     "value": "4312",
+     "context": "9812914283 पर फ़ोन करें\nकार्ड 4312 वाला ब्लॉक है?? पैन XUCBA8099"
+    },
+    {
+     "doc_id": "d000098",
+     "lang": "fr",
+     "type": "ADDRESS",
+     "value": "74 chemin Théodore Berthelot à Saint Adrien",
+     "context": "00490824\nAmitiés\nThomas Boyer\n74 chemin Théodore Berthelot à Saint Adrien"
+    },
+    {
+     "doc_id": "d000102",
+     "lang": "hi",
+     "type": "CARD",
+     "value": "0482",
+     "context": "कार्ड 0482 वाला ब्लॉक है?? पैन RIHCK6216"
+    },
+    {
+     "doc_id": "d000110",
+     "lang": "hi",
+     "type": "ACCOUNT_NO",
+     "value": "5743",
+     "context": " शिकायत है, खाते के अंतिम अंक 5743 हैं। वर्तमान पता: मकान नं. 26"
+    },
+    {
+     "doc_id": "d000110",
+     "lang": "hi",
+     "type": "ADDRESS",
+     "value": "मकान नं. 269, गावडे नगर, भद्रक - 293515",
+     "context": "िम अंक 5743 हैं। वर्तमान पता: मकान नं. 269, गावडे नगर, भद्रक - 293515 रिफंड UPI hxcmf26b46@okaxis प"
+    },
+    {
+     "doc_id": "d000110",
+     "lang": "hi",
+     "type": "NAME",
+     "value": "लक्ष्मी चौहान",
+     "context": "I hxcmf26b46@okaxis पर भेजें। लक्ष्मी चौहान, मेरे पति, नामांकित व्यक्ति ह"
+    },
+    {
+     "doc_id": "d000114",
+     "lang": "hi-Latn",
+     "type": "NAME",
+     "value": "Baghyawati Parikh",
+     "context": "m tithi 30 July 1970\nShukriya\nBaghyawati Parikh\nMob +917405800851\n-----Origin"
+    },
+    {
+     "doc_id": "d000127",
+     "lang": "hi-Latn",
+     "type": "CARD",
+     "value": "6254",
+     "context": "card 6254 wala block hai kya?? pan JRPA"
+    },
+    {
+     "doc_id": "d000148",
+     "lang": "es",
+     "type": "ACCOUNT_NO",
+     "value": "1722",
+     "context": "bla, por la cuenta acabada en 1722. Escríbanme a paulino.3278@ex"
+    },
+    {
+     "doc_id": "d000155",
+     "lang": "hi-Latn",
+     "type": "NAME",
+     "value": "Ati Subramanian",
+     "context": "mber MDKCN5461B hai.\nShukriya\nAti Subramanian\nMob 7993788614"
+    }
+   ]
+  }
+ }
+}

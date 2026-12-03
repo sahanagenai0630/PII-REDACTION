@@ -6,17 +6,17 @@
 #
 # Every value here is also the default in code; tests/unit/test_thresholds.py checks they agree.
 
-status: proposed
+status: frozen
 proposed_on: 2026-11-30
-signed_off_by: null        # names of the leads, filled in at sign-off
-signed_off_on: null
+signed_off_by: [Prajakta, Siddhant]   # as the DPO persona; confirmed to the team by Sahana
+signed_off_on: 2026-12-01
 
 # Which recall the marks apply to (open question D3). Proposal: character recall, the leak view:
 # the share of each detail's characters that are masked by any mask. A detail masked with a slightly
 # different boundary or the wrong label did not leak, so it should not fail a privacy mark. Strict
 # span recall is still reported next to it.
-recall_basis: character    # proposed; alternative: strict
-precision_basis: lenient   # proposed: a mask that overlaps the real detail is not a false alarm
+recall_basis: character    # signed off 1 Dec; strict recall still reported next to it
+precision_basis: lenient   # signed off 1 Dec: a mask that overlaps the real detail is not a false alarm
 
 pass_marks:
   checksum_ids:      {recall: 0.99, precision_floor: 0.95}   # PAN, AADHAAR, IBAN, CARD, DE_TAXID, FR_NIR, ES_DNI

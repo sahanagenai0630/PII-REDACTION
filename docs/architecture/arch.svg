@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="860" viewBox="0 0 1600 860" font-family="Inter, 'Google Sans', system-ui, sans-serif">
-  <title>Privacy Gateway: architecture as built (updated 26 Nov 2026)</title>
+  <title>Privacy Gateway: architecture as built (updated 1 Dec 2026)</title>
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#1F5BF0"/>
@@ -102,7 +102,7 @@
     <rect x="434" y="490" width="330" height="110" rx="4" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
     <text x="454" y="520" font-size="16" font-weight="700" fill="#115E59">Token vault</text>
     <text x="454" y="544">placeholder to real value, per request</text>
-    <text x="454" y="564">AES-256-GCM, 24 h expiry, in memory</text>
+    <text x="454" y="564">AES-256-GCM, 24 h expiry, encrypted file</text>
     <text x="454" y="584">never logged, never sent out</text>
 
     <rect x="434" y="660" width="330" height="110" rx="4" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>

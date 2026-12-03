@@ -1,0 +1,42 @@
+[
+ {
+  "setting": "band 0.50-0.85 (CLAUDE.md start)",
+  "letters": 392,
+  "held": 163,
+  "leaked": 328,
+  "leaked_and_held": 141,
+  "held_share": 0.41581632653061223,
+  "leak_before": 0.8367346938775511,
+  "leak_after": 0.4770408163265306
+ },
+ {
+  "setting": "band 0.50-0.70 (default since 26 Nov)",
+  "letters": 392,
+  "held": 163,
+  "leaked": 328,
+  "leaked_and_held": 141,
+  "held_share": 0.41581632653061223,
+  "leak_before": 0.8367346938775511,
+  "leak_after": 0.4770408163265306
+ },
+ {
+  "setting": "band 0.35-0.60",
+  "letters": 392,
+  "held": 163,
+  "leaked": 328,
+  "leaked_and_held": 141,
+  "held_share": 0.41581632653061223,
+  "leak_before": 0.8367346938775511,
+  "leak_after": 0.4770408163265306
+ },
+ {
+  "setting": "band off",
+  "letters": 392,
+  "held": 163,
+  "leaked": 328,
+  "leaked_and_held": 141,
+  "held_share": 0.41581632653061223,
+  "leak_before": 0.8367346938775511,
+  "leak_after": 0.4770408163265306
+ }
+]

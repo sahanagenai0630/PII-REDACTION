@@ -67,7 +67,7 @@ export async function startSession(): Promise<boolean> {
 
 export const api = {
   health: () => call<HealthResponse>("/health", {}, 4000),
-  info: () => call<DemoInfo>("/demo/info", {}, 10_000),
+  info: () => call<DemoInfo>("/demo/info", {}, 20_000),
   samples: () => call<Sample[]>("/demo/samples"),
   results: () => call<ResultsPayload>("/demo/results"),
   redact: (text: string, system: SystemId) =>

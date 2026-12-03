@@ -1,0 +1,14 @@
+{
+ "gate": "G3",
+ "systems": [
+  "A",
+  "B",
+  "C",
+  "D"
+ ],
+ "git_sha": "02d43ea717e4444e721d124af00c2323fdb4a383",
+ "started_at": "2026-12-01T14:51:51+00:00",
+ "finished_at": "2026-12-01T15:46:36+00:00",
+ "thresholds_sha256": "45b0d70256c70af1f20f812ace146d4860c8acbff484ef2d59ca5e0f010ae284",
+ "test_split_sha256": "efe84a67e9d55c4dc90d1514635ae0393bf9d4675ddbbb8149115c9f3736a4e2"
+}

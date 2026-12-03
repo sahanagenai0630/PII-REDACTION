@@ -18,8 +18,11 @@ external LLM, and does it beat plain rules?
 - **Rules alone break as soon as letters get messy.** IDs split by a space or line break: rules mask 8.2%,
   the hybrid 90.9%. OCR noise in IDs: 26.0% against 88.7%. A whole letter in lowercase: 63.4% against
   98.2% (`eval/robustness.py`, 150 dev letters).
-- **The fair test on unseen wording is still to come (G3).** An early test-split run on 26 Nov was set
-  aside with the leads (archived in `docs/results/archive/`); the single final run uses `make final-run`.
+- **The fair test on unseen wording was run once on 1 Dec (G3), after the leads' sign-off.** The hybrid
+  masks 93.1% of personal details (rules: 68.7%), but about 1 in 10 letters (37 of 392) would still have
+  reached the LLM with a value showing: mostly Hindi names and partial account or card numbers in new
+  phrasings. It misses the pass marks for checksum IDs (98.8%) and names (90.7%); everything else passes.
+  Details: README → Final test result.
 - **With the safety net, nothing leaked on dev:** C plus the outbound check plus the human-review hold sent
   **0 personal values** out across 396 dev letters. The cost is reviewer time: about 43% of letters are held.
 - **Not ready for real data yet.** Hindi in Devanagari is the weak spot, and all numbers are synthetic.

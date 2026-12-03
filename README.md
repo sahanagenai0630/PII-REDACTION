@@ -54,8 +54,10 @@ the full reports.
 | Restore role, restore audit, logs that never carry values | Built |
 | Product UI (live redaction, review queue, results, how it works) | Built |
 | Privacy run, review-layer curve, generated-data leak check | Built, run on dev |
-| Single final run on the sealed test split | Waiting for the leads (see [Results](#results)) |
-| Postgres vault, network isolation test, small-LLM-only system (B-LLM), round-trip quality study | Not built yet |
+| Single final run on the sealed test split | Done 1 Dec, A to D, after the leads' sign-off (see [Final test result](#final-test-result)) |
+| Docker deployment with the AI parts on a network without internet; no-egress and vault security tests | Built, smoke-tested (12 of 12) |
+| Round-trip answer-quality study | First run on 40 dev letters; human scoring not done |
+| Postgres vault, small-LLM-only system (B-LLM) | Not built |
 
 ---
 
@@ -76,14 +78,13 @@ i7-8665U, 8 threads, no GPU). Each number has a 95% confidence interval in
 | **Personal details masked** | 99.1% | 89.8% | **99.8%** | **99.8%** |
 | Names masked | 97.7% | 91.7% | **99.8%** | **99.8%** |
 | Addresses masked | 98.3% | 66.7% | 98.3% | 98.3% |
-| Precision (masks on real personal details) | 100.0% | 94.5% | **98.3%** | 96.8% † |
-| Letters with at least one detail not fully masked | 4.8% | 33.6% | **1.3%** | 1.3% † |
-| Time per letter (CPU, median; slowest 5% in brackets) | 1 ms | 0.7 s (1.2 s) | 0.7 s (1.4 s) | 0.8 s (26 s) |
+| Precision (masks on real personal details) | 100.0% | 94.5% | **98.3%** | **98.4%** |
+| Letters with at least one detail not fully masked | 4.8% | 33.6% | **1.3%** | **1.3%** |
+| Time per letter (CPU, median; slowest 5% in brackets) | 1 ms | 1.0 s (1.7 s) | 0.9 s (1.6 s) | 1.1 s (2.0 s) |
 
-A, B and C: 30 Nov, on the final combined detection (see [Robustness](#robustness)). Speed: dedicated
-measurement (`docs/results/dev/speed.md`).
-† D: Sahana's 30 Nov evening run, on the detection without the ID-shape check. D builds on C, so its
-column will be refreshed when D is re-run on the final code (about 35 min on CPU).
+All four columns: 1 Dec, on the final detection (see [Robustness](#robustness)). Speed: dedicated
+measurement on an idle laptop (`docs/results/dev/speed.md`); laptop timings vary by about a third
+between runs, and D's slowest letters depend on how many details it has to check (25 letters timed).
 
 ### What would actually have left the network
 
@@ -93,9 +94,9 @@ leaves. Every personal value in a letter is treated as a canary and searched for
 
 | | A · Rules | B · Model | C · Hybrid | D · Hybrid + LLM check |
 |---|---|---|---|---|
-| **Personal values observed outbound** | 19 (names) | 30 | **0** | **0** |
-| Values left partly visible (for example a city with the street masked) | 1 | 7 | 2 | 4 |
-| Letters held for a human | 40% | 60% | 43% | 31% † |
+| **Personal values observed outbound** | 15 (names) | 29 | **0** | **0** |
+| Values left partly visible (for example a city with the street masked) | 5 | 8 | 2 | 4 |
+| Letters held for a human | 40% | 60% | 43% | **35%** |
 
 Source: [`docs/results/dev/privacy_run.md`](docs/results/dev/privacy_run.md).
 
@@ -106,7 +107,7 @@ Paired bootstrap, 1,000 resamples of letters, 95% interval:
 | Comparison | Names, exact spans | Names, characters covered | Addresses |
 |---|---|---|---|
 | C − A | **+1.7 points** (0.6 to 2.9) | **+2.1 points** (1.1 to 3.2) | no clear difference |
-| D − A † | **+1.7 points** (0.6 to 2.9) | **+2.1 points** (1.1 to 3.2) | no clear difference |
+| D − A | **+1.7 points** (0.6 to 2.9) | **+2.1 points** (1.1 to 3.2) | no clear difference |
 
 So the hybrid beats rules on names, with an interval that excludes zero. On addresses it does not.
 
@@ -114,9 +115,8 @@ So the hybrid beats rules on names, with an interval that excludes zero. On addr
 
 D catches nothing that C misses: on dev both hide the same details and both send 0 values out. (In the
 26 Nov count, D sent 118 uncertain spans to the local Qwen model, confirmed 117, unmasked 1 and failed on
-none.) Its value is **review workload**: because confirmed spans are no longer "uncertain", D held 31% of
-letters for a human against 42% for C in the same run (†, before the final detection; C now holds 43%).
-It costs several times the time per letter on CPU.
+none.) Its value is **review workload**: because confirmed spans are no longer "uncertain", D holds 35% of
+letters for a human instead of 43% for C, at the cost of the local model's time on CPU.
 
 ### Robustness
 
@@ -166,14 +166,36 @@ alone (without the check it reached 93.8%, 89.8% and 93.6%). Spelled-out phone n
   contain deliberate look-alike numbers (order and transaction numbers shaped like Aadhaar). The real
   mix of such numbers is unknown.
 
-### About the test split
+### Final test result
 
-The test split (392 letters) uses sentence templates the rules were never written against. Under the
-project rules it is scored **once**, after the pass marks are frozen. A run was made on 26 Nov with an
-earlier version of the code, before that freeze; the leads agreed on 30 Nov to **set it aside**. It is kept
-as a record in [`docs/results/archive/`](docs/results/archive/test_2026-11-26_set_aside.md). The final run,
-for all four systems, goes to `docs/results/test/`. Because the team saw the 26 Nov numbers, the final run
-is not fully blind; every change since was tuned on the dev split only.
+The test split (392 letters, 2,351 personal details) uses sentence templates the rules were never written
+against. It was scored **once**, on 1 Dec, after the leads signed off the pass marks (commit `02d43ea`,
+`docs/results/test/RUN_INFO.json`). Nothing was tuned afterwards. **This is the fair result.**
+
+| | A · Rules | B · Model | C · Hybrid | D · Hybrid + LLM check |
+|---|---|---|---|---|
+| Personal details masked | 68.7% | 87.9% | **93.1%** | **93.1%** |
+| Names masked | 35.3% | 88.9% | **89.9%** | 89.8% |
+| Letters with a detail not fully masked (before review) | 83.7% | 38.8% | **25.3%** | **25.3%** |
+| Precision (overlap) | 98.0% | 94.5% | 96.1% | 96.2% |
+| Letters held for a human | 42% | 63% | 45% | 33% |
+| **Personal values that would have reached the LLM** | 413 | **31** | 51 | 65 |
+
+- **Pass marks (signed off: character recall, overlap precision), hybrid C:** met for other structured
+  IDs (97.5%), DOB (100%) and addresses (96.5%); **missed** for checksum IDs (98.8% vs 99%) and names (90.7%
+  vs 92%). Every precision floor is met. C beats A on names (+54 points) and addresses (+6 points), with
+  intervals that exclude zero.
+- **Where the leaks come from:** partial account and card numbers in phrasings the rules don't know ("the
+  card that ends with", "last 4 digit", "acabada en", "finissant par", "अंतिम अंक"), and Hindi names in
+  Devanagari (65 of 82 missed names). Hindi letters: 87% with a detail showing; Hinglish 34%; the other
+  languages 6% to 12%.
+- **D does not help on unseen wording:** it holds fewer letters, so more leaks go out (65 vs 51).
+- **Counting note:** the privacy run's first count searches the outgoing prompt for each value and
+  over-counts (C: 60). The table uses the careful count, character by character per value occurrence.
+
+An earlier test-split run (26 Nov, older code, before the freeze) was set aside with the leads and is
+archived in [`docs/results/archive/`](docs/results/archive/test_2026-11-26_set_aside.md). Because the team
+saw those numbers, this run is not fully blind; every change in between was tuned on the dev split only.
 
 ---
 
@@ -373,7 +395,7 @@ At runtime the detector runs with `HF_HUB_OFFLINE=1`, so it never reaches the in
 ## Tests and quality checks
 
 ```sh
-uv run pytest                                   # 342 tests: unit, contract, gateway, evaluation; no model or network needed
+uv run pytest                                   # 383 tests: unit, contract, gateway, evaluation, security; no model or network needed
 uv run ruff check . && uv run ruff format --check .
 uv run mypy --strict contracts idformats api eval pipeline
 cd ui && npm test && npm run build              # UI tests (code-point highlighting, placeholders) and type-checked build
@@ -430,7 +452,7 @@ scripts/        demo.py (start the product), status.py (tracker status)
 - **The vault is a local SQLite file, not Postgres.** It is encrypted and survives restarts, but the review
   queue and the restore audit are still in memory. The deployment design is Postgres on an internal
   network with a KMS-held key.
-- **Not built yet:** small-LLM-only system (B-LLM), round-trip quality study, spelled-out digits, TLS and a
+- **Not built yet:** small-LLM-only system (B-LLM), the full 200-letter round-trip study with human scoring, spelled-out digits, TLS and a
   KMS for a shared (non-localhost) deployment.
 - **Dataset gaps found while building:** account numbers are never 10 digits, so the "account number
   shaped like a mobile number" case is fixed in code but not measured; 5 of 101 German tax IDs in train

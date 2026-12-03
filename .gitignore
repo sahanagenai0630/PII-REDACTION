@@ -55,3 +55,5 @@ docs/reference/**/work/
 .DS_Store
 .idea/
 .vscode/
+# demo video build output (frames, voice clips); the finished video is in docs/demo/
+scripts/demo_video/out/

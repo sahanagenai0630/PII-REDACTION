@@ -64,3 +64,17 @@ def test_counts_held_blocked_sent_and_values_outbound() -> None:
     assert out.blocked_types == {"IFSC": 1}
     assert (out.sent_with_leak, out.values_outbound, dict(out.by_type)) == (1, 1, {"NAME": 1})
     assert out.partly_visible == 0  # the one missed name is fully visible, so it is not "partly"
+
+
+def test_each_occurrence_counts_once_and_short_values_do_not_match_other_text() -> None:
+    # The name appears twice; one copy is masked, the other is not: one value reached the LLM, not two.
+    # "4521" also appears inside an amount, but the account fragment itself is masked: no leak.
+    text = "I am Ravi Iyer, account ending 4521, refund Rs 14521. Regards, Ravi Iyer"
+    rec = _rec("d000010", text, [("NAME", "Ravi Iyer"), ("ACCOUNT_NO", "4521")])
+    second = text.rindex("Ravi Iyer")
+    rec.entities.append(rec.entities[0].model_copy(update={"start": second, "end": second + len("Ravi Iyer")}))
+    first_name = _span(text, "Ravi Iyer", "NAME")
+    acct = _span(text, "4521", "ACCOUNT_NO")
+    out = run_system("X", [rec], {"d000010": [first_name, acct]})
+    assert out.sent == 1 and (out.values_outbound, dict(out.by_type)) == (1, {"NAME": 1})
+    assert out.partly_visible == 0

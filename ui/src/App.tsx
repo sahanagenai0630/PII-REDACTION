@@ -30,7 +30,8 @@ export default function App() {
   const [ready, setReady] = useState(false); // pages wait for the access key, so no request goes out without it
   const misses = useRef(0);
 
-  // Two missed polls in a row before saying "offline": a busy local LLM can slow one status call.
+  // Three missed polls in a row before saying "offline": while the local LLM writes a reply on a busy CPU,
+  // a status call can take more than 10 s (seen while screen-recording the demo, 1 Dec).
   const refreshInfo = useCallback(async () => {
     try {
       setInfo(await api.info());
@@ -38,7 +39,7 @@ export default function App() {
       setOffline(false);
     } catch {
       misses.current += 1;
-      if (misses.current >= 2) setOffline(true);
+      if (misses.current >= 3) setOffline(true);
     }
   }, []);
 
