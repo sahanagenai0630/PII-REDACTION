@@ -1,0 +1,47 @@
+{
+  "name": "longdocs",
+  "git_sha": "8baeaf5",
+  "when": "2026-12-04 21:52",
+  "machine": "Windows AMD64, Intel64 Family 6 Model 140 Stepping 2, GenuineIntel",
+  "python": "3.12.9",
+  "synthetic_only": true,
+  "mode": "masking only (no AI call); NER model on CPU",
+  "rows": [
+    {
+      "pages": 1,
+      "characters": 271,
+      "values_planted": 5,
+      "values_hidden": 5,
+      "recall": 1.0,
+      "seconds": 0.8,
+      "seconds_per_page": 0.78
+    },
+    {
+      "pages": 15,
+      "characters": 10200,
+      "values_planted": 28,
+      "values_hidden": 28,
+      "recall": 1.0,
+      "seconds": 24.9,
+      "seconds_per_page": 1.66
+    },
+    {
+      "pages": 30,
+      "characters": 20024,
+      "values_planted": 48,
+      "values_hidden": 48,
+      "recall": 1.0,
+      "seconds": 51.3,
+      "seconds_per_page": 1.71
+    },
+    {
+      "pages": 60,
+      "characters": 41357,
+      "values_planted": 106,
+      "values_hidden": 106,
+      "recall": 1.0,
+      "seconds": 83.4,
+      "seconds_per_page": 1.39
+    }
+  ]
+}

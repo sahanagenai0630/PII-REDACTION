@@ -1,0 +1,900 @@
+{
+  "name": "sentiment",
+  "git_sha": "8baeaf5",
+  "when": "2026-12-04 22:26",
+  "machine": "Windows AMD64, Intel64 Family 6 Model 140 Stepping 2, GenuineIntel",
+  "python": "3.12.9",
+  "synthetic_only": true,
+  "model": "qwen3.5:2b",
+  "texts": 40,
+  "errors": 0,
+  "overall_mood": {
+    "keyword_method": {
+      "accuracy": 0.65,
+      "ci95": [
+        0.5,
+        0.8
+      ],
+      "n": 40
+    },
+    "ai_on_masked_text": {
+      "accuracy": 0.9,
+      "ci95": [
+        0.8,
+        0.975
+      ],
+      "n": 40
+    },
+    "ai_on_original_text": {
+      "accuracy": 0.825,
+      "ci95": [
+        0.7,
+        0.95
+      ],
+      "n": 40
+    }
+  },
+  "negative_caught": {
+    "keyword_method": 0.7778,
+    "ai_on_masked_text": 1.0
+  },
+  "signals_caught": {
+    "keyword_method": 0.7647,
+    "ai_on_masked_text": 0.4118
+  },
+  "masking_changes_the_answer": {
+    "same_mood_masked_vs_original": 0.925,
+    "ci95": [
+      0.825,
+      1.0
+    ],
+    "n": 40
+  },
+  "answer_checks": {
+    "valid_format_first_try": 1.0,
+    "judgements": 70,
+    "judgements_without_a_real_quote_dropped": 0,
+    "invented_placeholders": 2
+  },
+  "median_seconds_per_text_both_calls": 46.099999999999994,
+  "confusion_ai_masked": {
+    "negative->negative": 18,
+    "neutral->positive": 2,
+    "positive->positive": 8,
+    "neutral->neutral": 8,
+    "mixed->mixed": 2,
+    "mixed->negative": 2
+  },
+  "rows": [
+    {
+      "id": "m0000",
+      "template": 0,
+      "gold": "negative",
+      "keyword": "neutral",
+      "ai_masked": "negative",
+      "ai_original": "negative",
+      "valid_masked": true,
+      "valid_original": true,
+      "aspects": 2,
+      "aspects_dropped": 0,
+      "invented_placeholders": 0,
+      "gold_signals": [
+        "refund_request"
+      ],
+      "ai_signals": [
+        "refund_request",
+        "churn_risk"
+      ],
+      "keyword_signals": [
+        "refund_request"
+      ],
+      "seconds": 113.5
+    },
+    {
+      "id": "m0007",
+      "template": 7,
+      "gold": "neutral",
+      "keyword": "neutral",
+      "ai_masked": "positive",
+      "ai_original": "positive",
+      "valid_masked": true,
+      "valid_original": true,
+      "aspects": 1,
+      "aspects_dropped": 0,
+      "invented_placeholders": 0,
+      "gold_signals": [
+        "refund_request"
+      ],
+      "ai_signals": [],
+      "keyword_signals": [
+        "refund_request"
+      ],
+      "seconds": 52.5
+    },
+    {
+      "id": "m0014",
+      "template": 14,
+      "gold": "negative",
+      "keyword": "negative",
+      "ai_masked": "negative",
+      "ai_original": "negative",
+      "valid_masked": true,
+      "valid_original": true,
+      "aspects": 1,
+      "aspects_dropped": 0,
+      "invented_placeholders": 1,
+      "gold_signals": [
+        "repeat_issue"
+      ],
+      "ai_signals": [
+        "escalation_threat"
+      ],
+      "keyword_signals": [
+        "repeat_issue"
+      ],
+      "seconds": 44.5
+    },
+    {
+      "id": "m0021",
+      "template": 1,
+      "gold": "positive",
+      "keyword": "positive",
+      "ai_masked": "positive",
+      "ai_original": "positive",
+      "valid_masked": true,
+      "valid_original": true,
+      "aspects": 1,
+      "aspects_dropped": 0,
+      "invented_placeholders": 0,
+      "gold_signals": [
+        "praise"
+      ],
+      "ai_signals": [],
+      "keyword_signals": [
+        "praise"
+      ],
+      "seconds": 38.5
+    },
+    {
+      "id": "m0028",
+      "template": 8,
+      "gold": "negative",
+      "keyword": "negative",
+      "ai_masked": "negative",
+      "ai_original": "negative",
+      "valid_masked": true,
+      "valid_original": true,
+      "aspects": 2,
+      "aspects_dropped": 0,
+      "invented_placeholders": 0,
+      "gold_signals": [
+        "staff_complaint",
+        "churn_risk"
+      ],
+      "ai_signals": [
+        "churn_risk",
+        "staff_complaint"
+      ],
+      "keyword_signals": [
+        "churn_risk",
+        "staff_complaint"
+      ],
+      "seconds": 49.2
+    },
+    {
+      "id": "m0035",
+      "template": 15,
+      "gold": "negative",
+      "keyword": "negative",
+      "ai_masked": "negative",
+      "ai_original": "negative",
+      "valid_masked": true,
+      "valid_original": true,
+      "aspects": 2,
+      "aspects_dropped": 0,
+      "invented_placeholders": 0,
+      "gold_signals": [
+        "legal_threat"
+      ],
+      "ai_signals": [
+        "legal_threat",
+        "staff_complaint"
+      ],
+      "keyword_signals": [
+        "legal_threat"
+      ],
+      "seconds": 43.2
+    },
+    {
+      "id": "m0042",
+      "template": 2,
+      "gold": "negative",
+      "keyword": "negative",
+      "ai_masked": "negative",
+      "ai_original": "negative",
+      "valid_masked": true,
+      "valid_original": true,
+      "aspects": 1,
+      "aspects_dropped": 0,
+      "invented_placeholders": 0,
+      "gold_signals": [
+        "refund_request",
+        "churn_risk"
+      ],
+      "ai_signals": [
+        "refund_request",
+        "churn_risk"
+      ],
+      "keyword_signals": [
+        "churn_risk"
+      ],
+      "seconds": 42.8
+    },
+    {
+      "id": "m0049",
+      "template": 9,
+      "gold": "negative",
+      "keyword": "neutral",
+      "ai_masked": "negative",
+      "ai_original": "negative",
+      "valid_masked": true,
+      "valid_original": true,
+      "aspects": 2,
+      "aspects_dropped": 0,
+      "invented_placeholders": 0,
+      "gold_signals": [
+        "fraud_concern"
+      ],
+      "ai_signals": [],
+      "keyword_signals": [
+        "fraud_concern"
+      ],
+      "seconds": 59.5
+    },
+    {
+      "id": "m0056",
+      "template": 16,
+      "gold": "positive",
+      "keyword": "positive",
+      "ai_masked": "positive",
+      "ai_original": "positive",
+      "valid_masked": true,
+      "valid_original": true,
+      "aspects": 1,
+      "aspects_dropped": 0,
+      "invented_placeholders": 0,
+      "gold_signals": [
+        "praise"
+      ],
+      "ai_signals": [],
+      "keyword_signals": [],
+      "seconds": 43.7
+    },
+    {
+      "id": "m0063",
+      "template": 3,
+      "gold": "neutral",
+      "keyword": "positive",
+      "ai_masked": "neutral",
+      "ai_original": "negative",
+      "valid_masked": true,
+      "valid_original": true,
+      "aspects": 1,
+      "aspects_dropped": 0,
+      "invented_placeholders": 0,
+      "gold_signals": [],
+      "ai_signals": [],
+      "keyword_signals": [],
+      "seconds": 41.5
+    },
+    {
+      "id": "m0070",
+      "template": 10,
+      "gold": "positive",
+      "keyword": "positive",
+      "ai_masked": "positive",
+      "ai_original": "positive",
+      "valid_masked": true,
+      "valid_original": true,
+      "aspects": 3,
+      "aspects_dropped": 0,
+      "invented_placeholders": 0,
+      "gold_signals": [
+        "praise"
+      ],
+      "ai_signals": [],
+      "keyword_signals": [],
+      "seconds": 43.3
+    },
+    {
+      "id": "m0077",
+      "template": 17,
+      "gold": "neutral",
+      "keyword": "positive",
+      "ai_masked": "neutral",
+      "ai_original": "neutral",
+      "valid_masked": true,
+      "valid_original": true,
+      "aspects": 2,
+      "aspects_dropped": 0,
+      "invented_placeholders": 0,
+      "gold_signals": [],
+      "ai_signals": [],
+      "keyword_signals": [],
+      "seconds": 48.0
+    },
+    {
+      "id": "m0084",
+      "template": 4,
+      "gold": "negative",
+      "keyword": "negative",
+      "ai_masked": "negative",
+      "ai_original": "negative",
+      "valid_masked": true,
+      "valid_original": true,
+      "aspects": 2,
+      "aspects_dropped": 0,
+      "invented_placeholders": 0,
+      "gold_signals": [
+        "repeat_issue",
+        "fraud_concern",
+        "escalation_threat"
+      ],
+      "ai_signals": [
+        "churn_risk",
+        "escalation_threat",
+        "legal_threat"
+      ],
+      "keyword_signals": [
+        "escalation_threat",
+        "fraud_concern"
+      ],
+      "seconds": 48.1
+    },
+    {
+      "id": "m0091",
+      "template": 11,
+      "gold": "neutral",
+      "keyword": "neutral",
+      "ai_masked": "neutral",
+      "ai_original": "neutral",
+      "valid_masked": true,
+      "valid_original": true,
+      "aspects": 2,
+      "aspects_dropped": 0,
+      "invented_placeholders": 0,
+      "gold_signals": [],
+      "ai_signals": [],
+      "keyword_signals": [],
+      "seconds": 52.7
+    },
+    {
+      "id": "m0098",
+      "template": 18,
+      "gold": "mixed",
+      "keyword": "negative",
+      "ai_masked": "mixed",
+      "ai_original": "mixed",
+      "valid_masked": true,
+      "valid_original": true,
+      "aspects": 2,
+      "aspects_dropped": 0,
+      "invented_placeholders": 0,
+      "gold_signals": [],
+      "ai_signals": [],
+      "keyword_signals": [],
+      "seconds": 44.8
+    },
+    {
+      "id": "m0105",
+      "template": 5,
+      "gold": "mixed",
+      "keyword": "negative",
+      "ai_masked": "negative",
+      "ai_original": "negative",
+      "valid_masked": true,
+      "valid_original": true,
+      "aspects": 2,
+      "aspects_dropped": 0,
+      "invented_placeholders": 0,
+      "gold_signals": [],
+      "ai_signals": [],
+      "keyword_signals": [],
+      "seconds": 53.5
+    },
+    {
+      "id": "m0112",
+      "template": 12,
+      "gold": "negative",
+      "keyword": "negative",
+      "ai_masked": "negative",
+      "ai_original": "negative",
+      "valid_masked": true,
+      "valid_original": true,
+      "aspects": 2,
+      "aspects_dropped": 0,
+      "invented_placeholders": 0,
+      "gold_signals": [
+        "repeat_issue"
+      ],
+      "ai_signals": [],
+      "keyword_signals": [
+        "repeat_issue"
+      ],
+      "seconds": 47.1
+    },
+    {
+      "id": "m0119",
+      "template": 19,
+      "gold": "negative",
+      "keyword": "negative",
+      "ai_masked": "negative",
+      "ai_original": "negative",
+      "valid_masked": true,
+      "valid_original": true,
+      "aspects": 2,
+      "aspects_dropped": 0,
+      "invented_placeholders": 0,
+      "gold_signals": [],
+      "ai_signals": [
+        "staff_complaint",
+        "churn_risk"
+      ],
+      "keyword_signals": [],
+      "seconds": 43.7
+    },
+    {
+      "id": "m0126",
+      "template": 6,
+      "gold": "neutral",
+      "keyword": "positive",
+      "ai_masked": "neutral",
+      "ai_original": "neutral",
+      "valid_masked": true,
+      "valid_original": true,
+      "aspects": 2,
+      "aspects_dropped": 0,
+      "invented_placeholders": 0,
+      "gold_signals": [],
+      "ai_signals": [],
+      "keyword_signals": [],
+      "seconds": 48.1
+    },
+    {
+      "id": "m0133",
+      "template": 13,
+      "gold": "positive",
+      "keyword": "positive",
+      "ai_masked": "positive",
+      "ai_original": "positive",
+      "valid_masked": true,
+      "valid_original": true,
+      "aspects": 2,
+      "aspects_dropped": 0,
+      "invented_placeholders": 0,
+      "gold_signals": [
+        "praise"
+      ],
+      "ai_signals": [],
+      "keyword_signals": [
+        "praise"
+      ],
+      "seconds": 55.7
+    },
+    {
+      "id": "m0140",
+      "template": 0,
+      "gold": "negative",
+      "keyword": "neutral",
+      "ai_masked": "negative",
+      "ai_original": "negative",
+      "valid_masked": true,
+      "valid_original": true,
+      "aspects": 2,
+      "aspects_dropped": 0,
+      "invented_placeholders": 0,
+      "gold_signals": [
+        "refund_request"
+      ],
+      "ai_signals": [
+        "refund_request",
+        "churn_risk"
+      ],
+      "keyword_signals": [
+        "refund_request"
+      ],
+      "seconds": 53.6
+    },
+    {
+      "id": "m0147",
+      "template": 7,
+      "gold": "neutral",
+      "keyword": "neutral",
+      "ai_masked": "positive",
+      "ai_original": "positive",
+      "valid_masked": true,
+      "valid_original": true,
+      "aspects": 1,
+      "aspects_dropped": 0,
+      "invented_placeholders": 0,
+      "gold_signals": [
+        "refund_request"
+      ],
+      "ai_signals": [],
+      "keyword_signals": [
+        "refund_request"
+      ],
+      "seconds": 34.9
+    },
+    {
+      "id": "m0154",
+      "template": 14,
+      "gold": "negative",
+      "keyword": "negative",
+      "ai_masked": "negative",
+      "ai_original": "negative",
+      "valid_masked": true,
+      "valid_original": true,
+      "aspects": 1,
+      "aspects_dropped": 0,
+      "invented_placeholders": 1,
+      "gold_signals": [
+        "repeat_issue"
+      ],
+      "ai_signals": [
+        "escalation_threat"
+      ],
+      "keyword_signals": [
+        "repeat_issue"
+      ],
+      "seconds": 44.2
+    },
+    {
+      "id": "m0161",
+      "template": 1,
+      "gold": "positive",
+      "keyword": "positive",
+      "ai_masked": "positive",
+      "ai_original": "positive",
+      "valid_masked": true,
+      "valid_original": true,
+      "aspects": 1,
+      "aspects_dropped": 0,
+      "invented_placeholders": 0,
+      "gold_signals": [
+        "praise"
+      ],
+      "ai_signals": [],
+      "keyword_signals": [
+        "praise"
+      ],
+      "seconds": 39.3
+    },
+    {
+      "id": "m0168",
+      "template": 8,
+      "gold": "negative",
+      "keyword": "negative",
+      "ai_masked": "negative",
+      "ai_original": "negative",
+      "valid_masked": true,
+      "valid_original": true,
+      "aspects": 2,
+      "aspects_dropped": 0,
+      "invented_placeholders": 0,
+      "gold_signals": [
+        "staff_complaint",
+        "churn_risk"
+      ],
+      "ai_signals": [
+        "churn_risk",
+        "staff_complaint"
+      ],
+      "keyword_signals": [
+        "churn_risk",
+        "staff_complaint"
+      ],
+      "seconds": 45.5
+    },
+    {
+      "id": "m0175",
+      "template": 15,
+      "gold": "negative",
+      "keyword": "negative",
+      "ai_masked": "negative",
+      "ai_original": "negative",
+      "valid_masked": true,
+      "valid_original": true,
+      "aspects": 2,
+      "aspects_dropped": 0,
+      "invented_placeholders": 0,
+      "gold_signals": [
+        "legal_threat"
+      ],
+      "ai_signals": [
+        "legal_threat",
+        "staff_complaint"
+      ],
+      "keyword_signals": [
+        "legal_threat"
+      ],
+      "seconds": 45.0
+    },
+    {
+      "id": "m0182",
+      "template": 2,
+      "gold": "negative",
+      "keyword": "negative",
+      "ai_masked": "negative",
+      "ai_original": "negative",
+      "valid_masked": true,
+      "valid_original": true,
+      "aspects": 1,
+      "aspects_dropped": 0,
+      "invented_placeholders": 0,
+      "gold_signals": [
+        "refund_request",
+        "churn_risk"
+      ],
+      "ai_signals": [
+        "refund_request",
+        "churn_risk"
+      ],
+      "keyword_signals": [
+        "churn_risk"
+      ],
+      "seconds": 43.1
+    },
+    {
+      "id": "m0189",
+      "template": 9,
+      "gold": "negative",
+      "keyword": "neutral",
+      "ai_masked": "negative",
+      "ai_original": "negative",
+      "valid_masked": true,
+      "valid_original": true,
+      "aspects": 2,
+      "aspects_dropped": 0,
+      "invented_placeholders": 0,
+      "gold_signals": [
+        "fraud_concern"
+      ],
+      "ai_signals": [],
+      "keyword_signals": [
+        "fraud_concern"
+      ],
+      "seconds": 54.7
+    },
+    {
+      "id": "m0196",
+      "template": 16,
+      "gold": "positive",
+      "keyword": "positive",
+      "ai_masked": "positive",
+      "ai_original": "positive",
+      "valid_masked": true,
+      "valid_original": true,
+      "aspects": 1,
+      "aspects_dropped": 0,
+      "invented_placeholders": 0,
+      "gold_signals": [
+        "praise"
+      ],
+      "ai_signals": [],
+      "keyword_signals": [],
+      "seconds": 37.1
+    },
+    {
+      "id": "m0203",
+      "template": 3,
+      "gold": "neutral",
+      "keyword": "positive",
+      "ai_masked": "neutral",
+      "ai_original": "negative",
+      "valid_masked": true,
+      "valid_original": true,
+      "aspects": 1,
+      "aspects_dropped": 0,
+      "invented_placeholders": 0,
+      "gold_signals": [],
+      "ai_signals": [],
+      "keyword_signals": [],
+      "seconds": 46.4
+    },
+    {
+      "id": "m0210",
+      "template": 10,
+      "gold": "positive",
+      "keyword": "positive",
+      "ai_masked": "positive",
+      "ai_original": "positive",
+      "valid_masked": true,
+      "valid_original": true,
+      "aspects": 3,
+      "aspects_dropped": 0,
+      "invented_placeholders": 0,
+      "gold_signals": [
+        "praise"
+      ],
+      "ai_signals": [],
+      "keyword_signals": [],
+      "seconds": 39.2
+    },
+    {
+      "id": "m0217",
+      "template": 17,
+      "gold": "neutral",
+      "keyword": "positive",
+      "ai_masked": "neutral",
+      "ai_original": "neutral",
+      "valid_masked": true,
+      "valid_original": true,
+      "aspects": 2,
+      "aspects_dropped": 0,
+      "invented_placeholders": 0,
+      "gold_signals": [],
+      "ai_signals": [],
+      "keyword_signals": [],
+      "seconds": 42.5
+    },
+    {
+      "id": "m0224",
+      "template": 4,
+      "gold": "negative",
+      "keyword": "negative",
+      "ai_masked": "negative",
+      "ai_original": "negative",
+      "valid_masked": true,
+      "valid_original": true,
+      "aspects": 2,
+      "aspects_dropped": 0,
+      "invented_placeholders": 0,
+      "gold_signals": [
+        "repeat_issue",
+        "fraud_concern",
+        "escalation_threat"
+      ],
+      "ai_signals": [
+        "churn_risk",
+        "escalation_threat",
+        "legal_threat"
+      ],
+      "keyword_signals": [
+        "escalation_threat",
+        "fraud_concern"
+      ],
+      "seconds": 53.6
+    },
+    {
+      "id": "m0231",
+      "template": 11,
+      "gold": "neutral",
+      "keyword": "neutral",
+      "ai_masked": "neutral",
+      "ai_original": "neutral",
+      "valid_masked": true,
+      "valid_original": true,
+      "aspects": 2,
+      "aspects_dropped": 0,
+      "invented_placeholders": 0,
+      "gold_signals": [],
+      "ai_signals": [],
+      "keyword_signals": [],
+      "seconds": 62.1
+    },
+    {
+      "id": "m0238",
+      "template": 18,
+      "gold": "mixed",
+      "keyword": "negative",
+      "ai_masked": "mixed",
+      "ai_original": "negative",
+      "valid_masked": true,
+      "valid_original": true,
+      "aspects": 2,
+      "aspects_dropped": 0,
+      "invented_placeholders": 0,
+      "gold_signals": [],
+      "ai_signals": [],
+      "keyword_signals": [],
+      "seconds": 46.8
+    },
+    {
+      "id": "m0245",
+      "template": 5,
+      "gold": "mixed",
+      "keyword": "negative",
+      "ai_masked": "negative",
+      "ai_original": "negative",
+      "valid_masked": true,
+      "valid_original": true,
+      "aspects": 2,
+      "aspects_dropped": 0,
+      "invented_placeholders": 0,
+      "gold_signals": [],
+      "ai_signals": [],
+      "keyword_signals": [],
+      "seconds": 43.9
+    },
+    {
+      "id": "m0252",
+      "template": 12,
+      "gold": "negative",
+      "keyword": "negative",
+      "ai_masked": "negative",
+      "ai_original": "negative",
+      "valid_masked": true,
+      "valid_original": true,
+      "aspects": 2,
+      "aspects_dropped": 0,
+      "invented_placeholders": 0,
+      "gold_signals": [
+        "repeat_issue"
+      ],
+      "ai_signals": [],
+      "keyword_signals": [
+        "repeat_issue"
+      ],
+      "seconds": 45.8
+    },
+    {
+      "id": "m0259",
+      "template": 19,
+      "gold": "negative",
+      "keyword": "negative",
+      "ai_masked": "negative",
+      "ai_original": "negative",
+      "valid_masked": true,
+      "valid_original": true,
+      "aspects": 2,
+      "aspects_dropped": 0,
+      "invented_placeholders": 0,
+      "gold_signals": [],
+      "ai_signals": [
+        "staff_complaint",
+        "churn_risk"
+      ],
+      "keyword_signals": [],
+      "seconds": 64.0
+    },
+    {
+      "id": "m0266",
+      "template": 6,
+      "gold": "neutral",
+      "keyword": "positive",
+      "ai_masked": "neutral",
+      "ai_original": "neutral",
+      "valid_masked": true,
+      "valid_original": true,
+      "aspects": 2,
+      "aspects_dropped": 0,
+      "invented_placeholders": 0,
+      "gold_signals": [],
+      "ai_signals": [],
+      "keyword_signals": [],
+      "seconds": 61.5
+    },
+    {
+      "id": "m0273",
+      "template": 13,
+      "gold": "positive",
+      "keyword": "positive",
+      "ai_masked": "positive",
+      "ai_original": "positive",
+      "valid_masked": true,
+      "valid_original": true,
+      "aspects": 2,
+      "aspects_dropped": 0,
+      "invented_placeholders": 0,
+      "gold_signals": [
+        "praise"
+      ],
+      "ai_signals": [],
+      "keyword_signals": [
+        "praise"
+      ],
+      "seconds": 53.6
+    }
+  ]
+}

@@ -1,0 +1,536 @@
+{
+  "name": "detection",
+  "git_sha": "8baeaf5",
+  "when": "2026-12-04 21:49",
+  "machine": "Windows AMD64, Intel64 Family 6 Model 140 Stepping 2, GenuineIntel",
+  "python": "3.12.9",
+  "synthetic_only": true,
+  "texts": 300,
+  "templates": 20,
+  "systems": {
+    "POC A (rules only)": {
+      "all_types": {
+        "recall": 0.2794,
+        "ci95": [
+          0.2486,
+          0.3111
+        ],
+        "n": 705
+      },
+      "document_leak_rate": {
+        "value": 0.8933,
+        "ci95": [
+          0.8533,
+          0.9234
+        ],
+        "n_texts": 300
+      },
+      "over_masking": {
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "per_type": {
+        "ACCOUNT_NO": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 60,
+          "low_n": false
+        },
+        "ADDRESS": {
+          "recall": 0.3333,
+          "ci95": [
+            0.1956,
+            0.4681
+          ],
+          "n": 45,
+          "low_n": true
+        },
+        "CARD": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 15,
+          "low_n": true
+        },
+        "CUSTOM": {
+          "recall": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 30,
+          "low_n": true
+        },
+        "EMAIL": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 75,
+          "low_n": false
+        },
+        "NAME": {
+          "recall": 0.0952,
+          "ci95": [
+            0.0635,
+            0.1323
+          ],
+          "n": 315,
+          "low_n": false
+        },
+        "PHONE_INTL": {
+          "recall": 0.0222,
+          "ci95": [
+            0.0,
+            0.0562
+          ],
+          "n": 90,
+          "low_n": false
+        },
+        "ROUTING_NO": {
+          "recall": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 15,
+          "low_n": true
+        },
+        "SORT_CODE": {
+          "recall": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 15,
+          "low_n": true
+        },
+        "SSN": {
+          "recall": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 30,
+          "low_n": true
+        },
+        "UK_NINO": {
+          "recall": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 15,
+          "low_n": true
+        }
+      },
+      "ms_per_text": 0.2
+    },
+    "POC C (rules + NER model)": {
+      "all_types": {
+        "recall": 0.8355,
+        "ci95": [
+          0.8119,
+          0.8595
+        ],
+        "n": 705
+      },
+      "document_leak_rate": {
+        "value": 0.3433,
+        "ci95": [
+          0.2867,
+          0.3933
+        ],
+        "n_texts": 300
+      },
+      "over_masking": {
+        "value": 0.0003,
+        "ci95": [
+          0.0,
+          0.001
+        ]
+      },
+      "per_type": {
+        "ACCOUNT_NO": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 60,
+          "low_n": false
+        },
+        "ADDRESS": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 45,
+          "low_n": true
+        },
+        "CARD": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 15,
+          "low_n": true
+        },
+        "CUSTOM": {
+          "recall": 0.0667,
+          "ci95": [
+            0.0,
+            0.1667
+          ],
+          "n": 30,
+          "low_n": true
+        },
+        "EMAIL": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 75,
+          "low_n": false
+        },
+        "NAME": {
+          "recall": 0.9111,
+          "ci95": [
+            0.8823,
+            0.94
+          ],
+          "n": 315,
+          "low_n": false
+        },
+        "PHONE_INTL": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 90,
+          "low_n": false
+        },
+        "ROUTING_NO": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 15,
+          "low_n": true
+        },
+        "SORT_CODE": {
+          "recall": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 15,
+          "low_n": true
+        },
+        "SSN": {
+          "recall": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 30,
+          "low_n": true
+        },
+        "UK_NINO": {
+          "recall": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 15,
+          "low_n": true
+        }
+      },
+      "ms_per_text": 485.0
+    },
+    "MVP (rules + global formats + private terms, no model)": {
+      "all_types": {
+        "recall": 0.5745,
+        "ci95": [
+          0.5442,
+          0.6032
+        ],
+        "n": 705
+      },
+      "document_leak_rate": {
+        "value": 0.8,
+        "ci95": [
+          0.75,
+          0.8467
+        ],
+        "n_texts": 300
+      },
+      "over_masking": {
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "per_type": {
+        "ACCOUNT_NO": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 60,
+          "low_n": false
+        },
+        "ADDRESS": {
+          "recall": 0.6667,
+          "ci95": [
+            0.5152,
+            0.7917
+          ],
+          "n": 45,
+          "low_n": true
+        },
+        "CARD": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 15,
+          "low_n": true
+        },
+        "CUSTOM": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 30,
+          "low_n": true
+        },
+        "EMAIL": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 75,
+          "low_n": false
+        },
+        "NAME": {
+          "recall": 0.0952,
+          "ci95": [
+            0.0635,
+            0.1323
+          ],
+          "n": 315,
+          "low_n": false
+        },
+        "PHONE_INTL": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 90,
+          "low_n": false
+        },
+        "ROUTING_NO": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 15,
+          "low_n": true
+        },
+        "SORT_CODE": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 15,
+          "low_n": true
+        },
+        "SSN": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 30,
+          "low_n": true
+        },
+        "UK_NINO": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 15,
+          "low_n": true
+        }
+      },
+      "ms_per_text": 0.9
+    },
+    "MVP (full: + NER model)": {
+      "all_types": {
+        "recall": 0.9603,
+        "ci95": [
+          0.9459,
+          0.9737
+        ],
+        "n": 705
+      },
+      "document_leak_rate": {
+        "value": 0.0933,
+        "ci95": [
+          0.06,
+          0.1267
+        ],
+        "n_texts": 300
+      },
+      "over_masking": {
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "per_type": {
+        "ACCOUNT_NO": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 60,
+          "low_n": false
+        },
+        "ADDRESS": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 45,
+          "low_n": true
+        },
+        "CARD": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 15,
+          "low_n": true
+        },
+        "CUSTOM": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 30,
+          "low_n": true
+        },
+        "EMAIL": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 75,
+          "low_n": false
+        },
+        "NAME": {
+          "recall": 0.9111,
+          "ci95": [
+            0.8823,
+            0.94
+          ],
+          "n": 315,
+          "low_n": false
+        },
+        "PHONE_INTL": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 90,
+          "low_n": false
+        },
+        "ROUTING_NO": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 15,
+          "low_n": true
+        },
+        "SORT_CODE": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 15,
+          "low_n": true
+        },
+        "SSN": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 30,
+          "low_n": true
+        },
+        "UK_NINO": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 15,
+          "low_n": true
+        }
+      },
+      "ms_per_text": 643.8
+    }
+  },
+  "missed_examples_mvp_full": {
+    "NAME": [
+      {
+        "type": "NAME",
+        "context": "tly the best service I've had in years. <<missed>> at the counter was patient and helpful."
+      },
+      {
+        "type": "NAME",
+        "context": "l is kwame.lindqvist@example.com. Best, <<missed>>"
+      },
+      {
+        "type": "NAME",
+        "context": "tly the best service I've had in years. <<missed>> at the counter was patient and helpful."
+      }
+    ]
+  }
+}

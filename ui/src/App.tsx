@@ -5,18 +5,20 @@ import { Icon, type IconName } from "./components/Icon";
 import { About } from "./pages/About";
 import { Analyse } from "./pages/Analyse";
 import { Batch } from "./pages/Batch";
+import { Evals } from "./pages/Evals";
 import { Terms } from "./pages/Terms";
 import { Live } from "./pages/Live";
 import { Results } from "./pages/Results";
 import { Review } from "./pages/Review";
 import type { DemoInfo } from "./types";
 
-export type Tab = "analyse" | "batch" | "terms" | "live" | "review" | "results" | "about";
+export type Tab = "analyse" | "batch" | "terms" | "evals" | "live" | "review" | "results" | "about";
 
 const TABS: { id: Tab; label: string; hint: string; icon: IconName; group: "product" | "poc" }[] = [
   { id: "analyse", label: "Analyse", hint: "Text or a file", icon: "shieldCheck", group: "product" },
   { id: "batch", label: "Many at once", hint: "Reviews, complaints", icon: "list", group: "product" },
   { id: "terms", label: "Private terms", hint: "Your own words", icon: "tag", group: "product" },
+  { id: "evals", label: "How well it works", hint: "Measured results", icon: "chart", group: "product" },
   { id: "live", label: "Redact", hint: "Run a letter", icon: "shield", group: "poc" },
   { id: "review", label: "Review", hint: "Held letters", icon: "inbox", group: "poc" },
   { id: "results", label: "Results", hint: "What we found", icon: "chart", group: "poc" },
@@ -146,6 +148,7 @@ export default function App() {
           {ready && tab === "analyse" && <Analyse aiLabel={llmOk ? llmName : "The offline stand-in"} />}
           {ready && tab === "batch" && <Batch />}
           {ready && tab === "terms" && <Terms canEdit={canEdit} />}
+          {ready && tab === "evals" && <Evals />}
           {ready && tab === "live" && <Live info={info} onOpenReview={() => go("review")} onChanged={refreshInfo} preset={preset} onPresetUsed={() => setPreset(null)} />}
           {ready && tab === "review" && <Review onChanged={refreshInfo} onTryLive={() => {
                 setPreset("held");

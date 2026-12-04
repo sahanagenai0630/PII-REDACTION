@@ -26,6 +26,7 @@ the full reports.
 
 ## Contents
 
+0. [After the demo: the MVP workspace](#after-the-demo-the-mvp-workspace)
 1. [Status at a glance](#status-at-a-glance)
 2. [Results](#results)
 3. [How it works](#how-it-works)
@@ -40,6 +41,46 @@ the full reports.
 12. [Repository layout](#repository-layout)
 13. [Limitations and known issues](#limitations-and-known-issues)
 14. [Team and further documents](#team-and-further-documents)
+
+---
+
+## After the demo: the MVP workspace
+
+After the POC demo, the feedback was: any kind of content, not only bank letters; sentiment analysis;
+PDF, Word and Excel files and long documents; a company's own private terms; examples from outside India;
+and a clear trust story (checks, grounding, guardrails, confidence, evals). The MVP adds this as a new
+layer (`mvp/`, API under `/v2`, the **Workspace** pages in the UI). The POC systems, the sealed test split
+and the frozen pass marks are unchanged.
+
+| Feedback | What was built |
+|---|---|
+| Any content | One **Analyse** page for any text: reviews, complaints, emails, chats, notes |
+| Sentiment | Mood, aspects and signals (refund, may leave, legal threat…), each with a quote from the text. Judgements whose quote is not in the text are dropped. A keyword method runs alongside as a second opinion |
+| Files and long documents | PDF, Word, Excel, CSV and text, masked page by page with the same placeholders across pages |
+| Private terms | Exact words, patterns (e.g. `EMP-######`) and "words like" descriptions, kept on the server |
+| Global examples | US SSN and routing numbers, UK National Insurance numbers and sort codes, US and UK phones |
+| Trust framework | A plain checklist on every answer: what was looked for, the final outbound check, answer checks (made-up placeholders or ID numbers are removed), confidence and what was held |
+| Many at once | Upload a CSV of reviews: quick keyword mode or AI mode, results as CSV |
+| Evals | `python -m eval.mvp_eval fast`, shown on the **How well it works** page |
+| Browser extension | A prototype in `extension/`: hide details in selected text, paste the answer back, restore |
+
+**Measured (synthetic texts written by us; read as an upper bound):**
+
+| Measure | Simpler comparator | MVP |
+|---|---:|---:|
+| Personal details hidden (705 details, 300 texts) | POC rules 27.9%, POC hybrid 83.6% | **96.0%** (CI 94.6–97.4) |
+| Texts with something left visible | POC hybrid 34.3% | **9.3%** (all of them names) |
+| Planted values stopped by the final outbound check | | **10 of 10** |
+| Long documents: details hidden at 1, 15, 30, 60 pages | | **all**, about 1.5 s a page |
+| Mood right (40 texts, local Qwen3.5 2B) | keyword method 65.0% | **90.0%** |
+| Same mood with and without masking | | 92.5% |
+| Signals caught (refund, may leave…) | keyword method **76.5%** | AI 41.2% (so keywords stay on) |
+
+Names are the weakest kind of detail (91.1%). Every number is in `docs/results/mvp/`.
+
+Full write-up: [docs/mvp_document.md](docs/mvp_document.md). Extension: [extension/README.md](extension/README.md).
+The new ID types need the leads' agreement before they become part of the shared contract (decision D14,
+proposed).
 
 ---
 

@@ -25,6 +25,10 @@ redistribution or commercial use. Versions are pinned in `uv.lock`.
 | sentencepiece | Apache-2.0 |
 | protobuf | BSD-3-Clause |
 | FastAPI | MIT |
+| pypdf (MVP: PDF text) | BSD-3-Clause |
+| python-docx (MVP: Word in and out) | MIT |
+| openpyxl (MVP: Excel) | MIT |
+| python-multipart (MVP: file upload) | Apache-2.0 |
 | Starlette | BSD-3-Clause |
 | uvicorn | BSD-3-Clause |
 | Pydantic | MIT |
