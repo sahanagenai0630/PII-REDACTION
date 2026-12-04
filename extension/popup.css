@@ -1,0 +1,103 @@
+body {
+  width: 380px;
+  margin: 0;
+  padding: 14px;
+  font: 13px/1.45 "Google Sans", system-ui, sans-serif;
+  color: #2b2828;
+  background: #f7faff;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+header strong {
+  color: #0b1b29;
+  font-size: 15px;
+}
+
+.status {
+  font-size: 12px;
+  color: #605c5c;
+}
+
+.status.ok {
+  color: #059669;
+}
+
+.status.bad {
+  color: #b91c1c;
+}
+
+section {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+label {
+  font-weight: 600;
+}
+
+textarea,
+input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #c7daff;
+  border-radius: 8px;
+  padding: 8px;
+  font: inherit;
+  background: #fff;
+}
+
+#masked {
+  background: #eef3fe;
+}
+
+button {
+  justify-self: start;
+  border: 1px solid #c7daff;
+  background: #fff;
+  color: #1f5bf0;
+  border-radius: 8px;
+  padding: 7px 14px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button.primary {
+  background: #1f5bf0;
+  border-color: #1f5bf0;
+  color: #fff;
+}
+
+button:disabled {
+  opacity: 0.6;
+}
+
+.muted {
+  color: #605c5c;
+  font-weight: 400;
+  font-size: 12px;
+}
+
+.error {
+  color: #b91c1c;
+  margin: 0 0 10px;
+}
+
+details {
+  border-top: 1px solid #e2e8f0;
+  padding-top: 8px;
+  display: grid;
+  gap: 6px;
+}
+
+details summary {
+  cursor: pointer;
+  color: #605c5c;
+}

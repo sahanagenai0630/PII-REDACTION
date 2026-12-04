@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <strong>Privacy Gateway</strong>
+      <span id="status" class="status">checking…</span>
+    </header>
+
+    <section id="step1">
+      <label for="input">1. Your text</label>
+      <textarea id="input" rows="6" placeholder="Paste or right-click selected text…"></textarea>
+      <button id="mask" class="primary">Hide personal details</button>
+    </section>
+
+    <section id="step2" hidden>
+      <label>2. Safe to paste into any AI <span id="found" class="muted"></span></label>
+      <textarea id="masked" rows="6" readonly></textarea>
+      <button id="copy">Copy</button>
+    </section>
+
+    <section id="step3" hidden>
+      <label for="reply">3. Paste the AI's answer to put the details back</label>
+      <textarea id="reply" rows="5"></textarea>
+      <button id="restore">Put details back</button>
+      <textarea id="restored" rows="5" readonly hidden></textarea>
+      <p id="flags" class="muted"></p>
+    </section>
+
+    <p id="error" class="error" hidden></p>
+
+    <details>
+      <summary>Settings</summary>
+      <label for="gateway">Gateway address</label>
+      <input id="gateway" placeholder="http://localhost:8000" />
+      <label for="key">Access key (needed to put details back)</label>
+      <input id="key" type="password" autocomplete="off" />
+      <button id="save">Save</button>
+      <p class="muted">Your text goes only to this address: your company's gateway. Nothing is sent anywhere else.</p>
+    </details>
+    <script src="popup.js"></script>
+  </body>
+</html>
