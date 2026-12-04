@@ -27,6 +27,11 @@ const PATHS = {
   marker: "M15 5l4 4 M4 20l4-1 11-11-4-4L4 15z",
   send: "M22 2L11 13 M22 2l-7 20-4-9-9-4z",
   info: "M12 21a9 9 0 100-18 9 9 0 000 18z M12 11v5 M12 8h.01",
+  file: "M14 3H6a1 1 0 00-1 1v16a1 1 0 001 1h12a1 1 0 001-1V8z M14 3v5h5 M8 13h8 M8 17h6",
+  upload: "M12 16V4 M7 9l5-5 5 5 M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3",
+  download: "M12 4v12 M7 11l5 5 5-5 M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3",
+  smile: "M12 21a9 9 0 100-18 9 9 0 000 18z M8.5 14a4.5 4.5 0 007 0 M9 9.5h.01 M15 9.5h.01",
+  list: "M9 6h11 M9 12h11 M9 18h11 M4 6h.01 M4 12h.01 M4 18h.01",
 } as const;
 
 export type IconName = keyof typeof PATHS;

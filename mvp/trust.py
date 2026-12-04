@@ -12,12 +12,12 @@ from typing import Any, Literal
 Status = Literal["pass", "warn", "fail", "skip"]
 
 LAYER_NAMES = {
-    "rules": "check-digit and cue rules",
-    "model": "AI detection model",
-    "local_check": "local AI double-check",
-    "global_rules": "US and UK formats, partial numbers",
-    "custom_terms": "your custom terms",
-    "custom_model": "your term descriptions (AI model)",
+    "rules": "ID number checks",
+    "model": "name and address finder",
+    "local_check": "second look on this machine",
+    "global_rules": "US and UK numbers, partial numbers",
+    "custom_terms": "your private terms",
+    "custom_model": "words like your private terms",
 }
 
 

@@ -55,6 +55,12 @@ US_STREET_RE = re.compile(
     r"(?:,\s*[A-Z][a-z]+(?:\s[A-Z][a-z]+)?)?"
     r"(?:,\s*(?:[A-Z]{2}\s+\d{5}(?:-\d{4})?|[A-Z]{1,2}\d[A-Z\d]?\s?\d[A-Z]{2}))?"
 )
+# a name alone on the line after a sign-off ("Best," then "Sofia"): the model often misses a lone first name
+SIGNOFF_RE = re.compile(
+    r"(?im)^[ \t]*(?:best(?: wishes| regards)?|kind regards|regards|warm regards|thanks|thank you|many thanks|"
+    r"cheers|sincerely|yours (?:sincerely|faithfully|truly)|with thanks)[ \t]*[,.!-]?[ \t]*\r?\n[ \t]*"
+    r"([A-Z][a-z'\-]+(?:[ \t]+[A-Z][a-z'\-]+){0,2})[ \t]*$"
+)
 UK_POSTCODE_RE = re.compile(r"(?<![A-Za-z0-9])[A-Z]{1,2}\d[A-Z\d]?\s\d[A-Z]{2}(?![A-Za-z0-9])")
 
 # ---------------------------------------------------------------- partial numbers, more phrasings
@@ -151,6 +157,9 @@ def global_rules(text: str) -> list[MvpSpan]:
             e -= 1
         if e - s >= 8:
             out.append(MvpSpan(s, e, "ADDRESS", 0.8, "rule", "global_rules", None))
+    for m in SIGNOFF_RE.finditer(text):
+        if m.group(1).lower() not in NOT_NAMES:
+            out.append(MvpSpan(m.start(1), m.end(1), "NAME", 0.8, "rule", "global_rules", None))
     for m in UK_POSTCODE_RE.finditer(text):
         out.append(MvpSpan(m.start(), m.end(), "ADDRESS", 0.75, "rule", "global_rules", None))
     for rx in PARTIAL_RES:

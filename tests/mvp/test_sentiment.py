@@ -85,3 +85,10 @@ def test_schema_lists_the_same_labels_as_the_model() -> None:
     props = sentiment.SCHEMA["properties"]
     assert set(props["signals"]["items"]["enum"]) == set(sentiment.SIGNALS)
     assert set(props["aspects"]["items"]["properties"]["aspect"]["enum"]) == set(sentiment.ASPECTS)
+
+
+def test_signal_cues_match_whole_words_only() -> None:
+    sig = sentiment.baseline("Thank you, the issue is resolved. Staff showed great courtesy, against all odds.").signals
+    assert "legal_threat" not in sig and "repeat_issue" not in sig
+    assert "legal_threat" in sentiment.baseline("I will sue you in court.").signals
+    assert "escalation_threat" not in sentiment.baseline("My relationship manager approved it.").signals

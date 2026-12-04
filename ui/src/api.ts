@@ -1,4 +1,12 @@
 import type {
+  V2Analysis,
+  V2Document,
+  V2Info,
+  V2Job,
+  V2Held,
+  V2Terms,
+  V2Task,
+  V2Sample,
   ApiError,
   AuditRow,
   DemoInfo,
@@ -38,7 +46,7 @@ export class GatewayError extends Error {
 
 async function call<T>(path: string, init: RequestInit = {}, timeoutMs = 15_000): Promise<T> {
   const headers = new Headers(init.headers);
-  if (init.body) headers.set("Content-Type", "application/json");
+  if (typeof init.body === "string") headers.set("Content-Type", "application/json"); // FormData sets its own
   if (officerKey) headers.set("X-API-Key", officerKey);
   let res: Response;
   try {
@@ -80,3 +88,56 @@ export const api = {
   review: (requestId: string, body: Record<string, unknown>) =>
     call<ReviewOutcome>(`/review/${requestId}`, { method: "POST", body: JSON.stringify(body) }, 300_000),
 };
+
+/* ---------------------------------------------------------------- MVP (/v2) */
+const json = (body: unknown) => ({ method: "POST", body: JSON.stringify(body) });
+const AI_WAIT = 600_000; // a local AI on a laptop CPU can take minutes on a long document
+
+export const v2 = {
+  info: () => call<V2Info>("/v2/info", {}, 20_000),
+  samples: () => call<V2Sample[]>("/v2/samples"),
+  analyse: (text: string, task: V2Task, question?: string, fast = false) =>
+    call<V2Analysis>("/v2/analyse", json({ text, task, question: question || undefined, fast }), AI_WAIT),
+  held: () => call<V2Held[]>("/v2/held"),
+  release: (id: string, approve: boolean) => call<V2Analysis>(`/v2/held/${id}`, json({ approve }), AI_WAIT),
+  upload: (file: File) => {
+    const fd = new FormData();
+    fd.append("file", file);
+    return call<V2Document>("/v2/documents", { method: "POST", body: fd }, AI_WAIT);
+  },
+  askDoc: (id: string, task: V2Task, question?: string) =>
+    call<V2Analysis>(`/v2/documents/${id}/ask`, json({ task, question: question || undefined }), AI_WAIT),
+  batch: (file: File, mode: "fast" | "ai") => {
+    const fd = new FormData();
+    fd.append("file", file);
+    fd.append("mode", mode);
+    return call<V2Job>("/v2/batch", { method: "POST", body: fd }, 120_000);
+  },
+  job: (id: string) => call<V2Job>(`/v2/batch/${id}`),
+  cancel: (id: string) => call<unknown>(`/v2/batch/${id}/cancel`, { method: "POST" }),
+  terms: () => call<V2Terms>("/v2/terms"),
+  saveCategory: (c: { name: string; description?: string; terms: string[]; patterns: string[]; enabled: boolean }) =>
+    call<V2Terms>("/v2/terms/category", json(c)),
+  deleteCategory: (name: string) => call<V2Terms>(`/v2/terms/${encodeURIComponent(name)}`, { method: "DELETE" }),
+  uploadTerms: (file: File) => {
+    const fd = new FormData();
+    fd.append("file", file);
+    return call<V2Terms & { added: number }>("/v2/terms/upload", { method: "POST", body: fd });
+  },
+  testTerms: (text: string) => call<{ hits: Record<string, number> }>("/v2/terms/test", json({ text })),
+  evals: () => call<Record<string, unknown>>("/v2/evals"),
+};
+
+/** Downloads go through fetch so the access key is sent; the browser then saves the file. */
+export async function download(path: string, filename: string): Promise<void> {
+  const headers = new Headers();
+  if (officerKey) headers.set("X-API-Key", officerKey);
+  const res = await fetch(`${BASE}${path}`, { headers });
+  if (!res.ok) throw new GatewayError(res.status, "download_failed", "the file could not be downloaded");
+  const url = URL.createObjectURL(await res.blob());
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+}

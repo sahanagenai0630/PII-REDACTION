@@ -207,7 +207,7 @@ class MvpService:
             f"{len(text):,} characters in {max(1, text.count(chr(10)) + 1):,} lines, start to end"
             + (", plus your question" if question else ""),
         )
-        report.add("layers", "Detection layers run", "pass", layers_text(det.layer_counts))
+        report.add("layers", "What looked for personal details", "pass", layers_text(det.layer_counts))
 
         # 3. mask, one numbering for content and question
         scope = Scope()
@@ -228,15 +228,15 @@ class MvpService:
         report.confidence = conf
         report.add(
             "confidence",
-            "Confidence of every detection",
+            "How sure the checks are",
             "warn" if conf["uncertain"] else "pass",
             (
-                f"{conf['uncertain']} detection(s) in the unsure band ({HOLD_LOW:.2f}-{HOLD_HIGH:.2f}): hidden, "
-                "and the request waits for a person"
+                f"{conf['uncertain']} item(s) we are not sure about: hidden anyway, and a person checks before "
+                "anything is sent"
                 if conf["uncertain"]
-                else f"{conf['detections']} found; AI-model confidence lowest {conf['model_min']}, average {conf['model_avg']}"
+                else f"{conf['detections']} found; least sure {_pct(conf['model_min'])}, on average {_pct(conf['model_avg'])}"
                 if conf["from_model"]
-                else f"{conf['detections']} found, all by rules"
+                else f"{conf['detections']} found, all by exact number and format checks"
             ),
         )
 
@@ -331,7 +331,7 @@ class MvpService:
             report.add("egress", "Final check before sending", "fail", "Still visible: " + ", ".join(b.reasons))
             safe_log("mvp_egress_blocked", request_id=uuid.UUID(request_id), n_spans=len(b.reasons))
             return self._finish(base, report, "blocked", t0, timings)
-        report.add("egress", "Final check before sending", "pass", "No ID or client term in the outgoing text")
+        report.add("egress", "Final check before sending", "pass", "No ID numbers or private terms in what goes out")
 
         # 6. AI call
         ta = time.perf_counter()
@@ -339,12 +339,12 @@ class MvpService:
             reply, used = self._call(task, prompt, masked_content, provider)
         except Exception as e:  # the AI did not answer: report it, never retry with other text
             report.verdict, report.headline = "not_sent", "The AI did not answer. Nothing else was tried."
-            report.add("ai", "AI answered", "fail", type(e).__name__)
+            report.add("ai", "AI answered", "fail", _ai_error(e))
             safe_log("mvp_llm_error", request_id=uuid.UUID(request_id), code=type(e).__name__.lower())
             return self._finish(base, report, "error", t0, timings)
         timings["ai_ms"] = round((time.perf_counter() - ta) * 1000, 1)
         where = "outside the network" if used.startswith("gemini") else "on this machine"
-        report.add("ai", "Sent to the AI: placeholders only", "pass", f"{used} ({where})")
+        report.add("ai", "Sent to the AI: placeholders only", "pass", f"{_ai_name(used)} ({where})")
         base["provider"] = used
 
         # 7. answer checks
@@ -416,7 +416,7 @@ class MvpService:
             "pass",
             f"{masked['chars']:,} characters across {len(masked['pages'])} page(s), start to end",
         )
-        report.add("layers", "Detection layers run", "pass", layers_text(masked["layers"]))
+        report.add("layers", "What looked for personal details", "pass", layers_text(masked["layers"]))
         risky = sorted({k for pg in masked["pages"] for k in leftover_scan(pg["masked_text"])})
         report.add(
             "leftover",
@@ -558,21 +558,21 @@ class MvpService:
                 "format",
                 "Answer in the agreed format",
                 "fail",
-                "Not valid after one retry: shown as unknown, never guessed",
+                "Not usable after one retry: shown as unknown, never guessed",
             )
             return reply, {"overall": "unknown", "aspects": [], "signals": [], "dropped": 0, "second_opinion": None}
         report.add(
             "format",
             "Answer in the agreed format",
             "pass",
-            "Valid on the second try" if retried else "Valid JSON, allowed labels only",
+            "Correct on the second try" if retried else "The answer used only the allowed labels",
         )
         kept, dropped = sentiment.check_grounding(parsed, masked)
         report.add(
             "grounding",
             "Every judgement backed by a quote from the text",
             "warn" if dropped else "pass",
-            f"{len(dropped)} judgement(s) quoted words that are not in the text: dropped (hallucination control)"
+            f"{len(dropped)} judgement(s) quoted words that are not in the text, so they were removed"
             if dropped
             else f"All {len(kept.aspects)} judgement(s) quote the text",
         )
@@ -582,9 +582,9 @@ class MvpService:
             "second_opinion",
             "Second opinion agrees",
             "warn" if clash else "pass",
-            f"The word-list check says {second.overall}, the AI says {kept.overall}: worth a human look"
+            f"A simple keyword check says {second.overall}, the AI says {kept.overall}: worth a look"
             if clash
-            else f"Word-list check: {second.overall}; AI: {kept.overall}",
+            else f"Keyword check: {second.overall}; AI: {kept.overall}",
         )
         out = kept.model_dump()
         out.update(
@@ -627,6 +627,31 @@ class MvpService:
             ms=timings["total_ms"],
         )
         return base
+
+
+def _pct(x: float | None) -> str:
+    return "-" if x is None else f"{round(x * 100)}%"
+
+
+def _ai_error(e: Exception) -> str:
+    """Why the AI did not answer, in plain words (the exception name goes to the log only)."""
+    name = type(e).__name__.lower()
+    if "timeout" in name:
+        return "It took too long to answer, so the request was stopped"
+    if "connect" in name:
+        return "The AI could not be reached"
+    if "syntheticonly" in name:
+        return "The outside AI is only allowed with synthetic data"
+    return "The AI returned an error"
+
+
+def _ai_name(used: str) -> str:
+    """The AI in plain words for the checklist; the exact model stays in the "provider" field."""
+    if used.startswith("stub"):
+        return "Offline answer, no AI running"
+    if used.startswith("gemini"):
+        return "Gemini"
+    return "Local AI"
 
 
 def new_id() -> str:

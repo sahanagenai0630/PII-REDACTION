@@ -2,6 +2,7 @@
 
     GET    /v2/info                    tasks, limits, which AI is live, custom-terms version
     GET    /v2/samples                 synthetic global samples (reviews, complaints, emails, a statement)
+    GET    /v2/samples/reviews.csv     40 synthetic reviews to try the batch screen
     POST   /v2/analyse                 any content + a task: sentiment | ask | draft_email | summarise |
                                        classify_intent | redact_only. Returns masking, answer, trust report
     GET    /v2/held                    held requests waiting for a person            (restore role)
@@ -47,6 +48,7 @@ from mvp.terms import TermsError, TermStore, parse_terms_table
 
 ROOT = Path(__file__).resolve().parent.parent
 SAMPLES = ROOT / "app" / "static" / "mvp_samples.json"
+SAMPLE_REVIEWS = ROOT / "data" / "mvp" / "sample_reviews.csv"
 EVALS = ROOT / "docs" / "results" / "mvp"
 MAX_TEXT = 50_000
 
@@ -147,6 +149,13 @@ def build_mvp_router(
         return json.loads(SAMPLES.read_text(encoding="utf-8")) if SAMPLES.exists() else []
 
     # ------------------------------------------------------------------ analyse
+    @router.get("/samples/reviews.csv")
+    async def sample_reviews() -> Response:
+        """40 synthetic reviews for trying the batch screen (scripts/make_mvp_samples.py)."""
+        if not SAMPLE_REVIEWS.exists():
+            raise ApiError(404, "not_found", "sample file not generated")
+        return Response(SAMPLE_REVIEWS.read_bytes(), media_type="text/csv; charset=utf-8")
+
     @router.post("/analyse")
     async def analyse(req: AnalyseRequest, c: CallerDep) -> dict[str, Any]:
         provider = "stub" if (req.fast and req.task is MvpTask.SENTIMENT) else None

@@ -6,7 +6,9 @@ export type EntityType =
   | "IBAN" | "DE_TAXID" | "FR_NIR" | "ES_DNI" | "PHONE_EU"
   | "CARD" | "EMAIL" | "ACCOUNT_NO" | "POLICY_NO" | "CLAIM_NO"
   | "GSTIN" | "VOTER_ID" | "PASSPORT_IN" | "DL_IN" | "VAT_ID"
-  | "ORG" | "LOCATION";
+  | "ORG" | "LOCATION"
+  // MVP: global formats and the client's private terms (outside the POC's frozen scoring)
+  | "SSN" | "ROUTING_NO" | "UK_NINO" | "SORT_CODE" | "PHONE_INTL" | "CUSTOM";
 
 export type Source = "rule" | "model" | "llm" | "gold";
 export type Lang = "en" | "hi" | "hi-Latn" | "de" | "fr" | "es";
@@ -232,4 +234,161 @@ export interface ResultsPayload {
   roundtrip?: RoundtripStudy;
   speed?: SpeedInfo;
   robustness?: RobustRow[];
+}
+
+/* ---------------------------------------------------------------- MVP (/v2) */
+export type V2Task = "sentiment" | "ask" | "draft_email" | "summarise" | "classify_intent" | "redact_only";
+export type CheckStatus = "pass" | "warn" | "fail" | "skip";
+
+export interface TrustCheck {
+  id: string;
+  label: string;
+  status: CheckStatus;
+  detail: string;
+}
+
+export interface TrustReport {
+  verdict: "sent" | "held" | "blocked" | "not_sent";
+  headline: string;
+  checks: TrustCheck[];
+  counts: Record<CheckStatus, number>;
+  layers: Record<string, number>;
+}
+
+export interface V2Span extends RedactedSpan {
+  category: string | null;
+  layer: string;
+}
+
+export interface Aspect {
+  aspect: string;
+  sentiment: "positive" | "neutral" | "negative";
+  evidence: string;
+}
+
+export interface SentimentView {
+  overall: "positive" | "neutral" | "negative" | "mixed" | "unknown";
+  confidence?: number;
+  aspects: Aspect[];
+  urgency?: "low" | "medium" | "high";
+  signals: string[];
+  summary?: string;
+  dropped: number;
+  second_opinion: string | null;
+  needs_review?: boolean;
+}
+
+export interface V2Analysis {
+  request_id: string;
+  status: "done" | "held" | "blocked" | "masked" | "error" | "rejected";
+  task: V2Task;
+  masked_text?: string;
+  masked_question?: string | null;
+  spans?: V2Span[];
+  ai_reply?: string;
+  restored_reply?: string;
+  result?: SentimentView | null;
+  restored_result?: { summary: string; aspects: Aspect[] };
+  flags?: { invented: string[]; ambiguous: string[]; made_up: string[] };
+  provider?: string;
+  pages_used?: string[];
+  hold_reasons?: string[];
+  leftovers?: string[];
+  trust: TrustReport;
+  timings: { total_ms: number; detect_ms?: number; ai_ms?: number };
+}
+
+export interface V2Page {
+  label: string;
+  chars: number;
+  found: number;
+  text: string;
+  masked_text: string;
+  spans: V2Span[];
+}
+
+export interface V2Document {
+  request_id: string;
+  name: string;
+  kind: string;
+  pages: V2Page[];
+  types: Record<string, number>;
+  timings: { total_ms: number; ms_per_page: number };
+  trust: TrustReport;
+  leftovers: string[];
+}
+
+export interface V2Held {
+  request_id: string;
+  task: V2Task;
+  created: number;
+  masked_text: string;
+  hold_reasons: string[];
+  leftovers: string[];
+}
+
+export interface V2Row {
+  row: number;
+  status: string;
+  masked_text?: string;
+  found: number;
+  overall?: string;
+  urgency?: string;
+  signals: string[];
+  summary?: string;
+  needs_review: boolean;
+}
+
+export interface V2Job {
+  id: string;
+  status: "queued" | "running" | "done" | "cancelled";
+  done: number;
+  total: number;
+  mode: "fast" | "ai";
+  rows?: V2Row[];
+  summary: {
+    rows: number;
+    analysed: number;
+    held: number;
+    blocked: number;
+    errors: number;
+    overall: Record<string, number>;
+    urgency: Record<string, number>;
+    signals: Record<string, number>;
+    top_negative_topics: [string, number][];
+    top_positive_topics: [string, number][];
+    personal_data_found: Record<string, number>;
+    values_masked: number;
+    needs_review: number;
+    urgent_rows: number[];
+    seconds: number;
+  };
+}
+
+export interface V2Category {
+  name: string;
+  description?: string;
+  terms?: string[];
+  patterns?: string[];
+  enabled: boolean;
+}
+
+export interface V2Terms {
+  version: number;
+  categories: V2Category[];
+}
+
+export interface V2Info {
+  tasks: V2Task[];
+  llm: { provider: string; label: string };
+  caller: { name: string; can_restore: boolean };
+  limits: { text_chars: number; batch_rows: number; file_mb: number };
+}
+
+export interface V2Sample {
+  id: string;
+  title: string;
+  task: V2Task;
+  question?: string;
+  text: string;
 }

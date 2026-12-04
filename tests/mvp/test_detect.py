@@ -81,3 +81,10 @@ def test_role_words_alone_are_not_names() -> None:
 
     assert {"staff", "agent", "manager"} <= NOT_NAMES
     assert "rebecca" not in NOT_NAMES
+
+
+def test_name_after_sign_off_is_masked() -> None:
+    text = "Please update my address.\nBest,\nSofia\n"
+    f = _found(text)
+    assert f.get("NAME") == ["Sofia"]
+    assert "NAME" not in _found("Thanks,\nTeam")  # a role word is not a name

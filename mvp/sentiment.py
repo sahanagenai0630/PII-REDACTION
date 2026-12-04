@@ -277,22 +277,29 @@ URGENT = re.compile(
     r"(?:now|today) or (?:i|we)|i(?:'ll| will) (?:leave|go elsewhere|switch|close)|take my (?:business|money)",
     re.I,
 )
-SIGNAL_CUES: dict[str, re.Pattern[str]] = {
-    "refund_request": re.compile(r"refund|money back|reimburse", re.I),
+SIGNAL_CUES: dict[str, re.Pattern[str]] = {  # whole words only: "sue" must not match "issue"
+    "refund_request": re.compile(r"\b(?:refund|money back|reimburse)", re.I),
     "churn_risk": re.compile(
-        r"close my account|cancel my|switch(?:ing)? to|never (?:again|use|shop)|take my (?:business|money)|"
+        r"\b(?:close my account|cancel my|switch(?:ing)? to|never (?:again|use|shop)|take my (?:business|money)|"
         r"i(?:'ll| will| am going to|'m going to) (?:leave|go elsewhere|move|switch)|go(?:ing)? elsewhere|"
-        r"find another (?:bank|insurer|provider|company)",
+        r"find another (?:bank|insurer|provider|company))\b",
         re.I,
     ),
-    "escalation_threat": re.compile(r"ombudsman|regulator|escalate|social media|manager|report you", re.I),
-    "legal_threat": re.compile(r"lawyer|legal action|court|sue\b", re.I),
-    "repeat_issue": re.compile(r"again|second time|third time|still not|yet again|keeps? happening", re.I),
-    "fraud_concern": re.compile(r"fraud|scam|unauthori[sz]ed|did not make|didn't make|stolen", re.I),
-    "staff_complaint": re.compile(
-        r"(?:staff|agent|employee|cashier|manager)\b[^.]{0,60}\b(?:rude|unhelpful|ignored|refused|shouted)", re.I
+    "escalation_threat": re.compile(
+        r"\b(?:ombudsman|regulator|escalate|social media|report you|(?:speak|talk) to (?:a|the|your) manager|"
+        r"complain to (?:the|your) manager)\b",
+        re.I,
     ),
-    "praise": re.compile(r"thank you|excellent|great service|well done|recommend", re.I),
+    "legal_threat": re.compile(r"\b(?:lawyer|solicitor|attorney|legal action|court|sue|suing)\b", re.I),
+    "repeat_issue": re.compile(
+        r"\b(?:again|second time|third time|still not|yet again|keeps? happening|still waiting)\b", re.I
+    ),
+    "fraud_concern": re.compile(r"\b(?:fraud|scam|unauthori[sz]ed|did not make|didn't make|stolen)\b", re.I),
+    "staff_complaint": re.compile(
+        r"\b(?:staff|agent|employee|cashier|manager|advisor)\b[^.]{0,60}\b(?:rude|unhelpful|ignored|refused|shouted)",
+        re.I,
+    ),
+    "praise": re.compile(r"\b(?:thank you|excellent|great service|well done|recommend)", re.I),
 }
 
 
