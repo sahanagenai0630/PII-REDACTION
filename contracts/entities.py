@@ -43,12 +43,22 @@ class EntityType(StrEnum):
     # recorded, not masked
     ORG = "ORG"
     LOCATION = "LOCATION"
+    # MVP extension (proposed 4 Dec, decision log): global formats and client-defined terms.
+    # Masked by the MVP detector only (mvp/detect.py); never produced by the sealed POC systems A-D,
+    # and not part of the POC's scored classes, so the frozen G3 results are unchanged.
+    SSN = "SSN"  # US Social Security number
+    ROUTING_NO = "ROUTING_NO"  # US ABA routing number
+    UK_NINO = "UK_NINO"  # UK National Insurance number
+    SORT_CODE = "SORT_CODE"  # UK bank sort code
+    PHONE_INTL = "PHONE_INTL"  # US/Canada (+1) and UK (+44) phone numbers
+    CUSTOM = "CUSTOM"  # a term the client defined (configs/custom_terms.yaml or the admin screen)
 
 
 class EntityClass(StrEnum):
     MUST = "must"
     NICE = "nice"
     NOT_MASKED = "not_masked"
+    EXTENDED = "extended"  # MVP types: masked, but outside the POC's frozen scoring
 
 
 _NICE = {
@@ -59,11 +69,29 @@ _NICE = {
     EntityType.VAT_ID,
 }
 _NOT_MASKED = {EntityType.ORG, EntityType.LOCATION}
-
-ENTITY_CLASS: dict[EntityType, EntityClass] = {
-    t: EntityClass.NICE if t in _NICE else EntityClass.NOT_MASKED if t in _NOT_MASKED else EntityClass.MUST
-    for t in EntityType
+_EXTENDED = {
+    EntityType.SSN,
+    EntityType.ROUTING_NO,
+    EntityType.UK_NINO,
+    EntityType.SORT_CODE,
+    EntityType.PHONE_INTL,
+    EntityType.CUSTOM,
 }
+
+
+def _class(t: EntityType) -> EntityClass:
+    if t in _NICE:
+        return EntityClass.NICE
+    if t in _NOT_MASKED:
+        return EntityClass.NOT_MASKED
+    if t in _EXTENDED:
+        return EntityClass.EXTENDED
+    return EntityClass.MUST
+
+
+ENTITY_CLASS: dict[EntityType, EntityClass] = {t: _class(t) for t in EntityType}
+POC_TYPES: frozenset[EntityType] = frozenset(t for t in EntityType if t not in _EXTENDED)
+"""The entity types of the sealed POC (systems A-D). The local-LLM check's prompt lists only these."""
 
 MUST_MASK: frozenset[EntityType] = frozenset(t for t, c in ENTITY_CLASS.items() if c is EntityClass.MUST)
 MASKED: frozenset[EntityType] = frozenset(t for t, c in ENTITY_CLASS.items() if c is not EntityClass.NOT_MASKED)
@@ -77,6 +105,11 @@ _SHORT_LABELS = {
     EntityType.DE_TAXID: "TAXID",
     EntityType.FR_NIR: "NIR",
     EntityType.ES_DNI: "DNI",
+    EntityType.ROUTING_NO: "ROUTING",
+    EntityType.UK_NINO: "NINO",
+    EntityType.SORT_CODE: "SORTCODE",
+    EntityType.PHONE_INTL: "PHONE",
+    EntityType.CUSTOM: "TERM",
 }
 
 PLACEHOLDER_LABEL: dict[EntityType, str] = {t: _SHORT_LABELS.get(t, t.value) for t in EntityType if t in MASKED}

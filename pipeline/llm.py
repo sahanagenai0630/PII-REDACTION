@@ -208,51 +208,63 @@ def describe(provider: str) -> str:
 _THINK_RE = re.compile(r"<think>.*?</think>\s*", re.S)
 
 
-def _messages(prompt: str) -> list[dict[str, str]]:
-    return [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": prompt}]
+def _messages(prompt: str, system: str | None = None) -> list[dict[str, str]]:
+    return [{"role": "system", "content": system or SYSTEM_PROMPT}, {"role": "user", "content": prompt}]
 
 
-def _ollama(prompt: str) -> tuple[str, str]:
-    resp = httpx.post(
-        f"{OLLAMA_URL}/api/chat",
-        json={
-            "model": OLLAMA_MODEL,
-            "messages": _messages(prompt),
-            "think": False,
-            "stream": False,
-            "keep_alive": "30m",  # keep the model in RAM between demo calls
-            "options": {"temperature": 0.3, "num_predict": MAX_TOKENS},
-        },
-        timeout=LOCAL_LLM_TIMEOUT,
-    )
+def _ollama(
+    prompt: str,
+    system: str | None = None,
+    schema: dict[str, Any] | None = None,
+    max_tokens: int | None = None,
+    temperature: float = 0.3,
+) -> tuple[str, str]:
+    body: dict[str, Any] = {
+        "model": OLLAMA_MODEL,
+        "messages": _messages(prompt, system),
+        "think": False,
+        "stream": False,
+        "keep_alive": "30m",  # keep the model in RAM between demo calls
+        "options": {"temperature": temperature, "num_predict": max_tokens or MAX_TOKENS},
+    }
+    if schema is not None:
+        body["format"] = schema  # Ollama structured output: the reply must match this JSON schema
+        body["options"]["num_ctx"] = 8192
+    resp = httpx.post(f"{OLLAMA_URL}/api/chat", json=body, timeout=LOCAL_LLM_TIMEOUT)
     resp.raise_for_status()
     text = _THINK_RE.sub("", resp.json().get("message", {}).get("content") or "").strip()
     return text, f"ollama:{OLLAMA_MODEL}"
 
 
-def _llamacpp(prompt: str) -> tuple[str, str]:
-    resp = httpx.post(
-        f"{LLAMACPP_URL}/v1/chat/completions",
-        json={
-            "messages": _messages(prompt),
-            "temperature": 0.3,
-            "max_tokens": MAX_TOKENS,
-            "chat_template_kwargs": {"enable_thinking": False},  # Qwen3: answer directly
-        },
-        timeout=LOCAL_LLM_TIMEOUT,
-    )
+def _llamacpp(
+    prompt: str,
+    system: str | None = None,
+    schema: dict[str, Any] | None = None,
+    max_tokens: int | None = None,
+    temperature: float = 0.3,
+) -> tuple[str, str]:
+    body: dict[str, Any] = {
+        "messages": _messages(prompt, system),
+        "temperature": temperature,
+        "max_tokens": max_tokens or MAX_TOKENS,
+        "chat_template_kwargs": {"enable_thinking": False},  # Qwen3: answer directly
+    }
+    if schema is not None:
+        body["response_format"] = {"type": "json_object", "schema": schema}
+    resp = httpx.post(f"{LLAMACPP_URL}/v1/chat/completions", json=body, timeout=LOCAL_LLM_TIMEOUT)
     resp.raise_for_status()
     j = resp.json()
     text = _THINK_RE.sub("", j["choices"][0]["message"].get("content") or "").strip()
     return text, f"llama.cpp:{j.get('model') or 'gguf'}"
 
 
-def _gemini(prompt: str) -> tuple[str, str]:
+def _gemini(prompt: str, system: str | None = None, schema: dict[str, Any] | None = None) -> tuple[str, str]:
     from google import genai
     from google.genai import types
 
     client = genai.Client(api_key=os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY"))
-    config = types.GenerateContentConfig(system_instruction=SYSTEM_PROMPT, temperature=0.3)
+    extra: dict[str, Any] = {"response_mime_type": "application/json"} if schema is not None else {}
+    config = types.GenerateContentConfig(system_instruction=system or SYSTEM_PROMPT, temperature=0.3, **extra)
     last_err: Exception | None = None
     # Only the already-redacted prompt is ever retried or sent to a fallback model.
     for model_name in [GEMINI_MODEL, *[m for m in FALLBACK_MODELS if m != GEMINI_MODEL]]:
@@ -309,6 +321,42 @@ def complete_baseline(task: str, original_text: str, canaries: frozenset[str], *
         raise BaselineRefused("letter contains a canary value")
     BASELINE_CALLS += 1
     return _dispatch(task, build_prompt(task, original_text), original_text, None)
+
+
+def chat(
+    prompt: str,
+    *,
+    system: str,
+    schema: dict[str, Any] | None = None,
+    max_tokens: int | None = None,
+    temperature: float = 0.3,
+    provider: str | None = None,
+    offline: Any = None,
+) -> tuple[str, str]:
+    """General call for the MVP tasks (mvp/service.py). The egress guard runs first, as in complete().
+
+    `schema` asks the provider for JSON of that shape (Ollama and llama.cpp enforce it while generating).
+    `offline(prompt)` answers when no LLM is running (the stub); without it the stub refuses.
+    """
+    egress_guard(prompt)
+    provider = choose_provider() if provider in (None, "auto") else provider
+    if provider == "stub":
+        if offline is None:
+            raise RuntimeError("no LLM is running and this task has no offline answer")
+        return str(offline(prompt)), "stub (offline)"
+    if provider == "ollama":
+        if ollama_model() is None:  # resolves the installed Qwen3.5 (4b, else 2b ...) before calling
+            raise RuntimeError("Ollama is not running or no Qwen3.5 model is installed")
+        return _ollama(prompt, system, schema, max_tokens, temperature)
+    if provider in ("llamacpp", "local"):
+        return _llamacpp(prompt, system, schema, max_tokens, temperature)
+    if provider == "gemini":
+        if not synthetic_only():
+            raise SyntheticOnlyRequired("Gemini is refused unless SYNTHETIC_ONLY=true is set in .env")
+        if not gemini_available():
+            raise RuntimeError("GEMINI_API_KEY is not set (.env.secrets)")
+        return _gemini(prompt, system, schema)
+    raise ValueError(f"unknown LLM provider {provider!r}")
 
 
 def _dispatch(task: str, prompt: str, letter: str, provider: str | None) -> tuple[str, str]:

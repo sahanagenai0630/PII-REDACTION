@@ -250,6 +250,9 @@ def app_from_env() -> FastAPI:
     proxy = PipelineProxy()
     app = create_app(detector=detector, proxy=proxy, audit=MemoryAudit(), keys=keys)
     app.include_router(build_router(detector, proxy))
+    from api.mvp_router import build_mvp_router
+
+    app.include_router(build_mvp_router(detector.vault, proxy.describe))  # MVP (/v2): the POC routes are unchanged
     if os.environ.get("PII_SKIP_WARMUP") != "1":
         from pipeline import model as model_det
 

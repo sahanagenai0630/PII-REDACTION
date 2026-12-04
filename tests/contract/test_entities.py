@@ -13,6 +13,7 @@ from contracts import (
     parse_placeholder,
     placeholder,
 )
+from contracts.entities import POC_TYPES
 
 
 def test_must_mask_set_matches_claude_md_6_2() -> None:
@@ -49,7 +50,16 @@ def test_label_map(entity_type: str, label: str) -> None:
 
 
 def test_shared_label_lists_both_types() -> None:
-    assert set(LABEL_TYPES["PHONE"]) == {EntityType.PHONE_IN, EntityType.PHONE_EU}
+    # the POC contract: PHONE covers the Indian and EU phone types; the MVP adds PHONE_INTL outside POC scoring
+    assert set(LABEL_TYPES["PHONE"]) & POC_TYPES == {EntityType.PHONE_IN, EntityType.PHONE_EU}
+    assert set(LABEL_TYPES["PHONE"]) - POC_TYPES == {EntityType.PHONE_INTL}
+
+
+def test_mvp_types_are_outside_poc_scoring() -> None:
+    extended = {t for t in EntityType if t not in POC_TYPES}
+    assert {t.value for t in extended} == {"SSN", "ROUTING_NO", "UK_NINO", "SORT_CODE", "PHONE_INTL", "CUSTOM"}
+    assert all(ENTITY_CLASS[t] is EntityClass.EXTENDED for t in extended)
+    assert not extended & MUST_MASK  # the POC's must-mask set (and its scoring) is unchanged
 
 
 def test_placeholder_examples_from_the_brief() -> None:

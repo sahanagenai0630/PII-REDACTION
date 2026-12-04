@@ -27,6 +27,8 @@ ui/dist/
 data/scratch/
 # the persistent token vault: encrypted, but still personal data. Never in git.
 data/vault/
+# MVP working copies edited from the admin screen (a client's own term list) and batch outputs
+data/runtime/
 models/
 *.safetensors
 *.gguf

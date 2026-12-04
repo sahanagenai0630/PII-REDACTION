@@ -24,7 +24,7 @@ from dataclasses import dataclass, field
 
 import httpx
 
-from contracts.entities import EntityType
+from contracts.entities import POC_TYPES
 from pipeline import llm
 from pipeline.rules import RawSpan
 
@@ -32,7 +32,8 @@ LOW = float(os.environ.get("ESCALATE_LOW", "0.50"))
 HIGH = float(os.environ.get("ESCALATE_HIGH", "0.85"))
 CONTEXT_CHARS = 200
 TIMEOUT_S = float(os.environ.get("ESCALATE_TIMEOUT", "30"))
-_TYPES = sorted(t.value for t in EntityType)
+# The POC's types only: the prompt and schema stay exactly as frozen at G2 when the MVP adds types.
+_TYPES = sorted(t.value for t in POC_TYPES)
 
 SCHEMA = {
     "type": "object",

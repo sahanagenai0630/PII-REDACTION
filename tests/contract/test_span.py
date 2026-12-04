@@ -59,7 +59,7 @@ def test_shape_only_rule_span_for_the_briefs_pan() -> None:
         {"source": "rule", "score": None},  # prediction without a score
         {"score": 1.5},
         {"lang": "xx"},
-        {"type": "SSN"},
+        {"type": "PASSWORD"},  # not an entity type (SSN became an MVP type, outside POC scoring)
         {"extra": 1},
     ],
 )

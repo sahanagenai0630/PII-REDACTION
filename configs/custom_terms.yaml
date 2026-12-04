@@ -1,0 +1,30 @@
+# Client-defined sensitive terms (MVP). Everything here is masked as [TERM_n] before text leaves.
+#
+# This file is the starting set. The admin screen (Custom terms) edits a working copy in
+# data/runtime/custom_terms.yaml (git-ignored), so a client's own list never lands in git.
+#
+#   name         what the category is called in the UI and the trust report
+#   description  optional: also given to the AI model as a label, so it finds similar terms it was
+#                never shown (zero-shot, no retraining). Leave it out for exact terms only.
+#   terms        exact words or phrases (case-insensitive, whole words only)
+#   patterns     optional regular expressions for codes with a fixed shape
+#   enabled      switch a category off without deleting it
+#
+# The examples below are made up.
+categories:
+  - name: Internal account type
+    description: internal bank account product name
+    terms:
+      - Platinum Plus Savings
+      - Wealth Elite Current
+      - Privilege Salary Account
+    enabled: true
+  - name: Employee ID
+    patterns:
+      - 'EMP-\d{6}'
+    enabled: true
+  - name: Internal project code
+    terms:
+      - Project Falcon
+      - Project Kestrel
+    enabled: true
