@@ -68,8 +68,8 @@ Old links such as `#/many` and `#/batch` still land on Protect.
 ### 1.4 The screens
 
 1. **Protect.** One box, which starts empty. Paste text or drop a file; the personal details light up by
-   themselves and a line says, for example, "6 personal details hidden: 2 names · 1 address · 1 card · 1
-   phone". Every example (a US store review, a UK bank complaint, an insurance claim, a bank statement, a
+   themselves and a line says how many were hidden, with the main kinds next to it (for example "6
+   personal details hidden", then "2 names · 1 address · 1 card · 1 phone"). Every example (a US store review, a UK bank complaint, an insurance claim, a bank statement, a
    message trying to trick the AI, letters in English, Hinglish, Hindi, German, French and Spanish, and a
    spreadsheet of 40 reviews) is in one **Try an example** list inside the box, next to **Copy safe text**
    and **Clear**.
@@ -99,21 +99,21 @@ Old links such as `#/many` and `#/batch` still land on Protect.
    The safety checks and the four approaches are under **More detail**.
 6. **Extension.** What the extension does, a download, and three install steps.
 
-![Figure 1 · Protect: details light up the moment text is pasted](mvp/screens/02_details_hidden_on_paste.png)
+![Figure 1 — Protect: details light up the moment text is pasted](mvp/screens/02_details_hidden_on_paste.png)
 
-![Figure 2 · The answer, with the real details back in place](mvp/screens/04_answer_real_details.png)
+![Figure 2 — The answer, with the real details back in place](mvp/screens/04_answer_real_details.png)
 
-![Figure 3 · Follow-up questions keep the same placeholders](mvp/screens/05_follow_up.png)
+![Figure 3 — Follow-up questions keep the same placeholders](mvp/screens/05_follow_up.png)
 
-![Figure 4 · How it was protected: what the AI saw](mvp/screens/06_what_the_ai_saw.png)
+![Figure 4 — How it was protected: what the AI saw](mvp/screens/06_what_the_ai_saw.png)
 
-![Figure 5 · A spreadsheet of reviews, read row by row](mvp/screens/08_spreadsheet_rows.png)
+![Figure 5 — A spreadsheet of reviews, read row by row](mvp/screens/08_spreadsheet_rows.png)
 
-![Figure 6 · To check: anything unsure waits for a person](mvp/screens/11_to_check.png)
+![Figure 6 — To check: anything unsure waits for a person](mvp/screens/11_to_check.png)
 
-![Figure 7 · Your company's words](mvp/screens/12_your_words.png)
+![Figure 7 — Your company's words](mvp/screens/12_your_words.png)
 
-![Figure 8 · Results: the answer first, all the numbers one tap away](mvp/screens/13_results.png)
+![Figure 8 — Results: the answer first, all the numbers one tap away](mvp/screens/13_results.png)
 
 ### 1.5 The browser extension
 
@@ -133,11 +133,11 @@ The extension (Chrome and Edge) brings the same protection to the AI tools peopl
   details come back only for staff with permission, and every restore is logged.
 - The extension talks only to the company's own gateway. Nothing goes to GenAI Protos or anyone else.
 
-![Figure 9 · In any AI chat, only placeholders are sent](mvp/screens/19_ext_chat_placeholders_only.png)
+![Figure 9 — In any AI chat, only placeholders are sent](mvp/screens/19_ext_chat_placeholders_only.png)
 
-![Figure 10 · The popup: protect a new chat site with one tap](mvp/screens/18_ext_popup_protected.png "8")
+![Figure 10 — The popup: protect a new chat site with one tap](mvp/screens/18_ext_popup_protected.png "8")
 
-![Figure 11 · Put back: the real details return, one numbering for the whole chat](mvp/screens/20_ext_put_back.png "8")
+![Figure 11 — Put back: the real details return, one numbering for the whole chat](mvp/screens/20_ext_put_back.png "8")
 
 ### 1.6 What happens to one request
 
@@ -169,7 +169,7 @@ The extension (Chrome and Edge) brings the same protection to the AI tools peopl
 
 Diagram: `docs/architecture/mvp_arch.svg` (editable source) and `mvp_arch.png`.
 
-![Figure 12 · Privacy Gateway architecture: what stays inside the company, and the only line placeholders cross](architecture/mvp_arch.png)
+![Figure 12 — Privacy Gateway architecture: what stays inside the company, and the only line placeholders cross](architecture/mvp_arch.png)
 
 The MVP is a layer next to the POC, not a rewrite. The sealed POC (systems A to D, scoring, pass marks,
 test results) is unchanged; the MVP reuses its normaliser, rules, NER model, merger, tokeniser, vault,
@@ -297,7 +297,7 @@ What this shows:
 - The MVP's new rules and private terms close the gaps the POC had on non-Indian formats (SSN, NI
   number, sort code) and company terms: from 83.6% to 96.0% of details hidden, and from 34.3% to 9.3% of
   texts with something left visible.
-- **Names are the remaining gap** (91.1%, 28 of 315 missed). All 28 of the texts with something left visible
+- **Names are where the next gains are** (91.1%, 28 of 315 missed). All 28 of the texts with something left visible
   are names; no number, email or private term was left in any text. Names come from the NER model; the MVP
   adds no new name detection apart from sign-offs. Examples of misses (in `detection.json`): a staff member's name
   opening a sentence ("… at the counter was patient and helpful") and a name after "Best," on the same line
@@ -408,5 +408,5 @@ python -m eval.mvp_eval sentiment --n 40  # needs Ollama; about a minute per tex
 4. OCR for scanned PDFs; more countries' ID formats on request.
 5. Browser extension: roll it out to a pilot team through browser policy, with the gateway address and key
    set by IT; attach files inside the chat sites themselves (today a file goes through the popup).
-6. Name detection is the weakest part (91% on these texts): fine-tune the NER model on more name styles,
+6. Names are where the next gains are (91% on these texts): fine-tune the NER model on more name styles,
    or add the local AI check (POC system D) to the MVP path.

@@ -2,6 +2,7 @@
 
     python scripts/export_docx.py docs/project_document.md            -> docs/project_document.docx
     python scripts/export_docx.py docs/findings_summary.md -o out.docx
+    python scripts/export_docx.py docs/mvp_case_study.md --footer "GenAI Protos · MVP · synthetic data only"
 
 Needs `python-docx` (MIT; `pip install python-docx`). It is a documentation tool, not part of the locked
 project environment, so it is not in uv.lock.
@@ -131,7 +132,7 @@ def add_code(doc, lines: list[str]) -> None:
         _font(run, 8.5, CHARCOAL, mono=True)
 
 
-def convert(src: Path, out: Path) -> None:
+def convert(src: Path, out: Path, footer_text: str = "GenAI Protos · internal POC · synthetic data only") -> None:
     doc = Document()
     sec = doc.sections[0]
     sec.page_height, sec.page_width = Cm(29.7), Cm(21.0)  # A4
@@ -154,7 +155,7 @@ def convert(src: Path, out: Path) -> None:
         doc.add_picture(str(LOGO), width=Cm(5))
     footer = sec.footer.paragraphs[0]
     footer.alignment = WD_PARAGRAPH_ALIGNMENT.CENTER
-    add_inline(footer, "GenAI Protos · internal POC · synthetic data only", 8, MUTED)
+    add_inline(footer, footer_text, 8, MUTED)
 
     lines = src.read_text(encoding="utf-8").splitlines()
     i, first_h1 = 0, True
@@ -239,9 +240,10 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("src", type=Path)
     ap.add_argument("-o", "--out", type=Path)
+    ap.add_argument("--footer", default="GenAI Protos · internal POC · synthetic data only")
     args = ap.parse_args()
     out = args.out or args.src.with_suffix(".docx")
-    convert(args.src, out)
+    convert(args.src, out, args.footer)
     print(f"wrote {out}")
 
 
