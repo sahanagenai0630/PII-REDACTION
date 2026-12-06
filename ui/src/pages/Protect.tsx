@@ -110,9 +110,7 @@ export function Protect({ aiName, onHeld, onOpenCheck }: { aiName: string; onHel
         ...mvp.map((s) => ({ id: `mvp:${s.id}`, title: s.title, task: s.task === "redact_only" ? "summarise" : s.task, question: s.question, text: s.text })),
         ...letters.map((s) => ({ id: `letter:${s.id}`, title: s.title, task: "draft_email" as V2Task, text: s.text })),
       ];
-      setExamples(all);
-      const first = all.find((e) => e.id === FEATURED[0]) ?? all[0];
-      if (first) pick(first);
+      setExamples(all); // the page starts empty: the examples wait under the box
     });
   }, []);
 
@@ -504,7 +502,7 @@ export function Protect({ aiName, onHeld, onOpenCheck }: { aiName: string; onHel
       {rows && docFile && <Rows file={docFile} />}
 
       {res && !running && (
-        <Outcome res={res} types={types} values={values} text={text} isDoc={Boolean(doc)} onOpenCheck={onOpenCheck} onReject={() => void reject()} copied={copied} onCopy={copy} />
+        <Outcome key={`${res.request_id}:${res.task}`} res={res} types={types} values={values} text={text} isDoc={Boolean(doc)} onOpenCheck={onOpenCheck} onReject={() => void reject()} copied={copied} onCopy={copy} />
       )}
     </div>
   );
@@ -657,6 +655,8 @@ function Outcome({
         </div>
       </section>
 
+      <FollowUps requestId={res.request_id} types={types} values={values} onCopy={onCopy} copied={copied} />
+
       {proof && (
         <div className={`${styles.proof} ${ui.enter}`}>
           {!isDoc && res.masked_text !== undefined && (
@@ -721,5 +721,91 @@ function DocPages({ doc, types }: { doc: V2Document; types: ReadonlyMap<string, 
         </div>
       )}
     </div>
+  );
+}
+
+/** Keep talking about the same text: every question is hidden with the same placeholders, the AI sees the
+ *  earlier turns with placeholders only, and each answer comes back with the real details. */
+function FollowUps({
+  requestId,
+  types,
+  values,
+  onCopy,
+  copied,
+}: {
+  requestId: string;
+  types: ReadonlyMap<string, EntityType>;
+  values: ReadonlyMap<string, string>;
+  onCopy: (what: string, value: string) => void;
+  copied: string;
+}) {
+  const [turns, setTurns] = useState<{ q: string; res: V2Analysis | null; error?: string }[]>([]);
+  const [q, setQ] = useState("");
+  const busy = turns.some((t) => !t.res && !t.error);
+  const endRef = useRef<HTMLDivElement>(null);
+
+  async function ask(e: React.FormEvent) {
+    e.preventDefault();
+    const question = q.trim();
+    if (!question || busy) return;
+    setQ("");
+    const i = turns.length;
+    setTurns((t) => [...t, { q: question, res: null }]);
+    window.setTimeout(() => endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }), 60);
+    try {
+      const res = await v2.followUp(requestId, question);
+      setTurns((t) => t.map((x, j) => (j === i ? { ...x, res } : x)));
+    } catch (err) {
+      const msg = err instanceof GatewayError ? err.message : String(err);
+      setTurns((t) => t.map((x, j) => (j === i ? { ...x, error: msg } : x)));
+    }
+  }
+
+  return (
+    <section className={styles.thread} aria-label="Follow-up questions">
+      {turns.map((t, i) => (
+        <div key={i} className={styles.turn}>
+          <p className={styles.mine}>{t.q}</p>
+          {t.error ? (
+            <p className={styles.theirsErr}>
+              <Icon name="alert" size={14} /> {t.error}
+            </p>
+          ) : !t.res ? (
+            <p className={styles.theirs}>
+              <span className={`${flow.spinner} ${styles.spin}`} aria-hidden="true" /> Hiding your question, then asking. The AI only sees placeholders…
+            </p>
+          ) : t.res.status !== "done" ? (
+            <p className={styles.theirsErr}>
+              <Icon name="shield" size={14} /> {t.res.trust?.headline ?? "Not sent."}
+            </p>
+          ) : (
+            <div className={styles.theirs}>
+              {t.res.restored_reply ? (
+                <RestoredText text={t.res.restored_reply} values={values} types={types} active={null} onHover={() => undefined} />
+              ) : (
+                <TokenText text={t.res.ai_reply ?? ""} types={types} active={null} onHover={() => undefined} />
+              )}
+              <button type="button" className={styles.linkBtn} onClick={() => onCopy(`f${i}`, t.res?.restored_reply ?? t.res?.ai_reply ?? "")}>
+                {copied === `f${i}` ? "Copied" : "Copy"}
+              </button>
+            </div>
+          )}
+        </div>
+      ))}
+      <form className={styles.ask} onSubmit={(e) => void ask(e)}>
+        <input
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder={turns.length ? "Ask something else…" : "Ask a follow-up, like: make it shorter, or when did this happen?"}
+          aria-label="Follow-up question"
+          disabled={busy}
+          maxLength={1000}
+        />
+        <button type="submit" className={`${ui.btn} ${ui.primary}`} disabled={!q.trim() || busy} aria-label="Ask">
+          <Icon name="arrowRight" size={17} />
+        </button>
+      </form>
+      <div ref={endRef} />
+    </section>
   );
 }

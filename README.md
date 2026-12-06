@@ -62,7 +62,8 @@ and the frozen pass marks are unchanged.
 | Trust framework | A plain checklist on every answer: what was looked for, the final outbound check, answer checks (made-up placeholders or ID numbers are removed), confidence and what was held |
 | Spreadsheets of reviews | Drop a CSV or Excel file on Protect and choose "Read every row": mood, urgent rows and topics in one view, results as CSV |
 | Evals | `python -m eval.mvp_eval fast`, shown on the **Results** page (tab "Any content") |
-| Browser extension | `extension/` for Chrome and Edge: details hidden the moment you press Send in ChatGPT, Gemini, Copilot and Claude, files and whole pages from the popup, right-click menus on any page; downloadable from the app |
+| Follow-up questions | Keep asking about the same text or document, with the same placeholders and the earlier turns (placeholders only) |
+| Browser extension | `extension/` for Chrome and Edge: details hidden the moment you press Send in ChatGPT, Gemini, Copilot and Claude, or any chat site after one tap on "Protect this site", files and whole pages from the popup, right-click menus on any page; downloadable from the app |
 
 **Measured (synthetic texts written by us; read as an upper bound):**
 
@@ -284,8 +285,11 @@ Your words, Results) plus How it works and the browser extension. Design notes: 
   up by themselves, with a line such as "6 personal details hidden: 2 names · 1 card · 1 phone". Then one tap
   on what the AI should do (draft a reply, summarise, how do they feel, what do they want, ask a question);
   the likely choice is marked "Suggested". A three-stop tracker follows the work, and the answer comes back
-  with the real details in place and a Copy button. "How it was protected" opens what the AI saw, the checks
-  and the list of hidden details. A spreadsheet of reviews adds "Read every row". Examples sit under the box.
+  with the real details in place and a Copy button. Under it, ask follow-up questions like a chat ("make it
+  shorter", "who is Tyler?"): each question is hidden with the same placeholders, the AI sees the earlier turns
+  with placeholders only (`POST /v2/followup/{request_id}`), and every answer comes back with the real details.
+  "How it was protected" opens what the AI saw, the checks and the list of hidden details. The page starts
+  empty; examples wait under the box. A spreadsheet of reviews adds "Read every row". Examples sit under the box.
 - **To check.** Anything unclear waits here with its reason in one line. Coloured words will be hidden:
   select a missed word to hide it too, click a coloured one to show it. Then **Looks good, send it** or
   **Don't send**. A final check still runs.

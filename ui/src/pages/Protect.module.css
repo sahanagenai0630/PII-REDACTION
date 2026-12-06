@@ -746,3 +746,64 @@
     flex-wrap: wrap;
   }
 }
+
+/* ---- follow-up questions ---------------------------------------------------------- */
+
+.thread {
+  display: grid;
+  gap: 12px;
+  padding: 0 6px;
+}
+
+.turn {
+  display: grid;
+  gap: 8px;
+  animation: rise var(--t-med) var(--ease-out) both;
+}
+
+.mine {
+  justify-self: end;
+  max-width: 75%;
+  padding: 10px 16px;
+  border-radius: 18px 18px 4px 18px;
+  background: var(--blue);
+  color: #fff;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+.theirs,
+.theirsErr {
+  justify-self: start;
+  display: grid;
+  gap: 8px;
+  max-width: 88%;
+  padding: 12px 16px;
+  border-radius: 18px 18px 18px 4px;
+  background: var(--card);
+  border: 1px solid var(--slate-200);
+  font-size: 14.5px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+}
+
+p.theirs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--slate-500);
+}
+
+.theirs .linkBtn {
+  justify-self: start;
+  font-size: 12.5px;
+}
+
+.theirsErr {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--err-bg);
+  border-color: var(--err-line);
+  color: var(--err);
+}

@@ -160,3 +160,52 @@ async function remember(id) {
   const { recent = [] } = await chrome.storage.session.get("recent");
   await chrome.storage.session.set({ recent: [id, ...recent.filter((x) => x !== id)].slice(0, 20) });
 }
+
+// ---- protect on any chat site ------------------------------------------------------------------
+/** Sites protected from the start (manifest content_scripts). */
+export const BUILT_IN = ["chatgpt.com", "chat.openai.com", "gemini.google.com", "copilot.microsoft.com", "claude.ai"];
+
+/** Whether the page in this tab is protected: built in, added by the user, or neither (or not a web page). */
+export async function siteState(tab) {
+  let url;
+  try {
+    url = new URL(tab?.url || "");
+  } catch {
+    return { kind: "none" };
+  }
+  if (!/^https?:$/.test(url.protocol)) return { kind: "none" };
+  const host = url.hostname;
+  if (BUILT_IN.includes(host)) return { kind: "builtin", host };
+  const { sites = [] } = await chrome.storage.local.get("sites");
+  return { kind: sites.includes(host) ? "added" : "off", host, origin: url.origin };
+}
+
+/** Turn protection on for one more site: the browser asks the person once, for that site only. Then the
+ *  same in-page script as on ChatGPT runs there (Protect button, protect on Send), now and on every visit. */
+export async function protectSite(tab) {
+  const st = await siteState(tab);
+  if (st.kind !== "off") return st;
+  const pattern = `${st.origin}/*`;
+  const ok = await chrome.permissions.request({ origins: [pattern] });
+  if (!ok) throw new GatewayError("The browser did not allow it. Nothing was changed.");
+  const id = `site-${st.host}`;
+  const existing = await chrome.scripting.getRegisteredContentScripts({ ids: [id] });
+  if (!existing.length) {
+    await chrome.scripting.registerContentScripts([{ id, matches: [pattern], js: ["content.js"], runAt: "document_idle", persistAcrossSessions: true }]);
+  }
+  await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ["content.js"] });
+  const { sites = [] } = await chrome.storage.local.get("sites");
+  await chrome.storage.local.set({ sites: [...new Set([...sites, st.host])] });
+  return { ...st, kind: "added" };
+}
+
+/** Stop protecting a site that was added (built-in sites stay). */
+export async function unprotectSite(tab) {
+  const st = await siteState(tab);
+  if (st.kind !== "added") return st;
+  await chrome.scripting.unregisterContentScripts({ ids: [`site-${st.host}`] }).catch(() => undefined);
+  await chrome.permissions.remove({ origins: [`${st.origin}/*`] }).catch(() => undefined);
+  const { sites = [] } = await chrome.storage.local.get("sites");
+  await chrome.storage.local.set({ sites: sites.filter((x) => x !== st.host) });
+  return { ...st, kind: "off" };
+}

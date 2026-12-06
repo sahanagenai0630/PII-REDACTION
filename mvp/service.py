@@ -152,6 +152,45 @@ class DocSession:
     scope: Scope
 
 
+@dataclass
+class Chat:
+    """Protected text kept for follow-up questions: memory only, 24 hours, like the review queue.
+    `turns` holds earlier questions and answers with placeholders only, never real values."""
+
+    text: str
+    masked: str
+    scope: Scope
+    turns: list[tuple[str, str]] = field(default_factory=list)
+
+
+#: The earlier turns sent with a follow-up question, and how much of each earlier answer.
+FOLLOWUP_TURNS = 3
+FOLLOWUP_ANSWER_CHARS = 1500
+
+#: How the first request reads in the conversation history (the AI only sees placeholders).
+FIRST_ASK: dict[MvpTask, str] = {
+    MvpTask.DRAFT_EMAIL: "Draft a reply to the writer.",
+    MvpTask.SUMMARISE: "Summarise the content.",
+    MvpTask.SENTIMENT: "How does the writer feel?",
+    MvpTask.CLASSIFY_INTENT: "What does the writer want?",
+}
+
+
+def _answer_text(out: dict[str, Any]) -> str:
+    """The masked answer of a finished request, for the history of later questions."""
+    result = out.get("result") or {}
+    return str(result.get("summary") or out.get("ai_reply") or "")[:FOLLOWUP_ANSWER_CHARS]
+
+
+def followup_question(turns: list[tuple[str, str]], question: str) -> str:
+    """The new question with the last few turns, so 'make it shorter' or 'and the date?' has context.
+    Everything in here is already masked."""
+    if not turns:
+        return question
+    hist = "\n".join(f"Earlier question: {q}\nEarlier answer: {a}" for q, a in turns[-FOLLOWUP_TURNS:])
+    return f"{hist}\n\nNew question (it may refer to the earlier answer): {question}"
+
+
 class _Expiring(dict):  # type: ignore[type-arg]
     """A small dict whose entries disappear after `ttl` seconds."""
 
@@ -213,6 +252,8 @@ class MvpService:
         self.pending = PendingStore()
         self.audit = audit or (lambda *a: None)
         self._docs: _Expiring = _Expiring(PENDING_TTL)  # request_id -> DocSession
+        self._chats: _Expiring = _Expiring(PENDING_TTL)  # request_id -> Chat (text requests that were answered)
+        self._turns: _Expiring = _Expiring(PENDING_TTL)  # request_id -> earlier (question, answer), masked
 
     # ------------------------------------------------------------------ public
     def analyse(
@@ -355,7 +396,7 @@ class MvpService:
             report.add("review", "Released by a person", "pass", f"{caller.name} checked it{changed} and released it")
 
         # 5-8: final check, AI call, answer checks, restore
-        return self._send_and_check(
+        out = self._send_and_check(
             base,
             report,
             t0,
@@ -369,6 +410,11 @@ class MvpService:
             caller,
             provider,
         )
+        if out.get("status") == "done":  # keep it for follow-up questions
+            first = qred.redacted_text if qred else FIRST_ASK.get(task, task.value)
+            self._chats[request_id] = Chat(text, red.redacted_text, scope)
+            self._turns[request_id] = [(first, _answer_text(out))]
+        return out
 
     def _send_and_check(
         self,
@@ -563,7 +609,7 @@ class MvpService:
                 "Held: something risky is still visible. A permitted person must check it.",
             )
             return self._finish(base, report, "held", t0, timings)
-        return self._send_and_check(
+        out = self._send_and_check(
             base,
             report,
             t0,
@@ -577,6 +623,82 @@ class MvpService:
             caller,
             provider,
         )
+        if out.get("status") == "done":
+            turns = self._turns.get(request_id) or []
+            self._turns[request_id] = [*turns, (qmasked or FIRST_ASK.get(task, task.value), _answer_text(out))]
+        return out
+
+    def follow_up(
+        self, request_id: str, question: str, caller: Caller, *, provider: str | None = None
+    ) -> dict[str, Any]:
+        """Ask more about something already protected and answered. The question is hidden with the same
+        numbering, so [NAME_1] is still the same person; the AI gets the masked content, the last few masked
+        turns and the masked question, and the answer goes through every check of a first request."""
+        chat = self._chats.get(request_id)
+        doc = self._docs.get(request_id) if chat is None else None
+        if chat is None and doc is None:
+            raise KeyError(request_id)
+        t0 = time.perf_counter()
+        timings: dict[str, float] = {}
+        report = TrustReport(verdict="not_sent", headline="")
+        inp = guardrails.input_checks(question)
+        if inp.too_long:
+            report.verdict, report.headline = "blocked", "The question is too long."
+            report.add("input", "Question accepted", "fail", f"{inp.chars:,} characters")
+            return {"status": "blocked", "request_id": request_id, "trust": report.to_dict()}
+        report.add(
+            "input",
+            "Question checked before anything else",
+            "warn" if inp.injection else "pass",
+            "Wording that tries to give the AI instructions: treated as data, never followed"
+            if inp.injection
+            else "No instruction-like wording",
+        )
+        scope = chat.scope if chat is not None else doc.scope  # type: ignore[union-attr]
+        td = time.perf_counter()
+        qdet = detect_mvp(question, None, store=self.store, use_model=self.use_model)
+        qmasked = redact(question, qdet.spans, scope).redacted_text
+        self.vault.put(dict(scope.mapping), request_id)  # new details in the question can be put back too
+        timings["detect_ms"] = round((time.perf_counter() - td) * 1000, 1)
+        if chat is not None:
+            content, original = chat.masked, chat.text
+        else:
+            content, used = _select_pages(doc.pages, qmasked)  # type: ignore[union-attr]
+            original = doc.text  # type: ignore[union-attr]
+        turns: list[tuple[str, str]] = self._turns.get(request_id) or []
+        report.add(
+            "coverage",
+            "Same placeholders as before",
+            "pass",
+            f"Your question was hidden with the same numbering; {min(len(turns), FOLLOWUP_TURNS)} earlier "
+            "turn(s) sent with it, placeholders only",
+        )
+        risky = sorted(set(leftover_scan(qmasked)))
+        report.add(
+            "leftover",
+            "Nothing risky left in the question",
+            "warn" if risky else "pass",
+            ("Still visible: " + ", ".join(k.replace("_", " ") for k in risky)) if risky else "Clean",
+        )
+        base: dict[str, Any] = {"request_id": request_id, "task": MvpTask.ASK.value, "masked_question": qmasked}
+        out = self._send_and_check(
+            base,
+            report,
+            t0,
+            timings,
+            MvpTask.ASK,
+            content,
+            followup_question(turns, qmasked),
+            dict(scope.mapping),
+            original,
+            request_id,
+            caller,
+            provider,
+        )
+        if out.get("status") == "done":
+            self._turns[request_id] = [*turns, (qmasked, _answer_text(out))]
+        safe_log("mvp_followup", request_id=uuid.UUID(request_id), code=str(out.get("status")), n_spans=len(qdet.spans))
+        return out
 
     def release(
         self, request_id: str, caller: Caller, approve: bool, edits: ReviewEdits | None = None

@@ -11,6 +11,12 @@
       <span id="status" class="status"><i></i><span>Checking…</span></span>
     </header>
 
+    <section id="site" class="site" hidden>
+      <span class="siteIcon" aria-hidden="true"></span>
+      <span class="siteText"><b id="siteTitle"></b><span id="siteNote"></span></span>
+      <button id="siteBtn" class="btn primary" type="button" hidden>Protect this site</button>
+    </section>
+
     <section id="last" class="card result" hidden>
       <div class="row"><b id="lastTitle"></b><button id="lastClose" class="link" type="button">Close</button></div>
       <p id="lastNote" class="muted"></p>
@@ -69,7 +75,7 @@
     <label class="auto">
       <span>
         <b>Protect when I press Send</b>
-        <span>In ChatGPT, Gemini, Copilot and Claude</span>
+        <span>In ChatGPT, Gemini, Copilot, Claude and sites you add</span>
       </span>
       <button id="auto" class="switch" role="switch" aria-checked="true" type="button"><i></i></button>
     </label>

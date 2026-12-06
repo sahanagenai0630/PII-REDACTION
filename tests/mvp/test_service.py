@@ -191,3 +191,35 @@ def test_ai_failure_is_reported_not_retried_with_other_text(
     out = service.analyse(COMPLAINT, MvpTask.SUMMARISE, VIEWER)
     assert out["status"] == "error"
     assert _ids(out)["ai"] == "fail"
+
+
+def test_follow_up_keeps_placeholders_and_history(service: MvpService) -> None:
+    prompts: list[str] = []
+    real_call = service._call
+
+    def spy(task, prompt, masked, provider, temperature=0.3):  # type: ignore[no-untyped-def]
+        prompts.append(prompt)
+        return real_call(task, prompt, masked, provider, temperature)
+
+    service._call = spy  # type: ignore[method-assign]
+    first = service.analyse(COMPLAINT, MvpTask.DRAFT_EMAIL, OFFICER)
+    assert first["status"] == "done"
+    rid = first["request_id"]
+    out = service.follow_up(rid, "Make it shorter, and mention rebecca.stone@example.com again.", OFFICER)
+    assert out["status"] == "done" and out["request_id"] == rid
+    sent = prompts[-1]
+    for s in SECRETS:
+        assert s not in sent  # content, history and question: placeholders only
+    assert "Earlier question: Draft a reply to the writer." in sent
+    assert "[EMAIL_1]" in out["masked_question"]  # same numbering as the first request
+    second = service.follow_up(rid, "And by when?", OFFICER)
+    assert second["status"] == "done"
+    assert prompts[-1].count("Earlier question:") == 2
+
+
+def test_follow_up_unknown_or_unanswered(service: MvpService) -> None:
+    with pytest.raises(KeyError):
+        service.follow_up("00000000-0000-0000-0000-000000000000", "Hello?", OFFICER)
+    masked_only = service.analyse(COMPLAINT, MvpTask.REDACT_ONLY, OFFICER)
+    with pytest.raises(KeyError):  # nothing was asked yet, so nothing to follow up
+        service.follow_up(masked_only["request_id"], "Hello?", OFFICER)

@@ -109,6 +109,8 @@ export const v2 = {
     fd.append("file", file);
     return call<V2Document>("/v2/documents", { method: "POST", body: fd }, AI_WAIT);
   },
+  /** Ask more about something already protected and answered: same placeholders, earlier turns included. */
+  followUp: (id: string, question: string) => call<V2Analysis>(`/v2/followup/${id}`, json({ question }), AI_WAIT),
   askDoc: (id: string, task: V2Task, question?: string) =>
     call<V2Analysis>(`/v2/documents/${id}/ask`, json({ task, question: question || undefined }), AI_WAIT),
   batch: (file: File, mode: "fast" | "ai") => {

@@ -66,6 +66,22 @@
     return null;
   }
 
+  /** The page's message box when none has focus: the largest visible one (the chat composer). */
+  function biggestBox() {
+    let best = null;
+    let area = 0;
+    for (const el of document.querySelectorAll("textarea, [contenteditable=true], [contenteditable=''], [contenteditable=plaintext-only]")) {
+      const b = boxFrom(el);
+      if (!b) continue;
+      const r = b.getBoundingClientRect();
+      if (r.width * r.height > area && r.bottom > 0 && r.top < innerHeight) {
+        best = b;
+        area = r.width * r.height;
+      }
+    }
+    return best;
+  }
+
   function place() {
     if (!box || !box.isConnected) {
       pill.style.display = "none";
@@ -185,16 +201,31 @@
 
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const SEND = /\bsend\b|submit/i;
+  const NOT_SEND = /stop|mic|voice|dictat|attach|upload|file|image|photo|emoji|model|menu|more|setting|search|tool/i;
+  /** A send button: named "send" or "submit", or (on sites that name nothing) a submit button, or an icon-only
+   *  button inside the same composer as the message box. Guessing "send" too often only hides details early. */
   function sendButtonFrom(el) {
     const b = el instanceof Element ? el.closest("button, [role=button]") : null;
     if (!b) return null;
     const label = `${b.getAttribute("aria-label") || ""} ${b.getAttribute("data-testid") || ""} ${b.title || ""}`;
-    return SEND.test(label) && !/stop/i.test(label) ? b : null;
+    if (SEND.test(label)) return /stop/i.test(label) ? null : b;
+    if (NOT_SEND.test(label) || !box || !box.isConnected) return null;
+    let n = box.parentElement;
+    for (let i = 0; n && i < 6; i++, n = n.parentElement) {
+      if (!n.contains(b)) continue;
+      const iconOnly = !(b.textContent || "").trim() && Boolean(b.querySelector("svg, img"));
+      return b.getAttribute("type") === "submit" || iconOnly ? b : null;
+    }
+    return null;
   }
   function sendButtonNear(el) {
     let n = el;
     for (let i = 0; n && i < 8; i++, n = n.parentElement) {
-      const b = [...n.querySelectorAll("button, [role=button]")].find((x) => sendButtonFrom(x) && !x.disabled);
+      // only a button that says "send": otherwise the same Enter is pressed again, which every chat understands
+      const b = [...n.querySelectorAll("button, [role=button]")].find((x) => {
+        const label = `${x.getAttribute("aria-label") || ""} ${x.getAttribute("data-testid") || ""} ${x.title || ""}`;
+        return SEND.test(label) && !/stop/i.test(label) && !x.disabled;
+      });
       if (b) return b;
     }
     return null;
@@ -244,12 +275,9 @@
     "click",
     (e) => {
       if (!e.isTrusted) return; // our own re-send
+      if (!box || !box.isConnected) box = biggestBox();
       const btn = sendButtonFrom(e.target);
       if (!btn) return;
-      if (!box || !box.isConnected) {
-        const near = [...document.querySelectorAll("textarea, [contenteditable=true]")].find((x) => isBox(x));
-        if (near) box = boxFrom(near);
-      }
       if (working) {
         e.preventDefault();
         e.stopImmediatePropagation();
@@ -265,7 +293,8 @@
 
   chrome.runtime.onMessage.addListener((msg) => {
     if (msg?.type === "pg-protect-box") {
-      box = boxFrom(document.activeElement) || box;
+      box = boxFrom(document.activeElement) || (box && box.isConnected ? box : null) || biggestBox();
+      if (box) place();
       void protect();
     }
     if (msg?.type === "pg-show") {

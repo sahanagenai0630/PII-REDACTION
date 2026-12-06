@@ -195,3 +195,18 @@ def test_terms_edit_upload_and_test(client: TestClient) -> None:
     assert bad.status_code == 422
     a = client.post("/v2/analyse", json={"text": "I hate my Gold Saver plan.", "task": "redact_only"}, headers=VIEWER)
     assert "[TERM_1]" in a.json()["masked_text"]
+
+
+def test_follow_up_route(client: TestClient) -> None:
+    first = client.post("/v2/analyse", json={"text": TEXT, "task": "summarise"}, headers=OFFICER).json()
+    assert first["status"] == "done"
+    r = client.post(
+        f"/v2/followup/{first['request_id']}", json={"question": "What does 219-09-9999 refer to?"}, headers=OFFICER
+    )
+    assert r.status_code == 200
+    body = r.json()
+    assert "219-09-9999" not in body["masked_question"]
+    missing = client.post("/v2/followup/00000000-0000-0000-0000-000000000000", json={"question": "Hi"}, headers=VIEWER)
+    assert missing.status_code == 404 and "Hi" not in missing.text
+    empty = client.post(f"/v2/followup/{first['request_id']}", json={"question": ""}, headers=VIEWER)
+    assert empty.status_code == 422

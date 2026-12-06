@@ -87,6 +87,10 @@ class AskRequest(BaseModel):
     question: str | None = Field(default=None, max_length=1000, repr=False)
 
 
+class FollowUpRequest(BaseModel):
+    question: str = Field(min_length=1, max_length=1000, repr=False)
+
+
 class BatchJson(BaseModel):
     texts: list[str] = Field(min_length=1, max_length=batch_mod.MAX_ROWS, repr=False)
     mode: Literal["fast", "ai"] = "fast"
@@ -225,6 +229,14 @@ def build_mvp_router(
             n_shown=len(body.show),
         )
         return out
+
+    @router.post("/followup/{request_id}")
+    async def follow_up(request_id: str, body: FollowUpRequest, c: CallerDep) -> dict[str, Any]:
+        """Ask more about text or a document that was already protected and answered: same placeholders."""
+        try:
+            return await asyncio.to_thread(service.follow_up, request_id, body.question, svc_caller(c))
+        except KeyError:
+            raise ApiError(404, "unknown_request", "nothing to follow up with this id (or it expired)") from None
 
     # ------------------------------------------------------------------ documents
     @router.post("/documents")

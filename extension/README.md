@@ -6,6 +6,9 @@ Use any AI tool in the browser without sending it personal details. Works in Chr
   holds the message back, hides the personal details in place, then sends it. If the gateway cannot be reached
   the message is not sent. The small **Protect** button above the message box does the same without sending.
   The switch **Protect when I press Send** (popup and Settings) turns this off.
+- **Any other chat site**: open the extension on that site and press **Protect this site**. The browser asks
+  once, for that site only; from then on the same protection runs there (and what is already typed is hidden
+  at once). **Stop** removes it again.
 - **Files**: the popup's **File** tab takes a PDF, Word, Excel, CSV or text file and gives a safe copy
   (Word download or copy as text) to attach to any AI tool.
 - **Whole page**: **Take the text from this page** in the popup, or right-click → **Hide personal details on

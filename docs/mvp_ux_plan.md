@@ -135,3 +135,15 @@ reply (the reply now addresses the writer, not the staff member they mention), t
 written, the 40-review spreadsheet read row by row, the bank statement summarised, a held item released,
 a company word added, found in a sentence and removed, the results expanded, and old links still landing
 on the right screen.
+
+Later the same day:
+
+- **The page starts empty.** The box waits for the person's own text, and the examples sit under it.
+- **Follow-up questions.** People can keep asking about the same text, like a chat. The gateway remembers
+  the protected text and the last three turns for 24 hours, in memory and with placeholders only. Each new
+  question is hidden with the same numbering, so [NAME_1] stays the same person.
+- **Any chat site in the extension.** On a site that is not built in (for example chatbotapp.ai), the popup
+  shows **Protect this site**. The browser asks once, for that site only. The extension then registers the
+  same in-page script there and hides what is already typed. Sites that name no send button are handled
+  too: an icon-only or submit button next to the message box counts as Send, and Enter is pressed again
+  rather than guessing a button.

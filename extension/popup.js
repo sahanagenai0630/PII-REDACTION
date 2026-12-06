@@ -1,5 +1,5 @@
 // Hide details -> paste into any AI -> paste the answer back -> real details back. Only the gateway is called.
-import { getAutoProtect, maskAny, maskFile, pageText, restore, safeCopy, setAutoProtect, status } from "./shared.js";
+import { getAutoProtect, maskAny, maskFile, pageText, protectSite, restore, safeCopy, setAutoProtect, siteState, status, unprotectSite } from "./shared.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -129,6 +129,7 @@ $("auto").onclick = async (e) => {
   e.preventDefault();
   await setAutoProtect($("auto").getAttribute("aria-checked") !== "true");
   await showAuto();
+  await showSite();
 };
 void showAuto();
 
@@ -164,3 +165,53 @@ $("lastClose").onclick = async () => {
     $("lastCopy").hidden = last.kind === "error";
   }
 })();
+
+// ---- this site ------------------------------------------------------------------------------------
+async function activeTab() {
+  const [t] = await chrome.tabs.query({ active: true, currentWindow: true });
+  return t;
+}
+
+async function showSite() {
+  const t = await activeTab();
+  const st = await siteState(t);
+  const card = $("site");
+  if (st.kind === "none") {
+    card.hidden = true;
+    return;
+  }
+  card.hidden = false;
+  card.className = `site ${st.kind === "off" ? "off" : "on"}`;
+  $("siteTitle").textContent = st.host;
+  const btn = $("siteBtn");
+  if (st.kind === "off") {
+    $("siteNote").textContent = "Not protected yet. One tap and Send is protected here too.";
+    btn.hidden = false;
+    btn.className = "btn primary";
+    btn.textContent = "Protect this site";
+  } else {
+    $("siteNote").textContent = (await getAutoProtect()) ? "Protected: details are hidden when you press Send" : "Protect button on. Protect on Send is switched off below";
+    btn.hidden = st.kind !== "added";
+    btn.className = "link";
+    btn.textContent = "Stop";
+  }
+}
+
+$("siteBtn").onclick = async () => {
+  error("");
+  try {
+    const t = await activeTab();
+    const st = await siteState(t);
+    if (st.kind === "off") {
+      await protectSite(t);
+      // hide what is already typed in the box, right away
+      await chrome.tabs.sendMessage(t.id, { type: "pg-protect-box" }).catch(() => undefined);
+    } else if (st.kind === "added") {
+      await unprotectSite(t);
+    }
+  } catch (e) {
+    error(e.message);
+  }
+  await showSite();
+};
+void showSite();
