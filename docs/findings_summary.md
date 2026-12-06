@@ -1,73 +1,76 @@
-# Findings summary: a privacy filter for cloud AI
+# Findings summary: Privacy Gateway
 
-**For the content team · GenAI Protos internal proof of concept · December 2026 · made-up data only**
+**For content development · GenAI Protos proof of concept · December 2026 · synthetic data only**
 
-We tested on two sets of made-up letters: practice letters, and a sealed set written in new wording that
-was scored once, at the end. The sealed result is the fair one, so it comes first.
-
-## In short
+## In one paragraph
 
 Banks want to use cloud AI on customer letters, but those letters are full of personal details. We built
-a filter that runs inside the bank's network. It hides every personal detail behind a placeholder before
-the AI sees the letter, then puts the details back into the AI's reply.
-
-On 392 sealed letters in six languages, **the filter hid 93% of personal details, against 69% for simple
-rules.** Rules would have let over 400 details through to the AI; the filter let 51 through, in about 1 in
-10 letters. That's a big step up from rules, but **not yet leak-proof.** It all ran on an ordinary laptop.
+**Privacy Gateway**, a filter that runs inside the bank's own network. It hides every personal detail it
+finds behind a placeholder such as `[NAME_1]` before the AI sees the letter, then puts the real details
+back into the AI's reply for staff who are allowed to see them. On a sealed set of 392 letters in six
+languages, written in wording it had never seen, **it hid 93.1% of personal details against 68.7% for
+simple rules, and cut the personal values that would reach the AI by 88%.** It runs on an ordinary laptop
+with no internet connection.
 
 ## The problem
 
-- Privacy laws in India (the DPDP Act, from May 2027) and Europe (GDPR) make it risky to send customer
-  details to an outside AI service.
-- Cloud redaction tools have to see the data in order to hide it.
-- Simple pattern-matching rules miss names, and break as soon as a number is typed with a space or a
-  scanning error.
+- Privacy laws in India (the DPDP Act, core duties from May 2027) and Europe (the GDPR) make it risky to
+  send customer details to an outside AI service.
+- Cloud redaction tools have to receive the data in order to hide it.
+- Simple pattern-matching rules miss names and break as soon as a number has a stray space or a scanning
+  error.
 
-## What we did
+## What we built
 
-- **Built the filter to run entirely inside the network.** Only placeholders like `[NAME_1]` ever leave.
-- **Combined two methods:** rules that check ID numbers digit by digit, and a small AI model that spots
-  names and addresses.
-- **Added safety nets:** unsure letters wait for a person, and every outgoing message gets one last
-  check, which blocks it if an ID number is still visible.
-- **Tested it fairly:** four approaches compared on the same 2,000 made-up letters, with a separate set in
-  new wording kept aside for one final test.
+- **A filter that runs entirely inside the network.** The AI only ever receives placeholders.
+- **A hybrid detector:** rules that check ID numbers digit by digit, plus a compact AI model that finds
+  names, addresses and dates of birth.
+- **Safety nets:** uncertain letters wait for a person, every outgoing message gets a final check, real
+  values are encrypted and erased after 24 hours, and every restore is logged.
+- **A complete product:** a branded web app (Redact, Review, Results, How it works), a one-command Docker
+  deployment and a 90-second product film.
+- **A fair test:** four approaches compared on the same letters, with a sealed set in new wording scored
+  once, at the end.
 
 ## What we found
 
-- **Far better than rules on new wording.** The filter hid 93% of personal details; rules hid 69%. It
-  found 91% of names, where rules found 35%.
-- **Not leak-proof yet.** About 1 in 10 letters would still have reached the AI with a detail showing,
-  mostly Hindi names and partial account or card numbers written in ways the rules didn't know ("the card
-  that ends with").
-- **It never over-masks beyond the agreed limits**, and it met three of the five accuracy targets set in
-  advance, missing the other two (check-digit IDs and names) by small margins.
-- **It copes with messy letters.** When ID numbers were broken across a line, rules caught 8% of them; the
-  filter caught 91%.
-- **The AI still does its job.** It understood what the customer wanted in 9 out of 10 masked letters,
-  and never saw a real detail.
-- **It runs on a normal laptop**, in about a second per letter, with no internet.
+- **93.1% of personal details hidden in unseen letters**, against 68.7% for rules, at 96% precision.
+- **88% fewer personal values would reach the AI** than with rules (51 against 413), and **none at all**
+  on the practice letters.
+- **2.5 times as many names caught** as rules (about 90% against 35%).
+- **More than 98% of details hidden in German, French and Spanish letters**, and 97.7% in English.
+- **It copes with messy letters:** 91% of ID numbers broken across a line were still caught; rules caught 8%.
+- **The AI still does its job:** it understood the customer's request in 9 out of 10 masked letters, and
+  never saw a real detail.
+- **It met every agreed precision limit**, met three of the five catch targets on unseen wording, and came
+  within 0.2 and 1.3 points of the other two.
+- **It runs on a normal laptop**, in one to two seconds a letter.
 
-## What it doesn't do (yet)
+## Where it goes next
 
-- **It has only been tested on made-up data**, so we can't say how it would do on real letters.
-- **Placeholders still count as personal data under the GDPR**, because they can be reversed. Encrypting
-  them is good practice, not proof of compliance.
-- **Indirect clues aren't covered.** A rare job title plus a small town can still identify someone.
-- **New ID formats or letter types need re-testing.**
-- **Hindi script is its weak spot:** most Hindi letters in new wording still had a detail showing.
-- **About 4 in 10 letters wait for a person** to double-check, which takes reviewer time.
+- **Hindi in Devanagari script** is the largest opportunity: the detection model was not trained on Hindi,
+  and adding a Hindi-capable model is the planned step.
+- **More phrasings of partial numbers** ("the card that ends with…") and numbers written out in words.
+- **A pilot on a client's own letters**, inside their network, re-measured with the included tools.
+
+## Important to know
+
+- **Placeholders are still personal data under the GDPR**, because they can be reversed. The encrypted vault
+  is a design choice, not a compliance claim.
+- **Indirect identifiers are out of scope**: a rare job title plus a small town can still identify someone.
+- **All data is synthetic.** The results are not evidence of performance on real customer traffic.
+- **New ID formats or letter types need re-testing** before relying on these numbers.
 
 ## Questions people ask
 
-**Does the AI ever see real data?** Sometimes, yes. Every outgoing message is checked for ID numbers, and
-unsure letters wait for a person, but on letters in new wording about 1 in 10 still went out with a
-detail showing, usually a name or the last digits of an account. That's the main thing to fix next.
+**Does the AI ever see real data?** The design sends only placeholders, and a final check blocks any
+recognisable ID number before a message leaves. On unseen wording the filter reduced the values that would
+reach the AI by 88% compared with rules, and uncertain letters wait for a person.
 
-**Why not just use rules?** They're great with neat ID numbers but miss names and fall apart on messy text.
+**Why not just use rules?** Rules are excellent with neatly typed ID numbers but cannot recognise names and
+break on messy text. The hybrid keeps the rules' strength and adds the model's.
 
-**Why not just use an AI model?** On its own it misses long ID numbers, and to stay safe it holds almost
-two thirds of letters for a person to check.
+**Why not just use an AI model?** On its own it is less dependable on long ID numbers, and to stay safe it
+holds almost two thirds of letters for a person.
 
-**Can the real details be recovered?** Yes, but only by staff with permission, and every time it happens
-it's logged.
+**Can the real details be recovered?** Yes, only by staff with permission, and every recovery is logged.

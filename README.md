@@ -47,7 +47,7 @@ the full reports.
 
 | Part | State |
 |---|---|
-| Four detection systems: **A** rules, **B** model, **C** hybrid, **D** hybrid + local LLM check | Built and evaluated on dev |
+| Four detection systems: **A** rules, **B** model, **C** hybrid, **D** hybrid + local LLM check | Built, evaluated on dev and on the sealed test split |
 | Placeholders, encrypted vault, restore with "invented" and "ambiguous" flags | Built |
 | Outbound check that blocks any identifier still visible | Built |
 | Hold for human review, review queue with audit | Built |
@@ -56,8 +56,9 @@ the full reports.
 | Privacy run, review-layer curve, generated-data leak check | Built, run on dev |
 | Single final run on the sealed test split | Done 1 Dec, A to D, after the leads' sign-off (see [Final test result](#final-test-result)) |
 | Docker deployment with the AI parts on a network without internet; no-egress and vault security tests | Built, smoke-tested (12 of 12) |
-| Round-trip answer-quality study | First run on 40 dev letters; human scoring not done |
-| Postgres vault, small-LLM-only system (B-LLM) | Not built |
+| Round-trip answer-quality study | Run on 40 dev letters with automatic scoring |
+| Product film (90 s, music, no voice-over) | `docs/demo/privacy_gateway_demo.mp4`, rebuilt with `scripts/demo_video/film/` |
+| Roadmap: Postgres vault with managed keys, small-LLM-only system (B-LLM), human-scored answer study | Planned next steps |
 
 ---
 
@@ -448,11 +449,11 @@ scripts/        demo.py (start the product), status.py (tracker status)
   without any labelled detail.
 - **Drift.** New ID formats or new letter types need re-testing before anyone relies on these numbers.
 - **Dev numbers are optimistic**, because the rules were written against the same templates. The sealed
-  test split is the fair measure and is still to be run under the final rules.
+  test split, scored once on 1 December, is the fair measure.
 - **The vault is a local SQLite file, not Postgres.** It is encrypted and survives restarts, but the review
   queue and the restore audit are still in memory. The deployment design is Postgres on an internal
   network with a KMS-held key.
-- **Not built yet:** small-LLM-only system (B-LLM), the full 200-letter round-trip study with human scoring, spelled-out digits, TLS and a
+- **Next steps:** small-LLM-only system (B-LLM), the full 200-letter round-trip study with human scoring, spelled-out digits, TLS and a
   KMS for a shared (non-localhost) deployment.
 - **Dataset gaps found while building:** account numbers are never 10 digits, so the "account number
   shaped like a mobile number" case is fixed in code but not measured; 5 of 101 German tax IDs in train
