@@ -2,7 +2,7 @@
 //   node film/capture_product.js [outDir] [all|app|protect|rest|ext]   (protect: up to the spreadsheet; rest: from the bank statement on)     (DSF=2 for film stills; default out/product)
 // Needs the gateway on http://localhost:8000 (python scripts/demo.py) with the local AI running, and Edge.
 // Start from a fresh gateway so To check holds a single example. Then, for the documents:
-//   python film/shrink_stills.py   (out/product -> docs/mvp/screens at 1x)
+//   python film/copy_stills.py   (out/product -> docs/mvp/screens, full 2x resolution)
 const puppeteer = require("puppeteer-core");
 const fs = require("fs");
 const path = require("path");
@@ -191,6 +191,8 @@ t.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefau
     await chat.waitForFunction(() => window.sent.length > 0, { timeout: 30000 });
     await chat.click("textarea");
     await chat.type("textarea", "My colleague Arjun Mehta will call from +91 98201 44551.");
+    await wait(800);
+    await chat.screenshot({ path: path.join(OUT, "18b_ext_chat_before_send.png") }); // real details in the box, before Send
     await chat.keyboard.press("Enter");
     await chat.waitForFunction(() => window.sent.length > 1, { timeout: 30000 });
     await chat.type("textarea", "Please draft a note to Priya Nair, copying Arjun Mehta.");
@@ -217,6 +219,12 @@ t.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefau
     await pop.waitForFunction(() => !document.getElementById("fileOut").hidden || !document.getElementById("error").hidden, { timeout: 60000 });
     await wait(500);
     await pop.screenshot({ path: path.join(OUT, "21_ext_file.png") });
+
+    const opt = await b.newPage();
+    await opt.setViewport({ width: 900, height: 560, deviceScaleFactor: Number(process.env.DSF || 1) });
+    await opt.goto(`chrome-extension://${id}/options.html`, { waitUntil: "load" });
+    await wait(800);
+    await opt.screenshot({ path: path.join(OUT, "22_ext_settings.png") });
     console.log("ext done");
   }
   await b.close();

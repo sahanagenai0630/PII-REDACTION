@@ -26,8 +26,9 @@ them.
 The work started as a proof of concept on customer letters. On 392 sealed synthetic letters in six languages,
 written in wording the system had never seen, it hid 93.1% of personal details, against 68.7% for plain rules.
 The number of personal values that would have reached the AI fell from 413 to 51. We then turned it into a
-product that takes any text or file, answers follow-up questions, keeps a company's own terms private, and
-comes with a browser extension for ChatGPT, Gemini, Copilot, Claude and other chat sites. On 300 mixed reviews
+product that takes any text or file, answers follow-up questions and keeps a company's own terms private.
+Its browser extension brings the same protection into ChatGPT, Gemini, Copilot, Claude and other chat sites:
+people type as usual, and the details are swapped for placeholders when they press Send. On 300 mixed reviews
 and complaints in US and UK formats, the product hides 96.0% of personal details, against 27.9% for rules
 alone.
 
@@ -69,6 +70,23 @@ fails, the message is not sent.
   answer appears first, with the checks one tap away.
 - **Compared with rules every time:** each evaluation shows the rules-only result next to ours.
 
+### The browser extension: protection where people already work
+
+Many staff already use AI chat sites at work and paste in what they are working on. The extension protects
+them there, with no new tool to learn. In ChatGPT, Gemini, Copilot and Claude, pressing Send (the button or
+Enter) first has the company's gateway swap the personal details for placeholders, and only then sends the
+message. Any other chat site can be added with one tap. If the gateway cannot be reached, nothing is sent.
+
+- **Install:** download it from the web app and load it in Chrome or Edge in about a minute, or IT installs it
+  for everyone through browser policy.
+- **One numbering per chat:** the same person keeps the same placeholder in every message of a chat, so one
+  answer can be restored in one go.
+- **Files and pages:** a PDF, Word, Excel or CSV file becomes a safe Word copy to attach, and the text of an
+  open page (an email, for example) can be masked too.
+- **Real details back:** right-click the AI's answer, or paste it into the popup. Only permitted staff get the
+  real details, and every restore is logged.
+- **Talks only to the company's gateway:** nothing is sent to GenAI Protos or anyone else.
+
 ### From proof of concept to product
 
 | | Proof of concept | Product today |
@@ -104,8 +122,9 @@ The product hid 96.0% of personal details in mixed reviews and complaints, again
 - 106 of 106 planted details hidden in a 60-page document, at about 1.4 seconds a page on a laptop CPU.
 - Mood read correctly in 90.0% of masked texts by the local AI, against 65.0% for a keyword method. Masking
   changed the mood in only 7.5% of texts (same mood in 92.5%).
-- In the extension, the same two people kept the same placeholders across three messages, and one answer
-  came back with all four real details in place.
+- In the extension, the chat site received placeholders only in every message, whether it was sent with the
+  button or the Enter key. The same two people kept the same placeholders across three messages, and one
+  answer came back with all four real details in place.
 
 ### Hiding personal details, by method (300 texts, 705 details)
 
@@ -123,6 +142,8 @@ The product hid 96.0% of personal details in mixed reviews and complaints, again
 Synthetic texts only. Confidence intervals: bootstrap over texts, 1,000 resamples.
 
 ## 04 Screenshots
+
+### The web app
 
 The product in use, on synthetic examples.
 
@@ -148,11 +169,19 @@ The product in use, on synthetic examples.
 
 ![Screenshot 11 — Results, always shown next to plain rules](mvp/screens/13_results.png)
 
-![Screenshot 12 — Extension popup: protect a new chat site with one tap](mvp/screens/17_ext_popup_protect_site.png "8")
+### The browser extension, step by step
 
-![Screenshot 13 — The chat site receives placeholders only, numbered the same across messages](mvp/screens/19_ext_chat_placeholders_only.png)
+Run in Edge on a test chat page that works like an AI chat site (no AI behind it), with synthetic details.
 
-![Screenshot 14 — Put back: the real details return to the answer](mvp/screens/20_ext_put_back.png "8")
+![Screenshot 12 — Step 1: on a new chat site, one tap on Protect this site](mvp/screens/17_ext_popup_protect_site.png "7")
+
+![Screenshot 13 — Step 2: the person types as usual; the real details are still in the box](mvp/screens/18b_ext_chat_before_send.png)
+
+![Screenshot 14 — Step 3: after Send, the chat site received placeholders only, with one numbering across three messages](mvp/screens/19_ext_chat_placeholders_only.png)
+
+![Screenshot 15 — Step 4: Put back turns an example answer into one with all four real details in the right places](mvp/screens/20_ext_put_back.png "7")
+
+![Screenshot 16 — Step 5: a file made safe in the popup, 6 personal details hidden, ready to attach](mvp/screens/21_ext_file.png "7")
 
 ## 05 Tech Stack & Ecosystem
 
@@ -206,6 +235,13 @@ person's name. On mixed reviews, rules hid 27.9% of details and the product hid 
 
 **Do people have to change how they use AI?**
 No. With the extension, they type as usual and press Send in the AI tool they already use.
+
+**Which AI tools does the extension work with?**
+ChatGPT, Gemini, Copilot and Claude out of the box, and any other chat site after one tap on Protect this
+site. It runs in Chrome and Edge.
+
+**What happens if the gateway is down?**
+Nothing is sent. The message stays in the box, so personal details never go out unprotected.
 
 **Can it keep our own product and project names private?**
 Yes. Type a word or upload a spreadsheet. No code changes are needed.

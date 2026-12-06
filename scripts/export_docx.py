@@ -11,7 +11,7 @@ Brand (docs/reference/brand-guidelines/BRAND-GUIDELINES.md): logo on top, Google
 system font if it is not installed), text in Charcoal #2B2828, headings in Primary Blue #1F5BF0 and
 Charcoal, table headers in Navy #0B1B29, borders Slate 200 #E2E8F0.
 
-Handles the Markdown we write: #/##/### headings, paragraphs, "- " and "1. " lists, tables, ``` code
+Handles the Markdown we write: #/##/### headings (#### is shown like ###), paragraphs, "- " and "1. " lists, tables, ``` code
 blocks, "> " notes, images (an .svg is replaced by the .png next to it; a title such as "8" sets the width in cm), **bold**, *italic*, `code` and
 [links](url). Anything still in {{DOUBLE_BRACES}} or marked "[Final test run: pending]" is highlighted in
 yellow so it cannot slip into a final copy unnoticed.
@@ -177,7 +177,7 @@ def convert(src: Path, out: Path, footer_text: str = "GenAI Protos · internal P
                 i += 1
             add_table(doc, rows)
             continue
-        if m := re.match(r"^(#{1,3}) (.*)", line):
+        if m := re.match(r"^(#{1,4}) (.*)", line):  # #### is shown like ###
             level, text = len(m.group(1)), m.group(2)
             if level == 1 and first_h1:  # document title
                 par = doc.add_paragraph()
@@ -233,7 +233,35 @@ def convert(src: Path, out: Path, footer_text: str = "GenAI Protos · internal P
 
     doc.core_properties.author = "GenAI Protos"
     doc.core_properties.title = src.stem.replace("_", " ")
+    _keep_full_resolution(doc)
     doc.save(str(out))
+
+
+# Elements that come after w:doNotAutoCompressPictures in the settings schema (CT_Settings order matters to Word).
+_AFTER_NO_COMPRESS = (
+    "forceUpgrade",
+    "captions",
+    "readModeInkLockDown",
+    "smartTagType",
+    "schemaLibrary",
+    "shapeDefaults",
+    "doNotEmbedSmartTags",
+    "decimalSymbol",
+    "listSeparator",
+)
+
+
+def _keep_full_resolution(doc) -> None:
+    """Tell Word not to compress pictures, so screenshots stay sharp in the file and in a PDF made from it."""
+    settings = doc.settings.element
+    if settings.find(qn("w:doNotAutoCompressPictures")) is not None:
+        return
+    flag = OxmlElement("w:doNotAutoCompressPictures")
+    later = [c for c in settings if any(c.tag == qn(f"w:{n}") for n in _AFTER_NO_COMPRESS)]
+    if later:
+        later[0].addprevious(flag)
+    else:
+        settings.append(flag)
 
 
 def main() -> None:

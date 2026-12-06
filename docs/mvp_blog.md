@@ -67,10 +67,22 @@ No detector catches everything, so the product is designed to fail safe:
 
 ## Where people use it
 
-In the web app, someone pastes a message, a PDF or a spreadsheet and taps what they want the AI to do. In the
-browser, our extension protects ChatGPT, Gemini, Copilot and Claude, and any other chat site added with one
-tap, when the person presses Send. It keeps one numbering for the whole chat, so `[NAME_1]` is the same
-person from the first message to the last.
+In the web app, someone pastes a message, a PDF or a spreadsheet and taps what they want the AI to do.
+
+The bigger change is the browser extension. A lot of people already use AI chat sites at work, and they paste
+in whatever they are working on. The extension lets them carry on exactly as before. They type in ChatGPT,
+Gemini, Copilot or Claude, or any other chat site added with one tap, and when they press Send the company's
+gateway swaps the personal details for placeholders before the message leaves the browser:
+
+```
+They type:     My colleague Arjun Mehta will call from +91 98201 44551.
+The AI gets:   My colleague [NAME_2] will call from [PHONE_2].
+```
+
+The whole chat shares one numbering, so `[NAME_1]` is the same person from the first message to the last.
+When the AI answers, they right-click the answer (or paste it into the extension) and the real details come
+back, but only for staff who are allowed to see them. If the gateway cannot be reached, the message is simply
+not sent. And the extension only ever talks to the company's own gateway, never to us or anyone else.
 
 ## Worth knowing
 

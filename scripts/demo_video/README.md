@@ -48,7 +48,7 @@ answer, spreadsheets and files, To check, your company's words, the dock, and th
 | File | What it does |
 |---|---|
 | `film/capture_product.js` | 2× stills of every feature and the extension (`out/product/`); a fresh gateway keeps To check to one example |
-| `film/shrink_stills.py` | The same stills at 1× for the documents (`docs/mvp/screens/`) |
+| `film/copy_stills.py` | The same stills at full 2× resolution for the documents (`docs/mvp/screens/`) |
 | `film/product.html`, `film/product.js` | The film |
 | `film/product_music.py` | Its soundtrack (`out/product_music.wav`), on the same 2.5 s bar grid |
 
@@ -57,7 +57,7 @@ cd scripts/demo_video
 python ../demo.py                          # in another window: the gateway on :8000, local AI running
 set DSF=2
 node film/capture_product.js               # out/product/ (about 10 minutes on a laptop CPU: real AI answers)
-python film/shrink_stills.py               # docs/mvp/screens/ (needs Pillow)
+python film/copy_stills.py                # docs/mvp/screens/ at 2x (needs Pillow)
 python film/product_music.py               # out/product_music.wav
 set FILM=product
 node film/render.js preview 25 60 110      # optional: out/product_preview_*.png

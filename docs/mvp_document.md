@@ -117,27 +117,81 @@ Old links such as `#/many` and `#/batch` still land on Protect.
 
 ### 1.5 The browser extension
 
-The extension (Chrome and Edge) brings the same protection to the AI tools people already use.
+**Why it matters.** Many people already use AI chat sites at work, and they paste in whatever they are working
+on: a customer's complaint, an email thread, a claim. The web app protects people who come to it. The
+extension protects people where they already are. They keep using ChatGPT, Gemini, Copilot or Claude exactly
+as before, and when they press Send, the company's own gateway swaps the personal details for placeholders
+before the message leaves the browser. There is nothing new to learn, and no change to how anyone works.
 
-- **Just press Send.** In ChatGPT, Gemini, Copilot and Claude, the message is hidden the moment Send is
-  pressed (button or Enter), then sent with placeholders only. If the gateway cannot be reached, nothing is
-  sent and the message stays in the box.
-- **Any other chat site.** On a site that is not built in, the popup shows **Protect this site**. The browser
-  asks once, for that site only; from then on Send is protected there too. Send buttons without a label (an
-  arrow icon) are recognised.
-- **One numbering per chat.** Every message in one tab on one site shares one numbering, so [NAME_1] is the
-  same person in the first message and the tenth, and one answer goes back in one go.
-- **Files and whole pages.** The popup takes a PDF, Word, Excel, CSV or text file and gives back a safe Word
-  copy to attach, or takes the text of the page being read (an open email, for example).
-- **Get the real details back.** Paste the AI's answer into **Put back**, or select it and right-click. Real
-  details come back only for staff with permission, and every restore is logged.
-- The extension talks only to the company's own gateway. Nothing goes to GenAI Protos or anyone else.
+It runs in Chrome and Edge and talks only to the company's own gateway. Nothing goes to GenAI Protos or
+anyone else.
 
-![Figure 9 — In any AI chat, only placeholders are sent](mvp/screens/19_ext_chat_placeholders_only.png)
+**What it does**
 
-![Figure 10 — The popup: protect a new chat site with one tap](mvp/screens/18_ext_popup_protected.png "8")
+| Feature | What happens |
+|---|---|
+| Protect on Send | In ChatGPT, Gemini, Copilot and Claude, the message is masked when Send is pressed (the button or Enter), and only then sent. If the gateway cannot be reached, nothing is sent and the message stays in the box |
+| Any other chat site | One tap on **Protect this site**. The browser asks once, for that site only, and from then on Send is protected there too. Send buttons that are only an arrow icon are recognised |
+| One numbering per chat | Every message in one tab on one site shares one numbering, so [NAME_1] is the same person in the first message and the tenth |
+| Files and pages | The popup takes a PDF, Word, Excel, CSV or text file and gives back a safe Word copy to attach, or takes the text of the page being read, such as an open email |
+| Real details back | Select the AI's answer and right-click **Put the real details back**, or paste it into the **Put back** tab. Only staff with permission get the real details, and every restore is logged |
 
-![Figure 11 — Put back: the real details return, one numbering for the whole chat](mvp/screens/20_ext_put_back.png "8")
+**Install (about a minute).** Open **Extension** in the web app and press **Download the extension**. Unzip it,
+open the browser's Extensions page, turn on Developer mode, choose **Load unpacked** and pick the unzipped
+folder. For a company roll-out, IT can install it for everyone through browser policy instead (section
+2.10).
+
+![Figure 9 — The Extension page in the web app: what it does, the download and three install steps](mvp/screens/16_extension_page.png)
+
+#### Demo, step by step
+
+The demo below was run in Edge on a test chat page that behaves like an AI chat site (a message box and an
+arrow-only Send button, with no AI behind it), so that every step could be repeated and checked. All names
+and numbers are synthetic.
+
+**Step 1. Protect the site.** The test page is not one of the four built-in sites, so the popup offers
+**Protect this site**. One tap, and the popup confirms: "Protected: details are hidden when you press Send".
+
+![Figure 10 — Before: the site is not protected yet, and one tap protects it](mvp/screens/17_ext_popup_protect_site.png "7")
+
+![Figure 11 — After: Send is protected on this site](mvp/screens/18_ext_popup_protected.png "7")
+
+**Step 2. Type as usual.** Here the person has already sent "Hi, I am Priya Nair and my phone is +91 98470
+33121", which went out as placeholders. Now they type a second message with real details in it: "My colleague
+Arjun Mehta will call from +91 98201 44551."
+
+![Figure 12 — The real details are still in the box. Nothing has been sent yet](mvp/screens/18b_ext_chat_before_send.png)
+
+**Step 3. Press Send.** The extension holds the message back, has it masked by the gateway, and then sends
+it. The chat site only receives placeholders. A third message, "Please draft a note to Priya Nair, copying
+Arjun Mehta", is sent the same way. Priya stays [NAME_1] and Arjun stays [NAME_2] in every message, because
+the whole chat shares one numbering.
+
+![Figure 13 — What the chat site received: placeholders only, the same numbering across three messages](mvp/screens/19_ext_chat_placeholders_only.png)
+
+**Step 4. Get the real details back.** The AI answers with placeholders. The person selects the answer and
+right-clicks **Put the real details back**, or pastes it into the **Put back** tab. In the demo we pasted an
+example answer, "Dear [NAME_1], [NAME_2] will call you on [PHONE_2] today. We also have [PHONE_1] on file.",
+and it came back as "Dear Priya Nair, Arjun Mehta will call you on +91 98201 44551 today. We also have +91
+98470 33121 on file." All four details went back to the right person, from one answer that spans three
+messages.
+
+![Figure 14 — Put back: one answer, all four real details back in the right places](mvp/screens/20_ext_put_back.png "7")
+
+**Step 5. Files too.** In the **File** tab the person drops a file (here, a synthetic change-of-address
+letter). Six personal details are hidden, and the safe copy can be downloaded as Word or copied as text, to
+attach to any AI tool.
+
+![Figure 15 — A file made safe in the popup: 6 personal details hidden](mvp/screens/21_ext_file.png "7")
+
+**Step 6. Settings.** The settings page shows the one address the extension talks to, the access key (needed
+only for putting real details back) and the **Protect when I press Send** switch.
+
+![Figure 16 — Settings: one gateway address, and nothing sent anywhere else](mvp/screens/22_ext_settings.png "12")
+
+**What the demo showed:** in all three messages the chat site received placeholders only. Typed text, a click
+on the arrow button and the Enter key were all protected. One answer brought back all four real details, each
+in the right place.
 
 ### 1.6 What happens to one request
 
@@ -169,7 +223,7 @@ The extension (Chrome and Edge) brings the same protection to the AI tools peopl
 
 Diagram: `docs/architecture/mvp_arch.svg` (editable source) and `mvp_arch.png`.
 
-![Figure 12 — Privacy Gateway architecture: what stays inside the company, and the only line placeholders cross](architecture/mvp_arch.png)
+![Figure 17 — Privacy Gateway architecture: what stays inside the company, and the only line placeholders cross](architecture/mvp_arch.png)
 
 The MVP is a layer next to the POC, not a rewrite. The sealed POC (systems A to D, scoring, pass marks,
 test results) is unchanged; the MVP reuses its normaliser, rules, NER model, merger, tokeniser, vault,

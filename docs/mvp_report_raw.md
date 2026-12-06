@@ -106,11 +106,33 @@ download. The other pages are To check (anything held for a person), Your words 
 Results (all the numbers), How it works, and Extension. Instead of a header bar or a sidebar, the pages are
 in a small floating dock at the bottom of the screen.
 
-The browser extension works in ChatGPT, Gemini, Copilot and Claude. When the person presses Send, the
-message is masked first and only the placeholder version goes to the chat. If the gateway cannot be
-reached, nothing is sent. Any other chat site can be added with one tap ("Protect this site"). It can also
-take a file and give back a safe Word copy, and "Put back" returns the real details into the AI's answer.
-The extension only talks to the company's own gateway.
+The browser extension is the part I think matters most, because people already use AI chat sites at work
+and paste customer details into them. With the extension they don't have to change anything: they keep
+typing in ChatGPT, Gemini, Copilot or Claude, and when they press Send, the message is masked by our gateway
+first and only the placeholder version goes to the chat. If the gateway cannot be reached, nothing is sent.
+Any other chat site can be added with one tap ("Protect this site"). It installs in Chrome or Edge in about a
+minute from the Extension page in the web app, and it only talks to the company's own gateway.
+
+This is how I demoed it, in Edge, on a test chat page that works like an AI chat site but has no AI behind it:
+
+1. On the test page, I opened the extension and pressed "Protect this site". The popup then said
+   "Protected: details are hidden when you press Send".
+2. I sent "Hi, I am Priya Nair and my phone is +91 98470 33121". The chat page received "Hi, I am [NAME_1]
+   and my phone is [PHONE_1]."
+3. I typed "My colleague Arjun Mehta will call from +91 98201 44551" and pressed Enter. The page received
+   "My colleague [NAME_2] will call from [PHONE_2]."
+4. I sent "Please draft a note to Priya Nair, copying Arjun Mehta". The page received "Please draft a note to
+   [NAME_1], copying [NAME_2]". Priya stayed [NAME_1] across the messages, because one chat keeps one
+   numbering.
+5. In the "Put back" tab I pasted an example answer, "Dear [NAME_1], [NAME_2] will call you on [PHONE_2]
+   today. We also have [PHONE_1] on file." It came back as "Dear Priya Nair, Arjun Mehta will call you on +91
+   98201 44551 today. We also have +91 98470 33121 on file."
+6. In the "File" tab I dropped a synthetic change-of-address letter. It hid 6 personal details and gave a
+   safe Word copy to attach.
+
+![Before Send: the real details are still in the box, and the earlier message already went out as placeholders](mvp/screens/18b_ext_chat_before_send.png)
+
+![After Send: the chat site received placeholders only, with one numbering across three messages](mvp/screens/19_ext_chat_placeholders_only.png)
 
 ## 7. Architecture
 

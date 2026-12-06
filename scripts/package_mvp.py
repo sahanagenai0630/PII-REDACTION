@@ -3,7 +3,8 @@
     python scripts/package_mvp.py                      -> ~/Downloads/Privacy Gateway MVP.zip
     python scripts/package_mvp.py -o some/folder/x.zip
 
-Export the documents first (scripts/export_docx.py, then the case study and report to PDF from Word).
+Export the documents first: scripts/export_docx.py, then PDF from Word, then scripts/pdf_full_res.py so the
+PDFs carry the full-resolution screenshots.
 """
 
 from __future__ import annotations
@@ -22,8 +23,11 @@ FILES = {
     "mvp_case_study.docx": f"{TOP}/Privacy Gateway MVP - Case Study.docx",
     "mvp_case_study.pdf": f"{TOP}/Privacy Gateway MVP - Case Study.pdf",
     "mvp_report_raw.docx": f"{TOP}/Privacy_Gateway_MVP_raw.docx",
+    "mvp_report_raw.pdf": f"{TOP}/Privacy_Gateway_MVP_raw.pdf",
     "mvp_document.docx": f"{TOP}/Privacy Gateway MVP - Functional and Technical Document.docx",
+    "mvp_document.pdf": f"{TOP}/Privacy Gateway MVP - Functional and Technical Document.pdf",
     "mvp_blog.docx": f"{TOP}/Privacy Gateway MVP - Blog.docx",
+    "mvp_blog.pdf": f"{TOP}/Privacy Gateway MVP - Blog.pdf",
     "architecture/mvp_arch.png": f"{IMAGES}/architecture.png",
     "architecture/mvp_arch.svg": f"{IMAGES}/architecture (editable).svg",
     "demo/privacy_gateway_product.mp4": f"{VIDEO}/Privacy Gateway MVP.mp4",
