@@ -198,7 +198,7 @@ carries placeholders only.
 | Files | pypdf, python-docx, openpyxl |
 | Web app | React, Vite, TypeScript, plain CSS modules, GenAI Protos brand |
 | Browser extension | Chrome and Edge, Manifest V3; talks only to the company's own gateway |
-| Deployment | Docker Compose; the detector needs no internet connection at run time |
+| Deployment | Deployed with Docker Compose on one workstation and tested (12 of 12 smoke checks, plus the MVP checks). The detector and local AI run on an internal network with no internet access |
 | Evaluation | Our own scorer with bootstrap intervals, with the rules-only baseline in every run |
 
 ## 06 Limitations

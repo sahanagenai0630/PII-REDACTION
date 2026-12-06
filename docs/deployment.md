@@ -76,6 +76,25 @@ Then open <http://localhost:8000>.
 | 10 | only the proxy publishes a port, and only on 127.0.0.1 |
 | 11 | the gateway runs as non-root on a read-only filesystem, and its logs carry no letter values |
 
+## MVP in the deployment (6 Dec 2026)
+
+The same stack serves the MVP (`/v2`, the product UI and the browser extension):
+
+- The image also carries `mvp/`, `extension/`, `configs/custom_terms.yaml`, `app/static/mvp_samples.json`
+  and `data/mvp/sample_reviews.csv`.
+- The company's word list is written to `/data/runtime` (`CUSTOM_TERMS_PATH`), a named volume `runtime`, so
+  edits made in Your words survive restarts. The rest of the file system stays read-only.
+- `deploy/nginx.conf`: the `/v2/` routes accept bodies up to 26 MB (files up to the gateway's 25 MB limit);
+  every other route keeps 256 KB.
+- `deploy/smoke_test.sh` section 9 adds seven MVP checks: routes served, a US review masked, one numbering per
+  chat, a file read and masked, bodies over 256 KB reaching the gateway, the extension download, and the word
+  list volume writable.
+- Checked on 6 Dec by starting the gateway from exactly the files the image copies: health ok, and every MVP
+  check passed.
+
+After pulling, rebuild: `make deploy-setup` (or `docker compose --env-file .env.secrets build gateway`), then
+`make deploy` and `make deploy-test`.
+
 ## Tested on 30 Nov 2026
 
 Intel i7-8665U (8 threads, CPU only), 16 GB RAM, Ubuntu, Docker 29.1.3, Compose 2.40.3, buildx 0.30.1.

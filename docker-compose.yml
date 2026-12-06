@@ -50,6 +50,7 @@ services:
       LOG_LEVEL: INFO
     volumes:
       - vault:/data/vault
+      - runtime:/data/runtime   # the company's word list, as edited in Your words
     tmpfs:
       - /tmp
       - /home/app
@@ -110,5 +111,6 @@ networks:
 
 volumes:
   vault:
+  runtime:
   ollama_models:
   postgres_data:

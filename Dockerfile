@@ -35,7 +35,7 @@ RUN for attempt in 1 2 3; do \
 # ---------------------------------------------------------------- 3. runtime
 FROM python:3.11-slim-bookworm AS runtime
 RUN groupadd --system --gid 10001 app && useradd --system --uid 10001 --gid app --home /home/app app \
- && mkdir -p /data/vault /home/app && chown -R app:app /data /home/app
+ && mkdir -p /data/vault /data/runtime /home/app && chown -R app:app /data /home/app
 COPY --from=deps /opt/venv /opt/venv
 COPY --from=deps /opt/hf /opt/hf
 WORKDIR /app
@@ -46,6 +46,12 @@ COPY idformats/ idformats/
 COPY app/__init__.py app/__init__.py
 COPY app/static/samples.json app/static/samples.json
 COPY docs/results/ docs/results/
+# MVP (/v2): its code, the browser extension offered for download, the starting word list and the samples
+COPY mvp/ mvp/
+COPY extension/ extension/
+COPY configs/custom_terms.yaml configs/custom_terms.yaml
+COPY app/static/mvp_samples.json app/static/mvp_samples.json
+COPY data/mvp/sample_reviews.csv data/mvp/sample_reviews.csv
 COPY --from=ui /ui/dist ui/dist
 
 ENV PATH=/opt/venv/bin:$PATH \
@@ -57,7 +63,7 @@ ENV PATH=/opt/venv/bin:$PATH \
     DETECTOR_MODE=pipeline \
     PROXY_MODE=pipeline \
     SYNTHETIC_ONLY=true \
-    VAULT_PATH=/data/vault/vault.db
+    VAULT_PATH=/data/vault/vault.db \n    CUSTOM_TERMS_PATH=/data/runtime/custom_terms.yaml
 
 USER app
 EXPOSE 8000

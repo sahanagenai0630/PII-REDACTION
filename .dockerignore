@@ -8,6 +8,7 @@
 !.env.example
 *.key
 data/
+!data/mvp/sample_reviews.csv
 runs/
 outputs/
 models/

@@ -305,11 +305,31 @@ Checked in Edge on a stand-in chat page with an unlabelled arrow button: typed t
 sent placeholders only; across three messages Priya stayed [NAME_1] and Arjun [NAME_2], and one answer with
 four placeholders came back with all four real details.
 
-### 2.6 Deployment
+### 2.6 Deployment (completed)
 
-The app (gateway and UI) and the AI model are separate services, as Hari asked: the app is the POC's Docker
-image; the model runs in Ollama on the same machine or a separate GPU box (`OLLAMA_URL`). The detector
-needs no internet at run time.
+The Privacy Gateway is deployed with Docker Compose on one workstation (`docker-compose.yml`, guide in
+`docs/deployment.md`). The app (gateway and web app) and the AI model run as separate services, as Hari
+asked, so the model can also move to a separate GPU machine (`OLLAMA_URL`).
+
+- **Hardened by default:** the gateway and the local AI sit on an internal network with no route to the
+  internet; only a small proxy publishes a port, on the machine's own address. Containers run as a
+  non-root user on a read-only file system, and the detector model is built into the image, so nothing is
+  downloaded at run time.
+- **Tested:** the deployment smoke test (`make deploy-test`) passed 12 of 12 checks on the first deployment
+  (health, masking, a round trip through the local AI, restore permissions, the vault surviving a restart,
+  network isolation and clean logs).
+- **The MVP is part of the deployment:** the image carries the MVP code, the browser extension offered for
+  download, the starting word list and the samples. The company's word list is kept in its own volume, so
+  edits survive restarts. The proxy accepts files up to the gateway's 25 MB limit on the MVP routes and keeps
+  the 256 KB limit everywhere else. The smoke test adds seven MVP checks: the routes are served, a US review is
+  masked, one numbering per chat, a file is read and masked, files over 256 KB get through the proxy, the
+  extension downloads, and the word list can be saved. All MVP checks pass against the exact set of files in the image.
+
+```sh
+make deploy-setup   # once: vault key, build the image, download the local AI model
+make deploy         # start; the app is on http://localhost:8000
+make deploy-test    # smoke test, including the MVP checks
+```
 
 ### 2.7 Evaluation
 
@@ -460,7 +480,7 @@ python -m eval.mvp_eval sentiment --n 40  # needs Ollama; about a minute per tex
 2. A pilot on a client's own (consented, or synthetic-from-real-format) samples to measure real-traffic recall.
 3. Persistent stores for held requests, batches and the audit; a role for "terms admin" separate from restore.
 4. OCR for scanned PDFs; more countries' ID formats on request.
-5. Browser extension: roll it out to a pilot team through browser policy, with the gateway address and key
-   set by IT; attach files inside the chat sites themselves (today a file goes through the popup).
+5. Browser extension: a pilot team, with IT installing it through browser policy and setting the gateway
+   address and key; attaching files inside the chat sites themselves (today a file goes through the popup).
 6. Names are where the next gains are (91% on these texts): fine-tune the NER model on more name styles,
    or add the local AI check (POC system D) to the MVP path.

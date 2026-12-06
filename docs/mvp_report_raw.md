@@ -157,6 +157,13 @@ We measured everything on a normal Windows laptop with an Intel CPU and no GPU, 
 runs on the CPU. The local AI is Qwen3.5 2B in Ollama. The app and the AI model are separate services, so
 the model can also run on a separate GPU machine. The detector needs no internet when it runs.
 
+Deployment is done with Docker Compose on one machine. The gateway and the local AI run on an internal
+network with no internet access, the containers run as a non-root user with a read-only file system, and
+only a small proxy is reachable, on the machine's own address. The smoke test passed 12 of 12 checks on the
+first deployment. The MVP is part of the same deployment: the image now carries the MVP code, the extension
+download, the word list (kept in its own volume) and the samples, the proxy accepts files up to 25 MB on the
+MVP routes, and the smoke test has seven extra MVP checks, which all pass.
+
 All evaluation data is synthetic: 300 reviews and complaints from 20 templates, 40 texts with a known mood,
 and synthetic case files of 1 to 60 pages. The results are saved with the commit, the machine and the time.
 
