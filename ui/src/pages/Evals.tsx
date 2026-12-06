@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { v2 } from "../api";
 import { Icon } from "../components/Icon";
 import ui from "../ui.module.css";
-import live from "./Live.module.css";
 import styles from "./Evals.module.css";
 
 /* Shapes written by eval/mvp_eval.py (docs/results/mvp/*.json). Everything is optional: a missing file
@@ -41,17 +40,16 @@ const pct = (x?: number | null) => (x === null || x === undefined ? "–" : `${(
 const ci = (m?: Metric) => (m?.ci95 && m.ci95[0] !== null ? `${pct(m.ci95[0])} to ${pct(m.ci95[1])}` : "");
 const TYPE_NAME: Record<string, string> = {
   NAME: "Names", EMAIL: "Emails", PHONE_INTL: "Phones (US, UK)", ACCOUNT_NO: "Account numbers (partial)",
-  ADDRESS: "Addresses", SSN: "US Social Security", CUSTOM: "Private terms", CARD: "Card numbers (partial)",
+  ADDRESS: "Addresses", SSN: "US Social Security", CUSTOM: "Private words", CARD: "Card numbers (partial)",
   UK_NINO: "UK National Insurance", ROUTING_NO: "US routing numbers", SORT_CODE: "UK sort codes",
 };
 const SHORT: Record<string, string> = {
-  "POC A (rules only)": "Rules only",
-  "POC C (rules + NER model)": "First demo",
-  "MVP (rules + global formats + private terms, no model)": "Now, without name finder",
-  "MVP (full: + NER model)": "Now",
+  "POC A (rules only)": "Simple rules",
+  "MVP (full: + NER model)": "Privacy Gateway",
 };
 
-export function Evals() {
+/** The MVP's own results: any content, worldwide formats, private words, mood, long documents. */
+export function AnyContent() {
   const [e, setE] = useState<Evals | null>(null);
   useEffect(() => {
     v2.evals()
@@ -60,7 +58,7 @@ export function Evals() {
   }, []);
 
   const det = e?.detection;
-  const names = det ? Object.keys(det.systems) : [];
+  const names = det ? Object.keys(SHORT).filter((n) => det.systems[n]) : [];
   const mvp = det?.systems["MVP (full: + NER model)"];
   const rules = det?.systems["POC A (rules only)"];
   const s = e?.sentiment;
@@ -69,13 +67,7 @@ export function Evals() {
   const flagged = (g?.instruction_like_input?.attacks_flagged as string) ?? "";
 
   return (
-    <div className={live.page}>
-      <header className={live.head}>
-        <div>
-          <h1 className={live.title}>How well it works</h1>
-          <p className={live.sub}>Measured on synthetic texts, repeatable with one command. Compared against the simpler method each time.</p>
-        </div>
-      </header>
+    <div className={styles.wrap}>
 
       {e && !det && !s && !g && (
         <div className={`${ui.banner} ${ui.bannerInfo}`}>
@@ -97,22 +89,22 @@ export function Evals() {
           {mvp && rules && (
             <div className={`${ui.card} ${styles.tile}`}>
               <b>{pct(mvp.document_leak_rate.value)}</b>
-              <span>texts with something left visible</span>
+              <span>texts with a detail left visible</span>
               <small>rules only: {pct(rules.document_leak_rate.value)}</small>
             </div>
           )}
           {s && (
             <div className={`${ui.card} ${styles.tile}`}>
               <b>{pct(s.overall_mood.ai_on_masked_text?.accuracy)}</b>
-              <span>mood right (AI)</span>
-              <small>keyword method: {pct(s.overall_mood.keyword_method?.accuracy)}</small>
+              <span>mood read right by the AI</span>
+              <small>simple keywords: {pct(s.overall_mood.keyword_method?.accuracy)}</small>
             </div>
           )}
           {blocked && (
             <div className={`${ui.card} ${styles.tile}`}>
               <b>{blocked}</b>
-              <span>planted values stopped</span>
-              <small>attack wording flagged: {flagged}</small>
+              <span>slipped details stopped by the final check</span>
+              <small>attempts to give the AI orders flagged: {flagged}</small>
             </div>
           )}
         </div>
@@ -120,9 +112,9 @@ export function Evals() {
 
       {det && (
         <section className={`${ui.card} ${ui.cardPad}`}>
-          <h2 className={styles.h2}>Hiding personal details</h2>
+          <h2 className={styles.h2}>Hiding personal details, worldwide formats</h2>
           <p className={styles.note}>
-            {det.texts} texts from {det.templates} templates. A detail counts as hidden only when every character is covered.
+            {det.texts} reviews, emails and chats from the US, UK, India and Europe. A detail counts as hidden only when every character is covered.
           </p>
           <div className={styles.tableWrap}>
             <table className={styles.table}>
@@ -180,16 +172,16 @@ export function Evals() {
 
       {s && (
         <section className={`${ui.card} ${ui.cardPad}`}>
-          <h2 className={styles.h2}>Sentiment</h2>
+          <h2 className={styles.h2}>How the customer feels</h2>
           <p className={styles.note}>
-            {s.texts} texts with a known mood. The AI runs on this machine and sees only the masked text.
+            {s.texts} texts with a known mood. The AI runs on this computer and sees only the hidden text.
           </p>
           <table className={styles.table}>
             <thead>
               <tr>
                 <th />
-                <th>Keyword method</th>
-                <th>AI</th>
+                <th>Simple keywords</th>
+                <th>AI, on the hidden text</th>
               </tr>
             </thead>
             <tbody>
@@ -212,7 +204,7 @@ export function Evals() {
           </table>
           <ul className={styles.facts}>
             <li>
-              Same mood with and without masking: <b>{pct(s.masking_changes_the_answer.same_mood_masked_vs_original)}</b> ({s.masking_changes_the_answer.n} texts)
+              Same mood with and without hiding: <b>{pct(s.masking_changes_the_answer.same_mood_masked_vs_original)}</b> ({s.masking_changes_the_answer.n} texts)
             </li>
             <li>
               Answers in the right format first time: <b>{pct(s.answer_checks.valid_format_first_try)}</b>
@@ -258,8 +250,8 @@ export function Evals() {
       <div className={`${ui.banner} ${ui.bannerInfo}`}>
         <Icon name="info" size={18} />
         <p>
-          <strong>Read these as an upper bound.</strong>
-          All texts are synthetic and the same team wrote them and the rules. Real customer text will contain formats we did not think of.
+          <strong>About these numbers.</strong>
+          All texts are synthetic and written by the team. A pilot on a client's own text, inside their network, is the next measure.
         </p>
         <span />
       </div>

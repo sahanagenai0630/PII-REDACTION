@@ -3,7 +3,7 @@ import { GatewayError, v2 } from "../api";
 import { Icon } from "../components/Icon";
 import type { V2Category, V2Terms } from "../types";
 import ui from "../ui.module.css";
-import live from "./Live.module.css";
+import live from "./Flow.module.css";
 import styles from "./Terms.module.css";
 
 const EMPTY = { name: "", words: "", description: "", patterns: "", advanced: false };
@@ -15,6 +15,7 @@ export function Terms({ canEdit }: { canEdit: boolean }) {
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [probe, setProbe] = useState("I moved my Platinum Plus Savings to the new plan, ask EMP-204871.");
   const [hits, setHits] = useState<Record<string, number> | null>(null);
+  const [marks, setMarks] = useState<{ text: string; spans: { start: number; end: number; category: string }[] } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -70,8 +71,8 @@ export function Terms({ canEdit }: { canEdit: boolean }) {
     <div className={live.page}>
       <header className={live.head}>
         <div>
-          <h1 className={live.title}>Private terms</h1>
-          <p className={live.sub}>Your own sensitive words: product names, project names, staff codes. Always hidden as [TERM_n].</p>
+          <h1 className={live.title}>Private words</h1>
+          <p className={live.sub}>Your organisation's own sensitive words: product names, project names, staff codes. Always hidden, like any personal detail.</p>
         </div>
         {canEdit && !editing && (
           <div className={styles.headActions}>
@@ -151,21 +152,24 @@ export function Terms({ canEdit }: { canEdit: boolean }) {
           <section key={c.name} className={`${ui.card} ${ui.cardPad} ${styles.cat} ${c.enabled ? "" : styles.off}`}>
             <div className={styles.catHead}>
               <h2>{c.name}</h2>
-              {!c.enabled && <span className={`${ui.pill} ${ui.pillNeutral}`}>Off</span>}
               {canEdit && (
                 <span className={styles.catActions}>
-                  <button type="button" className={styles.link} onClick={() => edit(c)}>
-                    Edit
+                  <button type="button" className={styles.iconBtn} onClick={() => edit(c)} title="Edit" aria-label={`Edit ${c.name}`}>
+                    <Icon name="marker" size={14} />
+                  </button>
+                  <button type="button" className={`${styles.iconBtn} ${styles.danger}`} onClick={() => window.confirm(`Delete "${c.name}"?`) && void act(() => v2.deleteCategory(c.name), "Deleted.", setTerms)} title="Delete" aria-label={`Delete ${c.name}`}>
+                    <Icon name="x" size={14} />
                   </button>
                   <button
                     type="button"
-                    className={styles.link}
+                    role="switch"
+                    aria-checked={c.enabled}
+                    aria-label={`${c.name}: ${c.enabled ? "on" : "off"}`}
+                    title={c.enabled ? "On: these words are hidden" : "Off: these words are not hidden"}
+                    className={styles.switch}
                     onClick={() => void act(() => v2.saveCategory({ name: c.name, description: c.description, terms: c.terms ?? [], patterns: c.patterns ?? [], enabled: !c.enabled }), c.enabled ? "Switched off." : "Switched on.", setTerms)}
                   >
-                    {c.enabled ? "Switch off" : "Switch on"}
-                  </button>
-                  <button type="button" className={`${styles.link} ${styles.danger}`} onClick={() => window.confirm(`Delete "${c.name}"?`) && void act(() => v2.deleteCategory(c.name), "Deleted.", setTerms)}>
-                    Delete
+                    <span />
                   </button>
                 </span>
               )}
@@ -177,7 +181,11 @@ export function Terms({ canEdit }: { canEdit: boolean }) {
                 </span>
               ))}
               {(c.terms?.length ?? 0) > 12 && <span className={styles.more}>+{(c.terms?.length ?? 0) - 12} more</span>}
-              {(c.patterns ?? []).length > 0 && <span className={styles.more}>{c.patterns!.length} code format(s)</span>}
+              {(c.patterns ?? []).length > 0 && (
+                <span className={styles.more}>
+                  {c.patterns!.length === 1 ? "Codes in a fixed format" : `${c.patterns!.length} code formats`}
+                </span>
+              )}
             </div>
             {c.description && <p className={styles.desc}>Also finds words like: “{c.description}”</p>}
           </section>
@@ -186,20 +194,49 @@ export function Terms({ canEdit }: { canEdit: boolean }) {
 
       <section className={`${ui.card} ${ui.cardPad}`} aria-label="Try it">
         <h2 className={styles.h2}>Try a sentence</h2>
+        <p className={styles.desc}>Type something that mentions one of your words and see what would be hidden.</p>
         <div className={styles.probe}>
           <input value={probe} onChange={(e) => (setProbe(e.target.value), setHits(null))} aria-label="Sentence" />
-          <button type="button" className={`${ui.btn} ${ui.secondary}`} onClick={() => void v2.testTerms(probe).then((r) => setHits(r.hits))} disabled={!probe.trim()}>
+          <button type="button" className={`${ui.btn} ${ui.secondary}`} onClick={() => void v2.testTerms(probe).then((r) => { setHits(r.hits); setMarks({ text: probe, spans: r.spans ?? [] }); })} disabled={!probe.trim()}>
             Check
           </button>
         </div>
-        {hits && (
-          <p className={styles.desc}>
-            {Object.keys(hits).length === 0
-              ? "No private terms found."
-              : "Would be hidden: " + Object.entries(hits).map(([k, n]) => `${n} from “${k}”`).join(", ")}
-          </p>
+        {hits && marks && (
+          <div className={styles.result}>
+            <p className={styles.marked}>
+              {Object.keys(hits).length === 0 ? (
+                "None of your private words were found in this sentence."
+              ) : (
+                <MarkedSentence text={marks.text} spans={marks.spans} />
+              )}
+            </p>
+            {Object.keys(hits).length > 0 && (
+              <p className={styles.desc}>
+                Would be hidden: {Object.entries(hits).map(([k, n]) => `${n} from “${k}”`).join(", ")}
+              </p>
+            )}
+          </div>
         )}
       </section>
     </div>
   );
+}
+
+function MarkedSentence({ text, spans }: { text: string; spans: { start: number; end: number; category: string }[] }) {
+  // offsets are code points (Python string indices), so slice by code point
+  const cps = Array.from(text);
+  const out: React.ReactNode[] = [];
+  let pos = 0;
+  for (const sp of [...spans].sort((a, b) => a.start - b.start)) {
+    if (sp.start < pos) continue;
+    out.push(cps.slice(pos, sp.start).join(""));
+    out.push(
+      <mark key={sp.start} title={sp.category}>
+        {cps.slice(sp.start, sp.end).join("")}
+      </mark>,
+    );
+    pos = sp.end;
+  }
+  out.push(cps.slice(pos).join(""));
+  return <>{out}</>;
 }

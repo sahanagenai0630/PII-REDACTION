@@ -1,103 +1,48 @@
+* { box-sizing: border-box; }
 body {
   width: 380px;
   margin: 0;
   padding: 14px;
-  font: 13px/1.45 "Google Sans", system-ui, sans-serif;
+  font: 13px/1.5 "Google Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   color: #2b2828;
   background: #f7faff;
 }
-
-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 10px;
-}
-
-header strong {
-  color: #0b1b29;
-  font-size: 15px;
-}
-
-.status {
-  font-size: 12px;
-  color: #605c5c;
-}
-
-.status.ok {
-  color: #059669;
-}
-
-.status.bad {
-  color: #b91c1c;
-}
-
-section {
-  display: grid;
-  gap: 6px;
-  margin-bottom: 12px;
-}
-
-label {
-  font-weight: 600;
-}
-
-textarea,
-input {
+header { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+header img { width: 22px; height: 22px; border-radius: 6px; }
+header strong { color: #0b1b29; font-size: 15px; }
+.status { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #64748b; }
+.status i { width: 8px; height: 8px; border-radius: 50%; background: #cbd5e1; }
+.status.ok i { background: #10b981; box-shadow: 0 0 0 3px rgb(16 185 129 / 18%); }
+.status.bad { color: #b91c1c; }
+.status.bad i { background: #f59e0b; }
+.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 10px; border-radius: 10px; background: #e2e8f0; }
+.tabs button { height: 30px; border: 0; border-radius: 7px; background: none; font: inherit; font-weight: 600; color: #475569; cursor: pointer; }
+.tabs button[aria-selected="true"] { background: #fff; color: #1f5bf0; box-shadow: 0 1px 2px rgb(11 27 41 / 10%); }
+.card { display: grid; gap: 8px; padding: 12px; margin-bottom: 10px; border-radius: 12px; background: #fff; border: 1px solid #e2e8f0; }
+.card.result { border-color: #6ee7b7; }
+label { font-weight: 600; color: #0b1b29; }
+textarea {
   width: 100%;
-  box-sizing: border-box;
-  border: 1px solid #c7daff;
-  border-radius: 8px;
-  padding: 8px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
   font: inherit;
-  background: #fff;
+  resize: vertical;
 }
-
-#masked {
-  background: #eef3fe;
-}
-
-button {
-  justify-self: start;
-  border: 1px solid #c7daff;
-  background: #fff;
-  color: #1f5bf0;
-  border-radius: 8px;
-  padding: 7px 14px;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-button.primary {
-  background: #1f5bf0;
-  border-color: #1f5bf0;
-  color: #fff;
-}
-
-button:disabled {
-  opacity: 0.6;
-}
-
-.muted {
-  color: #605c5c;
-  font-weight: 400;
-  font-size: 12px;
-}
-
-.error {
-  color: #b91c1c;
-  margin: 0 0 10px;
-}
-
-details {
-  border-top: 1px solid #e2e8f0;
-  padding-top: 8px;
-  display: grid;
-  gap: 6px;
-}
-
-details summary {
-  cursor: pointer;
-  color: #605c5c;
-}
+textarea:focus { outline: none; border-color: #1f5bf0; background: #fff; box-shadow: 0 0 0 3px rgb(31 91 240 / 12%); }
+.btn { height: 34px; padding: 0 12px; border-radius: 9px; border: 1px solid #c7daff; background: #eef3fe; color: #1f5bf0; font: inherit; font-weight: 600; cursor: pointer; }
+.btn.primary { background: #1f5bf0; border-color: #1f5bf0; color: #fff; }
+.btn.primary:hover { background: #1a4fd6; }
+.btn:disabled { opacity: 0.6; cursor: progress; }
+.out { max-height: 180px; overflow: auto; padding: 8px 10px; border-radius: 9px; background: #f7faff; border: 1px solid #d9e6ff; white-space: pre-wrap; }
+.row { display: flex; align-items: center; }
+.row .link { margin-left: auto; }
+#maskOut, #restoreOut { display: grid; gap: 8px; }
+#maskOut[hidden], #restoreOut[hidden], [hidden] { display: none !important; }
+.ok { color: #065f46; font-weight: 600; margin: 0; }
+.muted { color: #605c5c; font-size: 12px; margin: 0; }
+.error { margin: 0 0 10px; padding: 8px 10px; border-radius: 9px; background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; }
+footer { display: flex; align-items: center; font-size: 12px; color: #065f46; }
+.link { margin-left: auto; border: 0; background: none; padding: 0; font: inherit; color: #1f5bf0; cursor: pointer; }
+.link:hover { text-decoration: underline; }

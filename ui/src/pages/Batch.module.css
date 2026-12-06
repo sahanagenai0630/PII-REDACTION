@@ -210,3 +210,44 @@
     grid-template-columns: 1fr;
   }
 }
+
+.modes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.second {
+  margin-top: 20px;
+}
+
+.or {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--slate-500);
+}
+
+.link {
+  all: unset;
+  color: var(--blue);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--blue);
+}
+
+.doneActions {
+  display: inline-flex;
+  gap: 8px;
+}
+
+.darkSpin {
+  border-color: rgb(31 91 240 / 20%);
+  border-top-color: var(--blue);
+}

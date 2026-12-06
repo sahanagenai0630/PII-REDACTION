@@ -1,4 +1,5 @@
 import type {
+  EntityType,
   V2Analysis,
   V2Document,
   V2Info,
@@ -96,10 +97,13 @@ const AI_WAIT = 600_000; // a local AI on a laptop CPU can take minutes on a lon
 export const v2 = {
   info: () => call<V2Info>("/v2/info", {}, 20_000),
   samples: () => call<V2Sample[]>("/v2/samples"),
-  analyse: (text: string, task: V2Task, question?: string, fast = false) =>
-    call<V2Analysis>("/v2/analyse", json({ text, task, question: question || undefined, fast }), AI_WAIT),
+  analyse: (text: string, task: V2Task, question?: string, system: "C" | "D" = "C") =>
+    call<V2Analysis>("/v2/analyse", json({ text, task, question: question || undefined, system }), AI_WAIT),
   held: () => call<V2Held[]>("/v2/held"),
-  release: (id: string, approve: boolean) => call<V2Analysis>(`/v2/held/${id}`, json({ approve }), AI_WAIT),
+  /** Release (after optional edits by the reviewer) or reject a held item. */
+  release: (id: string, approve: boolean, edits?: { hide: { start: number; end: number; type: EntityType }[]; show: { start: number; end: number }[] }) =>
+    call<V2Analysis>(`/v2/held/${id}`, json({ approve, ...(edits ?? {}) }), AI_WAIT),
+  extensionUrl: `${BASE}/v2/extension.zip`,
   upload: (file: File) => {
     const fd = new FormData();
     fd.append("file", file);
@@ -124,7 +128,8 @@ export const v2 = {
     fd.append("file", file);
     return call<V2Terms & { added: number }>("/v2/terms/upload", { method: "POST", body: fd });
   },
-  testTerms: (text: string) => call<{ hits: Record<string, number> }>("/v2/terms/test", json({ text })),
+  testTerms: (text: string) =>
+    call<{ hits: Record<string, number>; spans?: { start: number; end: number; category: string }[] }>("/v2/terms/test", json({ text })),
   evals: () => call<Record<string, unknown>>("/v2/evals"),
 };
 

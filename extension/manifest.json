@@ -1,12 +1,26 @@
 {
   "manifest_version": 3,
-  "name": "Privacy Gateway (prototype)",
-  "version": "0.1.0",
-  "description": "Hide personal details before pasting text into an AI tool, then put them back in the answer. Talks only to your company's own Privacy Gateway.",
+  "name": "Privacy Gateway",
+  "version": "0.2.0",
+  "description": "Hide personal details before they reach any AI tool, then put them back in the answer. Talks only to your company's own Privacy Gateway.",
   "action": { "default_popup": "popup.html", "default_title": "Privacy Gateway" },
-  "permissions": ["storage", "contextMenus"],
+  "options_page": "options.html",
+  "permissions": ["storage", "contextMenus", "clipboardWrite"],
   "host_permissions": ["http://localhost:8000/*", "http://127.0.0.1:8000/*"],
-  "optional_host_permissions": ["https://*/*"],
-  "background": { "service_worker": "background.js" },
+  "optional_host_permissions": ["https://*/*", "http://*/*"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://chatgpt.com/*",
+        "https://chat.openai.com/*",
+        "https://gemini.google.com/*",
+        "https://copilot.microsoft.com/*",
+        "https://claude.ai/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
   "icons": { "128": "icon128.png" }
 }

@@ -3,49 +3,55 @@ import { api, startSession, v2 } from "./api";
 import styles from "./App.module.css";
 import { Icon, type IconName } from "./components/Icon";
 import { About } from "./pages/About";
-import { Analyse } from "./pages/Analyse";
 import { Batch } from "./pages/Batch";
-import { Evals } from "./pages/Evals";
-import { Terms } from "./pages/Terms";
-import { Live } from "./pages/Live";
+import { Check } from "./pages/Check";
+import { Extension } from "./pages/Extension";
+import { Protect } from "./pages/Protect";
 import { Results } from "./pages/Results";
-import { Review } from "./pages/Review";
+import { Terms } from "./pages/Terms";
 import type { DemoInfo } from "./types";
 
-export type Tab = "analyse" | "batch" | "terms" | "evals" | "live" | "review" | "results" | "about";
+export type Tab = "protect" | "many" | "check" | "words" | "results" | "how" | "extension";
 
-const TABS: { id: Tab; label: string; hint: string; icon: IconName; group: "product" | "poc" }[] = [
-  { id: "analyse", label: "Analyse", hint: "Text or a file", icon: "shieldCheck", group: "product" },
-  { id: "batch", label: "Many at once", hint: "Reviews, complaints", icon: "list", group: "product" },
-  { id: "terms", label: "Private terms", hint: "Your own words", icon: "tag", group: "product" },
-  { id: "evals", label: "How well it works", hint: "Measured results", icon: "chart", group: "product" },
-  { id: "live", label: "Redact", hint: "Run a letter", icon: "shield", group: "poc" },
-  { id: "review", label: "Review", hint: "Held letters", icon: "inbox", group: "poc" },
-  { id: "results", label: "Results", hint: "What we found", icon: "chart", group: "poc" },
-  { id: "about", label: "How it works", hint: "Design and limits", icon: "book", group: "poc" },
+/** Six entries, in the order people use them (docs/mvp_ux_plan.md). */
+const TABS: { id: Tab; label: string; icon: IconName }[] = [
+  { id: "protect", label: "Protect", icon: "shieldCheck" },
+  { id: "many", label: "Many at once", icon: "list" },
+  { id: "check", label: "To check", icon: "inbox" },
+  { id: "words", label: "Private words", icon: "tag" },
+  { id: "results", label: "Results", icon: "chart" },
+  { id: "how", label: "How it works", icon: "book" },
 ];
-const GROUPS = [
-  { id: "product", title: "Workspace" },
-  { id: "poc", title: "Proof of concept" },
-] as const;
+
+/** Old links keep working. */
+const ALIAS: Record<string, Tab> = {
+  analyse: "protect",
+  live: "protect",
+  batch: "many",
+  review: "check",
+  terms: "words",
+  evals: "results",
+  about: "how",
+};
 
 function tabFromHash(): Tab {
-  const h = window.location.hash.replace(/^#\/?/, "");
-  return TABS.some((t) => t.id === h) ? (h as Tab) : "analyse";
+  const h = window.location.hash.replace(/^#\/?/, "").split("?")[0] ?? "";
+  if (h === "extension" || TABS.some((t) => t.id === h)) return h as Tab;
+  return ALIAS[h] ?? "protect";
 }
 
 export default function App() {
   const [tab, setTab] = useState<Tab>(tabFromHash);
   const [info, setInfo] = useState<DemoInfo | null>(null);
   const [offline, setOffline] = useState(false);
-  const [preset, setPreset] = useState<string | null>(null); // a sample to open and run on Redact (from Review)
   const [ready, setReady] = useState(false); // pages wait for the access key, so no request goes out without it
-  const misses = useRef(0);
   const [canEdit, setCanEdit] = useState(false);
+  const [held, setHeld] = useState(0);
+  const misses = useRef(0);
 
-  // Three missed polls in a row before saying "offline": while the local LLM writes a reply on a busy CPU,
-  // a status call can take more than 10 s (seen while screen-recording the demo, 1 Dec).
-  const refreshInfo = useCallback(async () => {
+  // Three missed polls in a row before saying "offline": while the local AI writes an answer on a busy
+  // laptop, a status call can take more than 10 s.
+  const refresh = useCallback(async () => {
     try {
       setInfo(await api.info());
       misses.current = 0;
@@ -54,20 +60,23 @@ export default function App() {
       misses.current += 1;
       if (misses.current >= 3) setOffline(true);
     }
+    v2.held()
+      .then((h) => setHeld(h.length))
+      .catch(() => setHeld(0));
   }, []);
 
   useEffect(() => {
     void startSession().then(() => {
       setReady(true);
-      void refreshInfo();
+      void refresh();
       void v2
         .info()
         .then((i) => setCanEdit(i.caller.can_restore))
         .catch(() => setCanEdit(false));
     });
-    const t = window.setInterval(() => void refreshInfo(), 8000);
+    const t = window.setInterval(() => void refresh(), 8000);
     return () => window.clearInterval(t);
-  }, [refreshInfo]);
+  }, [refresh]);
 
   useEffect(() => {
     const onHash = () => setTab(tabFromHash());
@@ -81,54 +90,79 @@ export default function App() {
     window.scrollTo({ top: 0 });
   }, []);
 
-  const llmOk = Boolean(info && info.llm.provider !== "stub");
-  const held = info?.review.held ?? 0;
-  const llmName = info ? info.llm.label.replace(/^(local|external) · /, "") : "Connecting";
+  const aiLive = Boolean(info && info.llm.provider !== "stub");
+  const aiName = aiLive ? "The AI" : "The offline stand-in";
+  const allOk = !offline && Boolean(info?.model.loaded);
+  const statusDetail = offline
+    ? "The gateway is not answering"
+    : !info
+      ? "Connecting"
+      : [
+          info.model.loaded ? "Finder ready" : "Finder loading",
+          aiLive ? `AI: ${info.llm.label.replace(/^(local|external) · /, "")}` : "AI: offline stand-in",
+        ].join(" · ");
 
   return (
     <div className={styles.shell}>
       <aside className={styles.sidebar}>
-        <a className={styles.brand} href="#/analyse" onClick={() => go("analyse")} aria-label="Privacy Gateway">
+        <a
+          className={styles.brand}
+          href="#/protect"
+          onClick={(e) => {
+            e.preventDefault();
+            go("protect");
+          }}
+          aria-label="Privacy Gateway, home"
+        >
           <img src="/logo.png" alt="genai protos" className={styles.logo} />
-          <span className={styles.product}>
-            Privacy Gateway <span className={styles.poc}>MVP</span>
-          </span>
+          <span className={styles.product}>Privacy Gateway</span>
         </a>
 
         <nav className={styles.nav} aria-label="Sections">
-          {GROUPS.map((g) => (
-            <div key={g.id} className={styles.navGroup}>
-              <div className={styles.navGroupTitle}>{g.title}</div>
-              {TABS.filter((t) => t.group === g.id).map((t) => (
-                <a
-                  key={t.id}
-                  href={`#/${t.id}`}
-                  className={styles.navItem}
-                  aria-current={tab === t.id ? "page" : undefined}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    go(t.id);
-                  }}
-                >
-                  <Icon name={t.icon} size={18} />
-                  <span className={styles.navText}>
-                    <span className={styles.navLabel}>{t.label}</span>
-                    <span className={styles.navHint}>{t.hint}</span>
-                  </span>
-                  {t.id === "review" && held > 0 && <span className={styles.count}>{held}</span>}
-                </a>
-              ))}
-            </div>
+          {TABS.map((t) => (
+            <a
+              key={t.id}
+              href={`#/${t.id}`}
+              className={styles.navItem}
+              aria-current={tab === t.id ? "page" : undefined}
+              onClick={(e) => {
+                e.preventDefault();
+                go(t.id);
+              }}
+            >
+              <Icon name={t.icon} size={18} />
+              <span className={styles.navLabel}>{t.label}</span>
+              {t.id === "check" && held > 0 && (
+                <span className={styles.count} aria-label={`${held} waiting`}>
+                  {held}
+                </span>
+              )}
+            </a>
           ))}
         </nav>
 
-        <div className={styles.status} aria-label="System status">
-          <div className={styles.statusTitle}>System</div>
-          <StatusRow ok={!offline} label="Gateway" value={offline ? "offline" : "running"} />
-          <StatusRow ok={Boolean(info?.model.loaded)} label="Detector" value={info?.model.loaded ? "loaded" : "loading"} />
-          <StatusRow ok={llmOk && !offline} label="AI model" value={offline ? "–" : llmName} />
-          <div className={styles.synthetic}>
-            <Icon name="info" size={13} /> Synthetic data only
+        <div className={styles.foot}>
+          <a
+            href="#/extension"
+            className={styles.extLink}
+            aria-current={tab === "extension" ? "page" : undefined}
+            onClick={(e) => {
+              e.preventDefault();
+              go("extension");
+            }}
+          >
+            <Icon name="globe" size={16} />
+            <span>
+              <strong>Browser extension</strong>
+              <span>Use it in any AI tool</span>
+            </span>
+          </a>
+          <div className={styles.status} title={statusDetail} aria-label={`Status: ${statusDetail}`}>
+            <span className={`${styles.dot} ${allOk ? styles.dotOk : styles.dotWarn}`} />
+            <span>
+              <strong>{offline ? "Not connected" : allOk ? "Ready" : "Starting"}</strong>
+              <span>Synthetic data only</span>
+            </span>
           </div>
         </div>
       </aside>
@@ -142,34 +176,18 @@ export default function App() {
         <main className={styles.main} key={tab}>
           {!ready && (
             <div className={styles.loading} role="status">
-              <span className={styles.spinner} /> Connecting to the gateway…
+              <span className={styles.spinner} /> Connecting…
             </div>
           )}
-          {ready && tab === "analyse" && <Analyse aiLabel={llmOk ? llmName : "The offline stand-in"} />}
-          {ready && tab === "batch" && <Batch />}
-          {ready && tab === "terms" && <Terms canEdit={canEdit} />}
-          {ready && tab === "evals" && <Evals />}
-          {ready && tab === "live" && <Live info={info} onOpenReview={() => go("review")} onChanged={refreshInfo} preset={preset} onPresetUsed={() => setPreset(null)} />}
-          {ready && tab === "review" && <Review onChanged={refreshInfo} onTryLive={() => {
-                setPreset("held");
-                go("live");
-              }} />}
+          {ready && tab === "protect" && <Protect aiName={aiName} onHeld={() => void refresh()} onOpenCheck={() => go("check")} />}
+          {ready && tab === "many" && <Batch />}
+          {ready && tab === "check" && <Check onChanged={() => void refresh()} onTry={() => go("protect")} />}
+          {ready && tab === "words" && <Terms canEdit={canEdit} />}
           {ready && tab === "results" && <Results />}
-          {ready && tab === "about" && <About />}
+          {ready && tab === "how" && <About onTry={() => go("protect")} />}
+          {ready && tab === "extension" && <Extension />}
         </main>
       </div>
-    </div>
-  );
-}
-
-function StatusRow({ ok, label, value }: { ok: boolean; label: string; value: string }) {
-  return (
-    <div className={styles.statusRow}>
-      <span className={`${styles.dot} ${ok ? styles.dotOk : styles.dotWarn}`} />
-      <span className={styles.statusLabel}>{label}</span>
-      <span className={styles.statusValue} title={value}>
-        {value}
-      </span>
     </div>
   );
 }

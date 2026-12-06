@@ -4,7 +4,7 @@ import { Icon } from "../components/Icon";
 import { ASPECT_TEXT, MOOD_TEXT, SIGNAL_TEXT } from "../mvpCopy";
 import type { V2Job } from "../types";
 import ui from "../ui.module.css";
-import live from "./Live.module.css";
+import live from "./Flow.module.css";
 import styles from "./Batch.module.css";
 
 const BASE = import.meta.env.DEV ? "/api" : "";
@@ -58,37 +58,51 @@ export function Batch() {
       <header className={live.head}>
         <div>
           <h1 className={live.title}>Many at once</h1>
-          <p className={live.sub}>Upload reviews or complaints as a CSV or Excel file. Every row is protected the same way.</p>
+          <p className={live.sub}>A whole file of reviews or complaints, summed up in one view. Every row is protected before anything reads it.</p>
         </div>
       </header>
 
-      <section className={`${ui.card} ${live.input}`}>
-        <div className={styles.row}>
+      {!job && (
+        <section className={`${ui.card} ${live.input}`}>
+          <div className={live.sectionHead}>
+            <span className={live.step}>1</span>
+            <h2>How should each row be read?</h2>
+          </div>
+          <div className={styles.modes} role="radiogroup" aria-label="How to read each row">
+            {[
+              { id: "fast" as const, name: "Quick", text: "Simple keywords. About a second a row." },
+              { id: "ai" as const, name: "Thorough", text: "The AI reads every row. Better at mood and topics; about a minute a row on a laptop." },
+            ].map((m) => (
+              <button key={m.id} type="button" role="radio" aria-checked={mode === m.id} className={live.method} onClick={() => setMode(m.id)} disabled={busy}>
+                <span className={live.radio} />
+                <span>
+                  <strong>{m.name}</strong>
+                  <span>{m.text}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+
+          <div className={`${live.sectionHead} ${styles.second}`}>
+            <span className={live.step}>2</span>
+            <h2>Choose your file</h2>
+          </div>
           <label className={styles.drop}>
-            <input ref={fileRef} type="file" accept=".csv,.xlsx,.txt" hidden disabled={busy || running} onChange={(e) => e.target.files?.[0] && void start(e.target.files[0])} />
-            <Icon name="upload" size={20} />
+            <input ref={fileRef} type="file" accept=".csv,.xlsx,.txt" hidden disabled={busy} onChange={(e) => e.target.files?.[0] && void start(e.target.files[0])} />
+            {busy ? <span className={`${live.spinner} ${styles.darkSpin}`} /> : <Icon name="upload" size={20} />}
             <span>
-              <strong>Choose a CSV or Excel file</strong>
-              <span>One text per row, up to 500 rows. The text column is found automatically.</span>
+              <strong>{busy ? "Reading the file…" : "Choose a CSV or Excel file"}</strong>
+              <span>One text per row, up to 500 rows. The column with the text is found by itself.</span>
             </span>
           </label>
-          <div className={styles.side}>
-            <div className={ui.segmented} role="group" aria-label="Speed">
-              <button type="button" className={ui.segment} aria-pressed={mode === "fast"} onClick={() => setMode("fast")} disabled={running}>
-                <strong>Quick</strong>
-                <span>keyword method, instant</span>
-              </button>
-              <button type="button" className={ui.segment} aria-pressed={mode === "ai"} onClick={() => setMode("ai")} disabled={running}>
-                <strong>AI</strong>
-                <span>better, ~1 min a row</span>
-              </button>
-            </div>
-            <button type="button" className={`${ui.btn} ${ui.ghost} ${ui.small}`} onClick={() => void example()} disabled={busy || running}>
+          <p className={styles.or}>
+            No file to hand?{" "}
+            <button type="button" className={styles.link} onClick={() => void example()} disabled={busy}>
               Try 40 example reviews
             </button>
-          </div>
-        </div>
-      </section>
+          </p>
+        </section>
+      )}
 
       {error && (
         <div className={`${ui.banner} ${ui.bannerErr}`} role="alert">
@@ -108,16 +122,29 @@ export function Batch() {
               <strong>{running ? "Working…" : job.status === "cancelled" ? "Stopped" : "Done"}</strong>
               <span>
                 {job.done} of {job.total} rows{s.seconds ? ` · ${s.seconds} s` : ""}
-                {s.held > 0 && ` · ${s.held} waiting for a person (not sent)`}
+                {s.held > 0 && ` · ${s.held} kept back for a person (not sent)`}
+                {s.held > 0 && !running && (
+                  <>
+                    {" "}
+                    <a href="#/check" className={styles.link}>
+                      Check them
+                    </a>
+                  </>
+                )}
               </span>
               {running ? (
                 <button type="button" className={`${ui.btn} ${ui.ghost} ${ui.small}`} onClick={() => void v2.cancel(job.id)}>
                   Stop
                 </button>
               ) : (
-                <button type="button" className={`${ui.btn} ${ui.secondary} ${ui.small}`} onClick={() => void download(`/v2/batch/${job.id}/export`, "results_masked.csv")}>
-                  <Icon name="download" size={14} /> Results (CSV)
-                </button>
+                <span className={styles.doneActions}>
+                  <button type="button" className={`${ui.btn} ${ui.ghost} ${ui.small}`} onClick={() => setJob(null)}>
+                    Start again
+                  </button>
+                  <button type="button" className={`${ui.btn} ${ui.secondary} ${ui.small}`} onClick={() => void download(`/v2/batch/${job.id}/export`, "results_safe.csv")}>
+                    <Icon name="download" size={14} /> Download results
+                  </button>
+                </span>
               )}
             </div>
             <div className={styles.bar}>

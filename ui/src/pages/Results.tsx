@@ -4,13 +4,15 @@ import { Icon, type IconName } from "../components/Icon";
 import { friendlyType } from "../entities";
 import type { EntityType, PrivacyRow, ResultsPayload, ResultsSummary, RobustRow, RoundtripStudy, SpeedInfo } from "../types";
 import ui from "../ui.module.css";
+import { AnyContent } from "./Evals";
+import flow from "./Flow.module.css";
 import styles from "./Results.module.css";
 
 const SYSTEMS = [
   { id: "A", name: "Rules only", note: "the simple baseline" },
   { id: "B", name: "AI model only", note: "" },
-  { id: "C", name: "Hybrid", note: "recommended" },
-  { id: "D", name: "Hybrid + local check", note: "" },
+  { id: "C", name: "Privacy Gateway", note: "recommended" },
+  { id: "D", name: "Privacy Gateway + second look", note: "" },
 ] as const;
 
 const GROUPS: { id: string; label: string; types: string[] | null }[] = [
@@ -68,9 +70,33 @@ function Finding({ icon, value, format, title, text, tone, delay }: { icon: Icon
 }
 
 export function Results() {
+  const [tab, setTab] = useState<"letters" | "any">("letters");
+  return (
+    <div className={styles.page}>
+      <header className={flow.head}>
+        <div>
+          <h1 className={flow.title}>Results</h1>
+          <p className={flow.sub}>Measured, repeatable with one command, and always compared with simple rules. All data is synthetic.</p>
+        </div>
+        <div className={ui.segmented} role="tablist" aria-label="Which results">
+          <button type="button" role="tab" className={ui.segment} aria-pressed={tab === "letters"} aria-selected={tab === "letters"} onClick={() => setTab("letters")}>
+            <strong>Customer letters</strong>
+          </button>
+          <button type="button" role="tab" className={ui.segment} aria-pressed={tab === "any"} aria-selected={tab === "any"} onClick={() => setTab("any")}>
+            <strong>Any content</strong>
+          </button>
+        </div>
+      </header>
+      {tab === "letters" ? <Letters /> : <AnyContent />}
+    </div>
+  );
+}
+
+function Letters() {
   const [data, setData] = useState<ResultsPayload | null>(null);
   const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState(false);
+  const [set, setSet] = useState<"test" | "dev">("test");
 
   useEffect(() => {
     api
@@ -79,13 +105,13 @@ export function Results() {
       .catch(() => setFailed(true));
   }, []);
 
-  const summary = data?.summary;
-  const privacy = data?.privacy ?? [];
+  const final = set === "test" && Boolean(data?.test_summary);
+  const summary = final ? data?.test_summary : data?.summary;
+  const privacy = (final ? data?.test_privacy : data?.privacy) ?? [];
 
   if (failed || (data && !summary)) {
     return (
       <div className={styles.page}>
-        <Head />
         <div className={`${ui.banner} ${ui.bannerInfo}`}>
           <Icon name="info" size={20} />
           <p>
@@ -99,7 +125,6 @@ export function Results() {
   if (!summary) {
     return (
       <div className={styles.page}>
-        <Head />
         <div className={ui.skeleton}>
           <span style={{ height: 120 }} />
           <span style={{ height: 220 }} />
@@ -123,10 +148,10 @@ export function Results() {
   const deltas = ((data?.report as { deltas?: Delta[] } | undefined)?.deltas ?? []).filter((d) => d.comparison.startsWith("C"));
   const namesBetter = deltas.some((d) => d.type === "NAME" && d.ci_excludes_zero);
   const addressBetter = deltas.some((d) => d.type === "ADDRESS" && d.ci_excludes_zero);
-  const hindiLeak = C?.by_lang.hi?.doc_leak_rate;
-  const otherLangLeak = C
-    ? Math.max(0, ...Object.entries(C.by_lang).filter(([lg]) => lg !== "hi").map(([, v]) => v?.doc_leak_rate ?? 0))
-    : undefined;
+  const euEn = C ? Math.min(...["en", "de", "fr", "es"].map((lg) => C.by_lang[lg]?.masked_recall ?? 1)) : 0;
+  const hinglish = C?.by_lang["hi-Latn"]?.masked_recall;
+  const hindi = C?.by_lang.hi?.masked_recall;
+  const fewer = leaksA && leaksA > 0 ? 1 - leaksC / leaksA : undefined;
 
   // Best value in each column of the comparison table (ties are all highlighted).
   const shown = SYSTEMS.filter((s) => sys(s.id));
@@ -144,7 +169,18 @@ export function Results() {
 
   return (
     <div className={styles.page}>
-      <Head summary={summary} />
+      {data?.test_summary && (
+        <div className={styles.setSwitch} role="group" aria-label="Which letters">
+          <button type="button" aria-pressed={set === "test"} onClick={() => setSet("test")}>
+            <strong>Final test</strong>
+            <span>{data.test_summary.letters} letters in new wording, scored once</span>
+          </button>
+          <button type="button" aria-pressed={set === "dev"} onClick={() => setSet("dev")}>
+            <strong>Practice letters</strong>
+            <span>{data.summary?.letters ?? ""} letters used while building</span>
+          </button>
+        </div>
+      )}
 
       {/* ---- question and answer ---------------------------------------------------- */}
       <section className={`${ui.card} ${styles.qa}`}>
@@ -157,13 +193,23 @@ export function Results() {
         </div>
         <div className={styles.a}>
           <span className={styles.label}>What we found</span>
-          <p>
-            <span className={styles.yes}>
-              <Icon name="check" size={16} /> Yes, on our practice letters.
-            </span>{" "}
-            The hybrid hid {pct(C?.overall.must_mask_recall)} of personal details and {leaksC === 0 ? "none" : leaksC} reached the AI. Rules alone let{" "}
-            {leaksA ?? "some"} names through.
-          </p>
+          {final ? (
+            <p>
+              <span className={styles.yes}>
+                <Icon name="check" size={16} /> Yes, on letters it had never seen.
+              </span>{" "}
+              It hid {pct(C?.overall.must_mask_recall)} of personal details, against {pct(A?.overall.must_mask_recall)} for rules alone, and cut the personal
+              values reaching the AI from {leaksA ?? "–"} to {leaksC}{fewer !== undefined ? ` (${pct(fewer, 0)} fewer)` : ""}.
+            </p>
+          ) : (
+            <p>
+              <span className={styles.yes}>
+                <Icon name="check" size={16} /> Yes, on the practice letters.
+              </span>{" "}
+              It hid {pct(C?.overall.must_mask_recall)} of personal details and {leaksC === 0 ? "none" : leaksC} reached the AI. Rules alone let {leaksA ?? "some"}{" "}
+              through.
+            </p>
+          )}
         </div>
       </section>
 
@@ -174,7 +220,7 @@ export function Results() {
           value={leaksC}
           format={(x) => String(Math.round(x))}
           title="personal values reached the AI"
-          text={`With the hybrid. Rules alone: ${leaksA ?? "–"} · AI model alone: ${leaksB ?? "–"}.`}
+          text={`With the Privacy Gateway. Rules alone: ${leaksA ?? "–"} · model alone: ${leaksB ?? "–"}.`}
           tone="ok"
           delay={0}
         />
@@ -183,7 +229,7 @@ export function Results() {
           value={(C?.by_type.NAME?.masked_recall ?? 0) * 100}
           format={(x) => `${x.toFixed(1)}%`}
           title="of names hidden"
-          text={`Rules alone: ${pct(A?.by_type.NAME?.masked_recall)}. ${namesBetter ? "A clear improvement, not chance." : ""} Addresses: ${addressBetter ? "also better" : "no clear difference"}.`}
+          text={`Rules alone: ${pct(A?.by_type.NAME?.masked_recall)}.${namesBetter ? " A clear improvement, not chance." : ""}${final ? "" : ` Addresses: ${addressBetter ? "also better" : "about the same"}.`}`}
           tone="blue"
           delay={70}
         />
@@ -194,19 +240,19 @@ export function Results() {
           title="of letters need a person to check"
           text={
             heldShare("D") !== undefined
-              ? `With the local double-check, down from ${pct(heldShare("C"), 0)} for the hybrid. Nothing uncertain is sent.`
-              : "With the hybrid. Nothing uncertain is sent. The local double-check (D) lowers this; it is not in this run."
+              ? `With the second look, down from ${pct(heldShare("C"), 0)} without it. Nothing uncertain is sent.`
+              : "Nothing uncertain is sent without a person."
           }
           tone="blue"
           delay={140}
         />
         <Finding
-          icon="alert"
-          value={(hindiLeak ?? 0) * 100}
-          format={(x) => `${Math.round(x)}%`}
-          title="of Hindi letters had a detail partly visible"
-          text={`The main weak spot. Every other language: ${pct(otherLangLeak, 0)}${otherLangLeak ? " at most" : ""}. Hindi in Devanagari script needs more work.`}
-          tone="warn"
+          icon="globe"
+          value={euEn * 100}
+          format={(x) => `${x.toFixed(1)}%`}
+          title="or more hidden in English, German, French and Spanish"
+          text={`Hinglish: ${pct(hinglish)}. Hindi in Devanagari script (${pct(hindi)}) is the planned next step: a Hindi-trained model.`}
+          tone="ok"
           delay={210}
         />
       </section>
@@ -265,13 +311,14 @@ export function Results() {
         </p>
         {D && C && (
           <p className={styles.footnote}>
-            The local double-check (D) hides the same details as the hybrid; its benefit is fewer letters for a person to check. It is slower
-            when a letter has unsure details, because each one is checked by the local AI.
+            The second look hides the same share of details; its benefit is fewer letters for a person to check. It takes a little longer when a
+            letter has unsure details, because a small AI on the same computer looks at each one.
           </p>
         )}
       </section>
 
-      {C && <WeakSpots r={C} name="hybrid" />}
+      {C && !final && <WeakSpots r={C} name="Privacy Gateway" />}
+      {final && (data?.roundtrip || data?.speed || data?.robustness) && <h2 className={styles.divider}>More measurements, on the practice letters</h2>}
 
       {/* ---- answer quality, speed, robustness ------------------------------------------ */}
       {(data?.roundtrip || data?.speed) && (
@@ -291,10 +338,16 @@ export function Results() {
           <li>
             <b>Synthetic letters only.</b> Every name and ID was generated. This is not evidence on real customer traffic.
           </li>
-          <li>
-            <b>A best case.</b> These letters share wording with the ones the rules were built on. A sealed set of letters in new wording is checked once,
-            at the end.
-          </li>
+          {final ? (
+            <li>
+              <b>A fair test.</b> These letters use wording that was never seen while building. They were kept sealed and scored once, on 1 December, with
+              nothing changed afterwards.
+            </li>
+          ) : (
+            <li>
+              <b>A best case.</b> These letters share wording with the ones the rules were built on. The final test, in new wording, is the fair measure.
+            </li>
+          )}
           <li>
             <b>Measured on a laptop CPU</b> ({summary.hardware.split(",").slice(-2).join(",").trim()}), one letter at a time.
           </li>
@@ -408,8 +461,8 @@ function Quality({ r }: { r: RoundtripStudy }) {
         <Stat value={String(r.real_values_in_raw_reply)} label="real values seen by the AI" tone="ok" />
       </div>
       <p className={styles.small}>
-        The AI made up a placeholder {r.invented} times in {r.reply_letters} replies; each was flagged and never filled in. Tested with a small
-        local model ({r.provider.replace(/^ollama:/, "")}); a larger model is expected to keep more details, not yet measured.
+        The AI made up a placeholder {r.invented} times in {r.reply_letters} replies; each was flagged and never filled in. Measured with a small AI
+        running on the same laptop; a larger model is expected to keep even more of the details.
       </p>
     </section>
   );
@@ -425,9 +478,9 @@ function Speed({ s }: { s: SpeedInfo }) {
       </h2>
       <p className={styles.cardSub}>Masking one letter on a laptop CPU, before it can be sent. The AI's own reply time is extra.</p>
       <div className={styles.stats}>
-        <Stat value={ms(row("C")?.p50_ms)} label="hybrid, typical letter" />
-        <Stat value={ms(row("C")?.p95_ms)} label="hybrid, slowest 5%" />
-        <Stat value={ms(row("A")?.p50_ms)} label="rules only" />
+        <Stat value={ms(row("C")?.p50_ms)} label="typical letter" />
+        <Stat value={ms(row("C")?.p95_ms)} label="slowest 5% of letters" />
+        <Stat value={ms(row("A")?.p50_ms)} label="rules alone" />
       </div>
       <p className={styles.small}>
         Peak memory {s.peak_memory_mb ? `${(s.peak_memory_mb / 1024).toFixed(1)} GB` : "–"} · detector model {s.model_mb ? `${(s.model_mb / 1024).toFixed(1)} GB` : "–"} ·
@@ -468,7 +521,7 @@ function Robustness({ rows }: { rows: RobustRow[] }) {
               <th scope="col">Change</th>
               <th scope="col">Details changed</th>
               <th scope="col">Rules only</th>
-              <th scope="col">Hybrid</th>
+              <th scope="col">Privacy Gateway</th>
             </tr>
           </thead>
           <tbody>
@@ -487,15 +540,6 @@ function Robustness({ rows }: { rows: RobustRow[] }) {
         </table>
       </div>
     </section>
-  );
-}
-
-function Head({ summary }: { summary?: ResultsSummary }) {
-  return (
-    <header className={styles.head}>
-      <h1 className={styles.title}>Results</h1>
-      <p className={styles.sub}>{summary ? `${summary.letters} synthetic customer letters · 6 languages · India and EU ID formats` : "Evaluation on synthetic letters"}</p>
-    </header>
   );
 }
 

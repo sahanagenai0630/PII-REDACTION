@@ -6,7 +6,8 @@
     POST   /v2/analyse                 any content + a task: sentiment | ask | draft_email | summarise |
                                        classify_intent | redact_only. Returns masking, answer, trust report
     GET    /v2/held                    held requests waiting for a person            (restore role)
-    POST   /v2/held/{id}               release or reject a held request               (restore role)
+    POST   /v2/held/{id}               release (optionally after hiding more or showing a detail) or
+                                       reject a held request                          (restore role)
     POST   /v2/documents               upload PDF / Word / Excel / CSV / text: masked page by page
     POST   /v2/documents/{id}/ask      a task or a question on a masked document
     GET    /v2/documents/{id}/download masked copy as .txt or .docx
@@ -21,6 +22,7 @@
     POST   /v2/terms/test              which custom terms a text would hit (count per category)
     GET    /v2/audit                   restore audit rows: who, when, counts. Never a value (restore role)
     GET    /v2/evals                   MVP evaluation results (docs/results/mvp/)
+    GET    /v2/extension.zip           the browser extension (extension/) as a zip to install
 
 Errors use the gateway's one shape and never echo the input. Uploaded files are read in memory only.
 """
@@ -41,8 +43,9 @@ from api.deps import ApiError, CallerDep
 from api.safe_log import safe_log
 from mvp import batch as batch_mod
 from mvp.documents import DocumentError, pick_text_column, read_document, to_docx_bytes
+from contracts.entities import EntityType
+from mvp.service import REVIEW_TYPES, MvpService, ReviewEdits
 from mvp.service import Caller as SvcCaller
-from mvp.service import MvpService
 from mvp.tasks import MvpTask
 from mvp.terms import TermsError, TermStore, parse_terms_table
 
@@ -50,6 +53,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SAMPLES = ROOT / "app" / "static" / "mvp_samples.json"
 SAMPLE_REVIEWS = ROOT / "data" / "mvp" / "sample_reviews.csv"
 EVALS = ROOT / "docs" / "results" / "mvp"
+EXTENSION = ROOT / "extension"
 MAX_TEXT = 50_000
 
 
@@ -61,8 +65,21 @@ class AnalyseRequest(BaseModel):
     fast: bool = False  # sentiment by the word-list method instead of the AI
 
 
+class HideEdit(BaseModel):
+    start: int = Field(ge=0)
+    end: int = Field(gt=0)
+    type: EntityType = EntityType.CUSTOM
+
+
+class ShowEdit(BaseModel):
+    start: int = Field(ge=0)
+    end: int = Field(gt=0)
+
+
 class ReleaseRequest(BaseModel):
     approve: bool
+    hide: list[HideEdit] = Field(default_factory=list, max_length=200)
+    show: list[ShowEdit] = Field(default_factory=list, max_length=200)
 
 
 class AskRequest(BaseModel):
@@ -189,11 +206,24 @@ def build_mvp_router(
     @router.post("/held/{request_id}")
     async def release(request_id: str, body: ReleaseRequest, c: CallerDep) -> dict[str, Any]:
         need_restore(c)
+        if any(h.type not in REVIEW_TYPES for h in body.hide):
+            raise ApiError(422, "invalid_request", "hide: this kind of detail cannot be added by a reviewer")
+        if any(h.start >= h.end for h in body.hide) or any(s.start >= s.end for s in body.show):
+            raise ApiError(422, "invalid_request", "hide/show: start must be before end")
+        edits = ReviewEdits(
+            hide=[(h.start, h.end, h.type) for h in body.hide], show=[(s.start, s.end) for s in body.show]
+        )
         try:
-            out = await asyncio.to_thread(service.release, request_id, svc_caller(c), body.approve)
+            out = await asyncio.to_thread(service.release, request_id, svc_caller(c), body.approve, edits)
         except KeyError:
             raise ApiError(404, "not_held", "no held request with this id") from None
-        safe_log("mvp_review", caller=c.name, code="approve" if body.approve else "reject")
+        safe_log(
+            "mvp_review",
+            caller=c.name,
+            code="approve" if body.approve else "reject",
+            n_hidden=len(body.hide),
+            n_shown=len(body.show),
+        )
         return out
 
     # ------------------------------------------------------------------ documents
@@ -377,5 +407,24 @@ def build_mvp_router(
             for f in sorted(EVALS.glob("*.json")):
                 out[f.stem] = json.loads(f.read_text(encoding="utf-8"))
         return out
+
+    @router.get("/extension.zip")
+    async def extension_zip() -> Response:
+        """The browser extension, zipped in memory, to load in Chrome or Edge (no personal data inside)."""
+        import io
+        import zipfile
+
+        if not EXTENSION.is_dir():
+            raise ApiError(404, "not_found", "the extension folder is missing")
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+            for f in sorted(EXTENSION.rglob("*")):
+                if f.is_file() and not f.name.startswith("."):
+                    z.write(f, Path("privacy-gateway-extension") / f.relative_to(EXTENSION))
+        return Response(
+            buf.getvalue(),
+            media_type="application/zip",
+            headers={"Content-Disposition": 'attachment; filename="privacy-gateway-extension.zip"'},
+        )
 
     return router

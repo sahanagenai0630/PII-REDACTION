@@ -1,0 +1,257 @@
+.layout {
+  display: grid;
+  grid-template-columns: 290px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  position: sticky;
+  top: 16px;
+}
+
+.item {
+  all: unset;
+  box-sizing: border-box;
+  width: 100%;
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--slate-200);
+  background: var(--card);
+  cursor: pointer;
+  transition:
+    border-color var(--t-fast) var(--ease-out),
+    background var(--t-fast) var(--ease-out);
+}
+
+.item:hover {
+  border-color: var(--slate-300);
+}
+
+.item:focus-visible {
+  outline: 2px solid var(--blue);
+}
+
+.item[aria-current="true"] {
+  border-color: var(--blue);
+  background: var(--blue-50);
+}
+
+.itemTop {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13.5px;
+}
+
+.itemTop span {
+  color: var(--slate-500);
+  font-size: 12px;
+}
+
+.snippet {
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.45;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.reason {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--warn);
+}
+
+.detail {
+  padding: 18px 20px 20px;
+  display: grid;
+  gap: 18px;
+}
+
+.why {
+  box-shadow: none;
+}
+
+.block {
+  display: grid;
+  gap: 10px;
+}
+
+.blockHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.blockHead h2 {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.help {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--slate-500);
+}
+
+.text {
+  cursor: text;
+  user-select: text;
+}
+
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: var(--radius-ctl);
+  background: var(--blue-50);
+  border: 1px solid var(--border);
+  font-size: 13px;
+  animation: rise var(--t-fast) var(--ease-out) both;
+}
+
+.picker > span {
+  margin-right: 4px;
+}
+
+.shownLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--slate-600);
+}
+
+.chip {
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--slate-100);
+  border: 1px solid var(--slate-200);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.chip:hover {
+  border-color: var(--slate-400);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--slate-100);
+}
+
+.changes {
+  margin-right: auto;
+  font-size: 12.5px;
+  color: var(--slate-500);
+}
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 44px 24px;
+  text-align: center;
+}
+
+.empty h2 {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.empty p {
+  max-width: 520px;
+  color: var(--muted);
+  font-size: 14.5px;
+  margin-bottom: 6px;
+}
+
+.emptyIcon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--ok-bg);
+  color: var(--ok);
+  margin-bottom: 4px;
+}
+
+.link {
+  all: unset;
+  font-size: 13px;
+  color: var(--blue);
+  cursor: pointer;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.darkSpin {
+  border-color: rgb(31 91 240 / 20%);
+  border-top-color: var(--blue);
+}
+
+.badge {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+}
+
+.badgeOk {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+
+.badgeWarn {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.badgeErr {
+  background: var(--err-bg);
+  color: var(--err);
+}
+
+.close {
+  margin-left: auto;
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .list {
+    position: static;
+  }
+}

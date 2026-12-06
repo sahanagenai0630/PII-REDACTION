@@ -88,3 +88,8 @@
   gap: 4px;
   font-size: 14px;
 }
+
+.wrap {
+  display: grid;
+  gap: 16px;
+}

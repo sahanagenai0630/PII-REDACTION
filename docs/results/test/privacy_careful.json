@@ -1,0 +1,37 @@
+{
+  "note": "Careful count (each value occurrence once, character by character), copied from privacy_run_careful.md (1 Dec, computed from the saved final-run predictions; no detector re-run). Held and blocked from privacy_run.json.",
+  "rows": [
+    {
+      "system": "A",
+      "letters": 392,
+      "held": 163,
+      "blocked": 0,
+      "sent": 229,
+      "values_outbound": 413
+    },
+    {
+      "system": "B",
+      "letters": 392,
+      "held": 246,
+      "blocked": 7,
+      "sent": 139,
+      "values_outbound": 31
+    },
+    {
+      "system": "C",
+      "letters": 392,
+      "held": 176,
+      "blocked": 0,
+      "sent": 216,
+      "values_outbound": 51
+    },
+    {
+      "system": "D",
+      "letters": 392,
+      "held": 129,
+      "blocked": 0,
+      "sent": 263,
+      "values_outbound": 65
+    }
+  ]
+}

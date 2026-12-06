@@ -1,15 +1,61 @@
-// Right-click "Hide personal details" on selected text: keep the selection for the popup, then open it.
+// Right-click menus, and the work behind the in-page Protect button. Text goes only to the company's gateway.
+import { mask, restore } from "./shared.js";
+
 chrome.runtime.onInstalled.addListener(() => {
-  chrome.contextMenus.create({ id: "pg-mask", title: "Hide personal details", contexts: ["selection"] });
+  chrome.contextMenus.removeAll(() => {
+    chrome.contextMenus.create({ id: "pg-mask", title: "Hide personal details", contexts: ["selection", "editable"] });
+    chrome.contextMenus.create({ id: "pg-restore", title: "Put the real details back", contexts: ["selection"] });
+  });
 });
 
-chrome.contextMenus.onClicked.addListener(async (info) => {
-  if (info.menuItemId !== "pg-mask" || !info.selectionText) return;
-  // session storage: cleared when the browser closes, never synced
-  await chrome.storage.session.set({ pending: info.selectionText });
+/** Show a result: in the page when the in-page helper is there, otherwise in the toolbar popup. */
+async function show(tabId, result) {
+  await chrome.storage.session.set({ last: { ...result, at: Date.now() } });
   try {
-    await chrome.action.openPopup();
+    await chrome.tabs.sendMessage(tabId, { type: "pg-show", result });
   } catch {
-    // older Chrome: the user clicks the toolbar icon; the text is waiting there
+    try {
+      await chrome.action.openPopup();
+    } catch {
+      // older browsers: the result waits in the popup until the user opens it
+    }
   }
+}
+
+chrome.contextMenus.onClicked.addListener(async (info, tab) => {
+  const text = info.selectionText || "";
+  if (!tab?.id) return;
+  if (!text) {
+    // right-click inside an AI tool's message box with nothing selected: protect the whole box
+    if (info.menuItemId === "pg-mask") chrome.tabs.sendMessage(tab.id, { type: "pg-protect-box" }).catch(() => undefined);
+    return;
+  }
+  try {
+    if (info.menuItemId === "pg-mask") {
+      const r = await mask(text);
+      await show(tab.id, { kind: "masked", text: r.masked, count: r.count, warn: r.warn });
+    } else if (info.menuItemId === "pg-restore") {
+      const r = await restore(text);
+      await show(tab.id, { kind: "restored", text: r.text, count: r.restored, flagged: r.flagged });
+    }
+  } catch (e) {
+    await show(tab.id, { kind: "error", text: e.message });
+  }
+});
+
+// The in-page Protect button asks here, so the page never talks to the gateway itself.
+chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
+  if (msg?.type === "pg-mask") {
+    mask(msg.text)
+      .then((r) => reply({ ok: true, ...r }))
+      .catch((e) => reply({ ok: false, error: e.message }));
+    return true;
+  }
+  if (msg?.type === "pg-restore") {
+    restore(msg.text)
+      .then((r) => reply({ ok: true, ...r }))
+      .catch((e) => reply({ ok: false, error: e.message }));
+    return true;
+  }
+  return false;
 });

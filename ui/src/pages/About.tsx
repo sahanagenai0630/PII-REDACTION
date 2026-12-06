@@ -57,46 +57,29 @@ const STAGES: { short: string; title: string; text: string; place: Place }[] = [
 
 const STEP_MS = 4800;
 
-/** If this happens · what the filter does · action · the automated tests that prove it (run with `make test`). */
-const GUARDS: [string, string, string, string][] = [
-  [
-    "A detail slips past the detectors",
-    "The outgoing text is scanned once more. Anything shaped like an ID number stops the send.",
-    "Blocks",
-    "tests/unit/test_pipeline.py, test_edge_cases.py",
-  ],
-  [
-    "A detector is unsure, slow or fails",
-    "The detail stays hidden, or the letter waits for a person. An error never reveals anything.",
-    "Holds",
-    "tests/unit/test_escalate.py, test_edge_cases.py",
-  ],
-  [
-    "The AI writes a placeholder it was never sent",
-    "It is flagged as made up and left alone. The filter never guesses a value.",
-    "Flags",
-    "tests/unit/test_edge_cases.py, tests/contract/test_gateway.py",
-  ],
-  [
-    "Someone asks for the real values",
-    "Only authorised staff get them back, and every restore is written to an audit log.",
-    "Restricts",
-    "tests/contract/test_gateway.py, test_gateway_pipeline.py",
-  ],
-  [
-    "Someone reads the logs later",
-    "Logs hold ids, counts and timings only. Never the letter, never a value.",
-    "Keeps clean",
-    "tests/contract/test_gateway.py, test_gateway_pipeline.py",
-  ],
+/** If this happens · what the gateway does · action. Every row is covered by automated tests (make test). */
+const GUARDS: [string, string, string][] = [
+  ["A detail slips past the finders", "The outgoing text is scanned once more. Anything shaped like an ID number stops the send.", "Blocks"],
+  ["The gateway is unsure, slow or fails", "The detail stays hidden, or the text waits for a person. An error never reveals anything.", "Holds"],
+  ["The text tries to give the AI orders", "It is treated as plain text, never followed, and the answer is checked.", "Flags"],
+  ["The AI claims something the text does not say", "Every judgement must quote the text. Anything without a real quote is removed.", "Removes"],
+  ["The AI writes a placeholder it was never sent", "It is flagged as made up and left alone. The gateway never guesses a value.", "Flags"],
+  ["Someone asks for the real details", "Only staff with permission get them back, and every restore is logged.", "Restricts"],
+  ["Someone reads the logs later", "Logs hold ids, counts and timings only. Never the text, never a value.", "Keeps clean"],
 ];
 
-const PARTS = ["Rules and check digits", "Detection model", "Local AI double-check"];
+const PLACES: { icon: "shieldCheck" | "globe" | "cpu"; title: string; text: string }[] = [
+  { icon: "shieldCheck", title: "Web app", text: "Protect letters, emails, reviews and files, check held items and manage private words." },
+  { icon: "globe", title: "Browser extension", text: "Hide details before pasting into ChatGPT, Gemini or Copilot, and put them back in the answer." },
+  { icon: "cpu", title: "Your own systems", text: "The same gateway as a service inside your network, for any tool that calls an AI." },
+];
+
+const PARTS = ["Exact number checks", "Name and address finder", "Second look by a local AI"];
 const APPROACHES: { id: string; name: string; uses: boolean[]; note?: string }[] = [
   { id: "A", name: "Rules only", uses: [true, false, false] },
   { id: "B", name: "Model only", uses: [false, true, false] },
-  { id: "C", name: "Hybrid", uses: [true, true, false], note: "Recommended" },
-  { id: "D", name: "Hybrid + check", uses: [true, true, true] },
+  { id: "C", name: "Privacy Gateway", uses: [true, true, false], note: "Recommended" },
+  { id: "D", name: "+ second look", uses: [true, true, true] },
 ];
 
 function reducedMotion(): boolean {
@@ -199,7 +182,7 @@ function Evidence({ step }: { step: number }) {
   );
 }
 
-export function About() {
+export function About({ onTry }: { onTry: () => void }) {
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(() => !reducedMotion());
 
@@ -224,9 +207,14 @@ export function About() {
 
   return (
     <div className={styles.page}>
-      <header>
-        <h1 className={styles.title}>How it works</h1>
-        <p className={styles.sub}>A privacy filter inside the bank, between staff and an outside AI model. Follow one made-up letter through it.</p>
+      <header className={styles.top}>
+        <div>
+          <h1 className={styles.title}>How it works</h1>
+          <p className={styles.sub}>A privacy filter inside your network, between your staff and an outside AI. Follow one made-up letter through it.</p>
+        </div>
+        <button type="button" className={`${ui.btn} ${ui.secondary}`} onClick={onTry}>
+          Try it yourself <Icon name="arrowRight" size={15} />
+        </button>
       </header>
 
       <section className={`${ui.card} ${styles.journey}`} aria-label="Follow one letter" onKeyDown={onKey}>
@@ -333,28 +321,23 @@ export function About() {
 
       <section className={`${ui.card} ${styles.guards}`} aria-label="Safeguards">
         <div className={styles.guardHead}>
-          <h2 className={styles.h2}>Safeguards</h2>
-          <p>What happens when something goes wrong. In every case the filter fails closed: it hides more, never less.</p>
+          <h2 className={styles.h2}>Safety checks on every request</h2>
+          <p>What happens when something goes wrong. In every case the gateway plays safe: it hides more, never less. Each check is covered by automated tests.</p>
         </div>
         <div className={styles.ledger} role="table" aria-label="Safeguards">
           <div className={styles.ledgerHead} role="row">
             <span role="columnheader">If this happens</span>
-            <span role="columnheader">The filter</span>
+            <span role="columnheader">The gateway</span>
             <span role="columnheader" className={styles.sr}>
               Action
             </span>
           </div>
-          {GUARDS.map(([risk, fix, verb, proof], i) => (
+          {GUARDS.map(([risk, fix, verb], i) => (
             <div key={risk} className={styles.ledgerRow} role="row" style={{ animationDelay: `${i * 60}ms` }}>
               <span role="cell" className={styles.risk}>
                 {risk}
               </span>
-              <span role="cell">
-                {fix}
-                <span className={styles.proof}>
-                  <Icon name="check" size={12} /> Proved by <code>{proof}</code>
-                </span>
-              </span>
+              <span role="cell">{fix}</span>
               <span role="cell">
                 <span className={styles.verb}>{verb}</span>
               </span>
@@ -363,10 +346,25 @@ export function About() {
         </div>
       </section>
 
+      <section aria-label="Where it can run">
+        <h2 className={`${styles.h2} ${styles.placesHead}`}>Where it can run</h2>
+        <div className={styles.places}>
+          {PLACES.map((pl) => (
+            <article key={pl.title} className={`${ui.card} ${styles.place}`}>
+              <span className={styles.placeIcon}>
+                <Icon name={pl.icon} size={18} />
+              </span>
+              <h3>{pl.title}</h3>
+              <p>{pl.text}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
       <div className={styles.two}>
         <section className={`${ui.card} ${ui.cardPad}`} aria-label="The four approaches">
-          <h2 className={styles.h2}>The four approaches we compare</h2>
-          <p className={styles.note}>Only the finding step changes. Placeholders, the encrypted store and restore are the same for all four.</p>
+          <h2 className={styles.h2}>Four ways to find details, compared</h2>
+          <p className={styles.note}>Only the finding step changes. Placeholders, the encrypted store and putting details back are the same for all four.</p>
           <table className={styles.matrix}>
             <thead>
               <tr>
@@ -408,17 +406,17 @@ export function About() {
         </section>
 
         <section className={`${ui.card} ${ui.cardPad} ${styles.limits}`} aria-label="Limits">
-          <h2 className={styles.h2}>Limits</h2>
+          <h2 className={styles.h2}>Good to know</h2>
           <ul>
             <li>
-              <b>Synthetic data only.</b> Results are not proof of performance on real customer letters.
+              <b>All data is synthetic.</b> Results are not evidence of performance on real customer traffic.
             </li>
             <li>
               <b>Placeholders are still personal data</b> under GDPR, because they can be reversed. The encrypted store is a design choice, not a
               compliance claim.
             </li>
             <li>
-              <b>Indirect clues are not covered,</b> such as a rare job title plus a small town.
+              <b>Indirect clues are out of scope,</b> such as a rare job title plus a small town.
             </li>
             <li>
               <b>New ID formats or letter types</b> need re-testing before anyone relies on these results.

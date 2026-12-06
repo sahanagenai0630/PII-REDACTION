@@ -21,9 +21,10 @@ from typing import Any, Callable
 
 from api.safe_log import safe_log
 from contracts.api import RedactedSpan
-from contracts.span import Lang
+from contracts.entities import EntityType
+from contracts.span import Lang, Source, Span
 from mvp import guardrails, sentiment
-from mvp.detect import detect_mvp
+from mvp.detect import MvpDetection, detect_mvp
 from mvp.tasks import MAX_TOKENS, SYSTEM, MvpTask, build_prompt, offline_answer
 from mvp.terms import TermStore
 from mvp.trust import TrustReport, confidence_summary, layers_text
@@ -32,6 +33,64 @@ from pipeline.hold import HOLD_HIGH, HOLD_LOW, decide, leftover_scan
 from pipeline.tokenise import Scope, redact, restore
 
 PENDING_TTL = 24 * 3600
+
+# What a reviewer may mark as "hide this too" (the review screen offers these in plain words)
+REVIEW_TYPES = {
+    EntityType.NAME,
+    EntityType.ADDRESS,
+    EntityType.DOB,
+    EntityType.PHONE_INTL,
+    EntityType.EMAIL,
+    EntityType.ACCOUNT_NO,
+    EntityType.CUSTOM,
+}
+
+
+@dataclass
+class ReviewEdits:
+    """A reviewer's corrections to a held request: extra details to hide, and hidden details to show.
+
+    Offsets are into the original text. `show` names spans exactly as they were found (start, end)."""
+
+    hide: list[tuple[int, int, EntityType]] = field(default_factory=list)
+    show: list[tuple[int, int]] = field(default_factory=list)
+
+    def __bool__(self) -> bool:
+        return bool(self.hide or self.show)
+
+
+def apply_edits(det: MvpDetection, text: str, edits: ReviewEdits) -> MvpDetection:
+    """Apply a reviewer's edits to a detection. A hidden detail that overlaps found ones replaces them with
+    the union, so nothing found earlier becomes visible by accident. Spans stay sorted, lists stay aligned."""
+    shown = set(edits.show)
+    rows = [
+        (sp, cat, layer)
+        for sp, cat, layer in zip(det.spans, det.categories, det.layers, strict=True)
+        if (sp.start, sp.end) not in shown
+    ]
+    lang = Lang(det.lang) if det.lang in {x.value for x in Lang} else Lang.EN
+    for start, end, etype in edits.hide:
+        if not 0 <= start < end <= len(text):
+            continue
+        overlapping = [r for r in rows if r[0].start < end and start < r[0].end]
+        lo = min([start, *(r[0].start for r in overlapping)])
+        hi = max([end, *(r[0].end for r in overlapping)])
+        rows = [r for r in rows if r not in overlapping]
+        span = Span(start=lo, end=hi, type=etype, text=text[lo:hi], source=Source.RULE, score=1.0, lang=lang)
+        rows.append((span, "Added by a reviewer" if etype is EntityType.CUSTOM else None, "reviewer"))
+    rows.sort(key=lambda r: r[0].start)
+    counts: dict[str, int] = {}
+    for _, _, layer in rows:
+        counts[layer] = counts.get(layer, 0) + 1
+    return MvpDetection(
+        spans=[r[0] for r in rows],
+        categories=[r[1] for r in rows],
+        layers=[r[2] for r in rows],
+        layer_counts=counts,
+        lang=det.lang,
+        ms=det.ms,
+        terms_version=det.terms_version,
+    )
 
 
 @dataclass
@@ -168,6 +227,7 @@ class MvpService:
         use_model: bool | None = None,
         provider: str | None = None,
         force_send: bool = False,
+        edits: ReviewEdits | None = None,
     ) -> dict[str, Any]:
         t0 = time.perf_counter()
         timings: dict[str, float] = {}
@@ -198,6 +258,8 @@ class MvpService:
         qdet = (
             detect_mvp(question, det.lang, system=system, store=self.store, use_model=use_model) if question else None
         )
+        if edits:
+            det = apply_edits(det, text, edits)
         timings["detect_ms"] = round((time.perf_counter() - td) * 1000, 1)
         report.layers = dict(det.layer_counts)
         report.add(
@@ -288,8 +350,9 @@ class MvpService:
                 )
             )
             return out
-        if hold.held and force_send:
-            report.add("review", "Released by a person", "pass", f"{caller.name} checked it and released it")
+        if force_send:  # released by a person: recorded even when their edits cleared the reason it was held
+            changed = f", hid {len(edits.hide)} more and showed {len(edits.show)}" if edits else ""
+            report.add("review", "Released by a person", "pass", f"{caller.name} checked it{changed} and released it")
 
         # 5-8: final check, AI call, answer checks, restore
         return self._send_and_check(
@@ -515,8 +578,12 @@ class MvpService:
             provider,
         )
 
-    def release(self, request_id: str, caller: Caller, approve: bool) -> dict[str, Any]:
-        """A person releases (or rejects) a held request. Only the restore role may (enforced by the router)."""
+    def release(
+        self, request_id: str, caller: Caller, approve: bool, edits: ReviewEdits | None = None
+    ) -> dict[str, Any]:
+        """A person releases (or rejects) a held request, optionally after hiding more or showing a detail.
+        Only the restore role may (enforced by the router). The final check before sending still runs, so a
+        detail shown by mistake that looks like an ID is still stopped."""
         p = self.pending.get(request_id)
         if p is None or p.status != "held":
             raise KeyError(request_id)
@@ -524,7 +591,9 @@ class MvpService:
             p.status = "rejected"
             return {"status": "rejected", "request_id": request_id}
         p.status = "released"
-        return self.analyse(p.text, p.task, caller, question=p.question, force_send=True, provider=p.provider)
+        return self.analyse(
+            p.text, p.task, caller, question=p.question, force_send=True, provider=p.provider, edits=edits
+        )
 
     # ------------------------------------------------------------------ internals
     def _call(

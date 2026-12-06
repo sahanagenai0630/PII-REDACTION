@@ -49,20 +49,20 @@ the full reports.
 After the POC demo, the feedback was: any kind of content, not only bank letters; sentiment analysis;
 PDF, Word and Excel files and long documents; a company's own private terms; examples from outside India;
 and a clear trust story (checks, grounding, guardrails, confidence, evals). The MVP adds this as a new
-layer (`mvp/`, API under `/v2`, the **Workspace** pages in the UI). The POC systems, the sealed test split
+layer (`mvp/`, API under `/v2`), and the UI is one product for both (plan: [docs/mvp_ux_plan.md](docs/mvp_ux_plan.md)). The POC systems, the sealed test split
 and the frozen pass marks are unchanged.
 
 | Feedback | What was built |
 |---|---|
-| Any content | One **Analyse** page for any text: reviews, complaints, emails, chats, notes |
+| Any content | One **Protect** page for any text or file: letters, reviews, complaints, emails, chats, notes |
 | Sentiment | Mood, aspects and signals (refund, may leave, legal threat…), each with a quote from the text. Judgements whose quote is not in the text are dropped. A keyword method runs alongside as a second opinion |
 | Files and long documents | PDF, Word, Excel, CSV and text, masked page by page with the same placeholders across pages |
-| Private terms | Exact words, patterns (e.g. `EMP-######`) and "words like" descriptions, kept on the server |
+| Private words | Exact words, patterns (e.g. `EMP-######`) and "words like" descriptions, kept on the server |
 | Global examples | US SSN and routing numbers, UK National Insurance numbers and sort codes, US and UK phones |
 | Trust framework | A plain checklist on every answer: what was looked for, the final outbound check, answer checks (made-up placeholders or ID numbers are removed), confidence and what was held |
 | Many at once | Upload a CSV of reviews: quick keyword mode or AI mode, results as CSV |
-| Evals | `python -m eval.mvp_eval fast`, shown on the **How well it works** page |
-| Browser extension | A prototype in `extension/`: hide details in selected text, paste the answer back, restore |
+| Evals | `python -m eval.mvp_eval fast`, shown on the **Results** page (tab "Any content") |
+| Browser extension | `extension/` for Chrome and Edge: a Protect button inside ChatGPT, Gemini, Copilot and Claude that hides details in place, right-click menus on any page, and a popup; downloadable from the app |
 
 **Measured (synthetic texts written by us; read as an upper bound):**
 
@@ -277,18 +277,25 @@ and Hinglish are always reported as separate rows.
 
 ## The product
 
-The gateway serves a React UI on <http://localhost:8000>, laid out as a product with a sidebar.
+The gateway serves a React UI on <http://localhost:8000>, laid out as a product with a sidebar of six entries.
 
-- **Redact.** Pick a synthetic sample letter (or edit it) and press **Protect and send**. Three numbered
-  steps follow: the customer letter, what the AI received (personal details swapped for placeholders, with
-  a count of what was hidden and "0 left the bank"), and the reply, with a toggle between the real values
-  and the text as the AI wrote it. The detection method (hybrid by default) and a table of every detail
-  found are one click away, under "Detection" and "Show details".
-- **Review.** Letters held for a person. Click a highlight to unmask it, select missed text to mask it,
-  then approve and send, or reject. Every action goes to an activity log that never contains the data.
-- **Results.** What we set out to prove, what we found, four key findings, the four approaches side by
-  side, how to read the numbers, and a breakdown by type of detail (with filters) and by language.
-- **How it works.** The flow, the safeguards, the approaches and the limits.
+- **Protect.** Paste text or upload a file (or try an example: customer letters in six languages, and
+  reviews, emails and chats from the US, UK, India and Europe). Choose what the AI should do: draft a reply,
+  summarise, how do they feel, what do they want, ask a question, or only hide details. Press **Protect and
+  send**. Three steps light up (details hidden, AI answered, real details back), then the original and what
+  the AI saw side by side, the answer with a switch between the real details and the AI's own text, and the
+  checks in one folded line. "More options" offers the second look by a local AI.
+- **Many at once.** Choose Quick or Thorough, then a CSV or Excel file (or 40 example reviews). One view of
+  mood, urgent rows, signals and topics, and a download of the results with placeholders only.
+- **To check.** Anything held back waits here. Select words to hide them too, click a hidden detail to show
+  it, see what the AI will receive, then **Send to the AI** or **Reject**. A final check still runs.
+- **Private words.** Groups of the organisation's own sensitive words, each with an on/off switch, and a
+  box to try a sentence.
+- **Results.** Customer letters (the final test in new wording first, then the practice letters) and any
+  content (worldwide formats, private words, mood, long documents), always against simple rules.
+- **How it works.** One letter step by step, the safety checks, where it can run, the four methods, and
+  what is good to know.
+- **Browser extension** (bottom of the sidebar). What it does, a download, and three install steps.
 
 The demo signs in as a user allowed to see real values. The permission rule is enforced by the gateway:
 without the restore role, real values are never returned, and every restore is logged.

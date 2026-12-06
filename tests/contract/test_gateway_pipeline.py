@@ -101,7 +101,7 @@ def test_demo_info_and_results_never_include_the_test_split(client: TestClient) 
     info = client.get("/demo/info").json()
     assert info["systems"]["built"] == ["A", "B", "C", "D"] and info["caller"]["role"] == "restore"
     results = client.get("/demo/results").json()
-    assert results["split"] == "dev" and results["test"] == "sealed until G3"
+    assert results["split"] == "dev" and results["test"].startswith("scored once")
     assert results.get("summary", {}).get("split", "dev") == "dev"
 
 

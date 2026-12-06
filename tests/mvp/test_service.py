@@ -6,7 +6,8 @@ import pytest
 
 from mvp import service as svc_mod
 from mvp.detect import MvpDetection
-from mvp.service import MvpService
+from contracts.entities import EntityType
+from mvp.service import MvpService, ReviewEdits, apply_edits
 from mvp.tasks import MvpTask
 from tests.mvp.conftest import OFFICER, VIEWER
 
@@ -81,6 +82,39 @@ def test_uncertain_number_is_held_then_released(service: MvpService) -> None:
     assert service.pending.held() == []
     with pytest.raises(KeyError):
         service.release(out["request_id"], OFFICER, approve=True)  # only once
+
+
+def test_reviewer_hides_more_and_shows_one_before_release(service: MvpService) -> None:
+    text = "My reference is 99887766554433 and Tyler at the counter was rude. I am Rohan Mehta."
+    out = service.analyse(text, MvpTask.DRAFT_EMAIL, VIEWER)
+    assert out["status"] == "held"
+    ref = text.index("99887766554433")
+    tyler = text.index("Tyler")
+    found = {(s["start"], s["end"]) for s in out["spans"]}
+    name = text.index("Rohan Mehta")
+    assert (name, name + len("Rohan Mehta")) in found
+    edits = ReviewEdits(
+        hide=[(ref, ref + 14, EntityType.ACCOUNT_NO), (tyler, tyler + 5, EntityType.NAME)],
+        show=[(name, name + len("Rohan Mehta"))],
+    )
+    released = service.release(out["request_id"], OFFICER, approve=True, edits=edits)
+    assert released["status"] == "done"
+    sent = released["masked_text"]
+    assert "99887766554433" not in sent and "Tyler" not in sent
+    assert "Rohan Mehta" in sent  # shown by the reviewer's decision
+    assert "hid 2 more and showed 1" in next(c["detail"] for c in released["trust"]["checks"] if c["id"] == "review")
+
+
+def test_reviewer_hide_overlapping_found_detail_keeps_it_hidden(service: MvpService) -> None:
+    text = "Ref 99887766554433, call me on (415) 555-0134, very unhappy."
+    det = svc_mod.detect_mvp(text, None, system="C", store=service.store, use_model=False)
+    phone = text.index("(415)")
+    # the reviewer marks only part of the phone: the union stays hidden, nothing found becomes visible
+    edited = apply_edits(det, text, ReviewEdits(hide=[(phone + 1, phone + 4, EntityType.CUSTOM)]))
+    covered = [(s.start, s.end) for s in edited.spans]
+    assert any(a <= phone and b >= phone + len("(415) 555-0134") for a, b in covered)
+    assert len(edited.spans) == len(edited.categories) == len(edited.layers)
+    assert [s.start for s in edited.spans] == sorted(s.start for s in edited.spans)
 
 
 def test_rejected_request_is_never_sent(service: MvpService) -> None:

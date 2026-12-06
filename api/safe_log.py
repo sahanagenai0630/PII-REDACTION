@@ -36,6 +36,8 @@ _OTHER_FIELDS = frozenset(
         "n_unrestored",
         "n_invented",
         "n_ambiguous",
+        "n_hidden",
+        "n_shown",
         "held",
         "hold_reasons",
         "entity_types",

@@ -228,6 +228,8 @@ export interface ResultsPayload {
   split: "dev";
   test: string;
   summary?: ResultsSummary;
+  test_summary?: ResultsSummary;
+  test_privacy?: PrivacyRow[];
   report?: unknown;
   privacy?: PrivacyRow[];
   review_curves?: Record<string, CurveRow[]>;
@@ -322,6 +324,8 @@ export interface V2Held {
   request_id: string;
   task: V2Task;
   created: number;
+  text: string;
+  spans: V2Span[];
   masked_text: string;
   hold_reasons: string[];
   leftovers: string[];

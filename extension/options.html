@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Privacy Gateway settings</title>
+    <link rel="stylesheet" href="popup.css" />
+    <style>
+      body { width: auto; max-width: 560px; margin: 40px auto; padding: 0 20px; font-size: 14px; }
+      input { width: 100%; height: 36px; padding: 0 10px; border-radius: 9px; border: 1px solid #e2e8f0; background: #f8fafc; font: inherit; }
+      input:focus { outline: none; border-color: #1f5bf0; background: #fff; }
+      h1 { font-size: 20px; color: #0b1b29; margin: 0 0 4px; }
+      .card { gap: 10px; padding: 18px; }
+    </style>
+  </head>
+  <body>
+    <h1>Privacy Gateway settings</h1>
+    <p class="muted">The extension talks only to the address below: your company's own Privacy Gateway. Nothing is sent to GenAI Protos or anyone else.</p>
+    <br />
+    <section class="card">
+      <label for="gateway">Gateway address</label>
+      <input id="gateway" placeholder="http://localhost:8000" />
+      <label for="key">Access key</label>
+      <input id="key" type="password" autocomplete="off" placeholder="Not needed on a local demo" />
+      <p class="muted">Hiding details needs no key. Putting real details back needs a key with permission, and every time is logged by the gateway. On a local demo the extension signs in by itself.</p>
+      <button id="save" class="btn primary" type="button">Save and test</button>
+      <p id="result" class="muted"></p>
+    </section>
+    <script type="module" src="options.js"></script>
+  </body>
+</html>

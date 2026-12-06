@@ -101,7 +101,8 @@
 .catActions {
   margin-left: auto;
   display: flex;
-  gap: 12px;
+  align-items: center;
+  gap: 2px;
 }
 
 .chips {
@@ -144,4 +145,86 @@
 
 .probe input {
   flex: 1;
+}
+
+.iconBtn {
+  all: unset;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  color: var(--slate-500);
+  cursor: pointer;
+}
+
+.iconBtn:hover {
+  background: var(--slate-100);
+  color: var(--charcoal);
+}
+
+.iconBtn.danger:hover {
+  background: var(--err-bg);
+  color: var(--err);
+}
+
+.iconBtn:focus-visible,
+.switch:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.switch {
+  all: unset;
+  position: relative;
+  width: 36px;
+  height: 20px;
+  margin-left: 4px;
+  border-radius: 999px;
+  background: var(--slate-300);
+  cursor: pointer;
+  transition: background var(--t-fast) var(--ease-out);
+  align-self: center;
+}
+
+.switch span {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--t-fast) var(--ease-out);
+}
+
+.switch[aria-checked="true"] {
+  background: var(--ok);
+}
+
+.switch[aria-checked="true"] span {
+  transform: translateX(16px);
+}
+
+.result {
+  margin-top: 12px;
+  display: grid;
+  gap: 6px;
+}
+
+.marked {
+  padding: 12px 14px;
+  border-radius: var(--radius-ctl);
+  background: var(--slate-50);
+  border: 1px solid var(--slate-200);
+  font-size: 14.5px;
+}
+
+.marked mark {
+  padding: 1px 4px;
+  border-radius: 5px;
+  background: var(--govid-bg);
+  color: var(--govid-ink);
+  box-shadow: inset 0 -2px 0 var(--govid-line);
 }

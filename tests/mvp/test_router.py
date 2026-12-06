@@ -78,6 +78,45 @@ def test_held_queue_release(client: TestClient) -> None:
     assert client.post(f"/v2/held/{held['request_id']}", json={"approve": True}, headers=OFFICER).status_code == 404
 
 
+def test_held_release_with_reviewer_edits(client: TestClient) -> None:
+    text = "Ref 99887766554433, very unhappy with Tyler."
+    held = client.post("/v2/analyse", json={"text": text, "task": "draft_email"}, headers=VIEWER).json()
+    assert held["status"] == "held"
+    queue = client.get("/v2/held", headers=OFFICER).json()
+    assert queue[0]["text"] == text and "spans" in queue[0]
+    ref, tyler = text.index("998"), text.index("Tyler")
+    bad = client.post(
+        f"/v2/held/{held['request_id']}",
+        json={"approve": True, "hide": [{"start": ref, "end": ref + 14, "type": "PAN"}]},
+        headers=OFFICER,
+    )
+    assert bad.status_code == 422  # reviewers add only plain kinds of detail
+    out = client.post(
+        f"/v2/held/{held['request_id']}",
+        json={
+            "approve": True,
+            "hide": [
+                {"start": ref, "end": ref + 14, "type": "ACCOUNT_NO"},
+                {"start": tyler, "end": tyler + 5, "type": "NAME"},
+            ],
+        },
+        headers=OFFICER,
+    ).json()
+    assert out["status"] == "done"
+    assert "99887766554433" not in out["masked_text"] and "Tyler" not in out["masked_text"]
+
+
+def test_extension_zip(client: TestClient) -> None:
+    import io
+    import zipfile
+
+    r = client.get("/v2/extension.zip")
+    assert r.status_code == 200
+    names = zipfile.ZipFile(io.BytesIO(r.content)).namelist()
+    assert "privacy-gateway-extension/manifest.json" in names
+    assert "privacy-gateway-extension/content.js" in names
+
+
 def test_validation_error_never_echoes_text(client: TestClient) -> None:
     r = client.post("/v2/analyse", json={"text": "SSN 219-09-9999", "task": "nope"}, headers=VIEWER)
     assert r.status_code == 422 and "219-09-9999" not in r.text

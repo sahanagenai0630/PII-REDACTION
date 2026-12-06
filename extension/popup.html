@@ -6,41 +6,52 @@
   </head>
   <body>
     <header>
+      <img src="icon128.png" alt="" />
       <strong>Privacy Gateway</strong>
-      <span id="status" class="status">checking…</span>
+      <span id="status" class="status"><i></i><span>Checking…</span></span>
     </header>
 
-    <section id="step1">
-      <label for="input">1. Your text</label>
-      <textarea id="input" rows="6" placeholder="Paste or right-click selected text…"></textarea>
-      <button id="mask" class="primary">Hide personal details</button>
+    <section id="last" class="card result" hidden>
+      <div class="row"><b id="lastTitle"></b><button id="lastClose" class="link" type="button">Close</button></div>
+      <p id="lastNote" class="muted"></p>
+      <div id="lastText" class="out"></div>
+      <button id="lastCopy" class="btn" type="button">Copy</button>
     </section>
 
-    <section id="step2" hidden>
-      <label>2. Safe to paste into any AI <span id="found" class="muted"></span></label>
-      <textarea id="masked" rows="6" readonly></textarea>
-      <button id="copy">Copy</button>
+    <div class="tabs" role="tablist">
+      <button id="tabHide" role="tab" aria-selected="true" type="button">Hide details</button>
+      <button id="tabBack" role="tab" aria-selected="false" type="button">Put them back</button>
+    </div>
+
+    <section id="paneHide" class="card">
+      <label for="input">Your text</label>
+      <textarea id="input" rows="6" placeholder="Paste a message, letter or email…"></textarea>
+      <button id="mask" class="btn primary" type="button">Hide personal details</button>
+      <div id="maskOut" hidden>
+        <p class="ok" id="found"></p>
+        <div id="masked" class="out"></div>
+        <button id="copyMasked" class="btn" type="button">Copy safe text</button>
+        <p class="muted">Paste it into any AI tool. When the answer comes back, use “Put them back”.</p>
+      </div>
     </section>
 
-    <section id="step3" hidden>
-      <label for="reply">3. Paste the AI's answer to put the details back</label>
-      <textarea id="reply" rows="5"></textarea>
-      <button id="restore">Put details back</button>
-      <textarea id="restored" rows="5" readonly hidden></textarea>
-      <p id="flags" class="muted"></p>
+    <section id="paneBack" class="card" hidden>
+      <label for="reply">The AI's answer</label>
+      <textarea id="reply" rows="6" placeholder="Paste the answer with placeholders like [NAME_1]…"></textarea>
+      <button id="restore" class="btn primary" type="button">Put the real details back</button>
+      <div id="restoreOut" hidden>
+        <div id="restored" class="out"></div>
+        <button id="copyRestored" class="btn" type="button">Copy</button>
+        <p class="muted" id="flags"></p>
+      </div>
     </section>
 
     <p id="error" class="error" hidden></p>
 
-    <details>
-      <summary>Settings</summary>
-      <label for="gateway">Gateway address</label>
-      <input id="gateway" placeholder="http://localhost:8000" />
-      <label for="key">Access key (needed to put details back)</label>
-      <input id="key" type="password" autocomplete="off" />
-      <button id="save">Save</button>
-      <p class="muted">Your text goes only to this address: your company's gateway. Nothing is sent anywhere else.</p>
-    </details>
-    <script src="popup.js"></script>
+    <footer>
+      <span>🔒 Talks only to your company's gateway</span>
+      <button id="settings" class="link" type="button">Settings</button>
+    </footer>
+    <script type="module" src="popup.js"></script>
   </body>
 </html>

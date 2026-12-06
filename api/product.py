@@ -5,7 +5,7 @@ These sit next to the shared contract endpoints (CLAUDE.md 6.3) and do not chang
 - GET  /demo/info      which LLM and model are live, which systems are built, who the caller is
 - GET  /demo/session   demo keys for the two demo roles; only with DEMO_MODE=true and only from localhost
 - GET  /demo/samples   synthetic demo letters
-- GET  /demo/results   evaluation results on the DEV split only (the test split is sealed until G3)
+- GET  /demo/results   evaluation results: practice (dev) letters in full, plus the final test run (G3, 1 Dec)
 - GET  /review/queue   held letters waiting for a human (restore role: the reviewer sees the original)
 - GET  /review/stats   held / approved / rejected counts
 - POST /review/{id}    approve | reject | unmask | mark_missed, each written to the review audit
@@ -43,6 +43,8 @@ ROOT = Path(__file__).resolve().parent.parent
 SAMPLES = ROOT / "app" / "static" / "samples.json"
 DEV_RESULTS = ROOT / "docs" / "results" / "dev_results.json"
 DEV_REPORT = ROOT / "docs" / "results" / "dev" / "report.json"
+TEST_RESULTS = ROOT / "docs" / "results" / "test_results.json"
+TEST_PRIVACY = ROOT / "docs" / "results" / "test" / "privacy_careful.json"
 LLM_INFO_TTL = 15.0  # seconds the live-LLM description is reused by /demo/info
 LLM_INFO_WAIT = 3.0  # longest a refresh may take before the last known description is used
 _LOCAL_HOSTS = {"127.0.0.1", "::1", "localhost", "testclient"}
@@ -145,7 +147,11 @@ def build_router(
 
     @router.get("/demo/results")
     async def results() -> dict[str, Any]:
-        out: dict[str, Any] = {"split": "dev", "test": "sealed until G3"}
+        out: dict[str, Any] = {"split": "dev", "test": "scored once on 1 December (G3)"}
+        if TEST_RESULTS.exists():
+            out["test_summary"] = json.loads(TEST_RESULTS.read_text(encoding="utf-8"))
+        if TEST_PRIVACY.exists():
+            out["test_privacy"] = json.loads(TEST_PRIVACY.read_text(encoding="utf-8"))["rows"]
         if DEV_RESULTS.exists():
             out["summary"] = json.loads(DEV_RESULTS.read_text(encoding="utf-8"))
         if DEV_REPORT.exists():
