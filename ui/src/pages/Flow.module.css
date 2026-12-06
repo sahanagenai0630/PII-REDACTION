@@ -13,15 +13,18 @@
 }
 
 .title {
-  font-size: 24px;
+  font-size: 28px;
   font-weight: 700;
   letter-spacing: -0.02em;
+  color: var(--navy);
 }
 
 .sub {
-  margin-top: 2px;
-  font-size: 14.5px;
-  color: var(--slate-500);
+  margin-top: 8px;
+  max-width: 660px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--muted);
 }
 
 .sectionHead {

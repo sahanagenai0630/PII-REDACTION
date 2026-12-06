@@ -112,7 +112,7 @@ export function Check({ onChanged, onTry }: { onChanged: () => void; onTry: () =
       <header className={flow.head}>
         <div>
           <h1 className={flow.title}>To check</h1>
-          <p className={flow.sub}>Anything the gateway was unsure about waits here. Nothing is sent until a person decides.</p>
+          <p className={flow.sub}>When something was unclear, it waits here for a quick look. Nothing is sent until you decide.</p>
         </div>
       </header>
 
@@ -143,11 +143,11 @@ export function Check({ onChanged, onTry }: { onChanged: () => void; onTry: () =
           <Empty
             icon="check"
             title="Nothing is waiting"
-            text="Something waits here when a detail was unclear, or when something that looks personal is still visible after hiding. Nothing is sent until a person looks."
+            text="All clear. When something is unclear, it waits here and nothing is sent until you look."
             action={
               <button type="button" className={`${ui.btn} ${ui.secondary}`} onClick={() => void tryExample()} disabled={Boolean(busy)}>
                 {busy === "example" ? <span className={`${flow.spinner} ${styles.darkSpin}`} /> : <Icon name="play" size={15} />}
-                Try an example that needs a check
+                See an example
               </button>
             }
             secondary={
@@ -158,8 +158,8 @@ export function Check({ onChanged, onTry }: { onChanged: () => void; onTry: () =
           />
         )
       ) : (
-        <div className={styles.layout}>
-          <ul className={styles.list} aria-label="Waiting">
+        <div className={`${styles.layout} ${items.length === 1 ? styles.single : ""}`}>
+          <ul className={styles.list} aria-label="Waiting" hidden={items.length === 1}>
             {items.map((q) => (
               <li key={q.request_id}>
                 <button type="button" className={styles.item} aria-current={q.request_id === selected ? "true" : undefined} onClick={() => setSelected(q.request_id)}>
@@ -195,6 +195,7 @@ function Detail({ item, busy, onDecide }: { item: V2Held; busy: string; onDecide
   const [shown, setShown] = useState<RedactedSpan[]>([]);
   const [pending, setPending] = useState<{ start: number; end: number } | null>(null);
   const [active, setActive] = useState<string | null>(null);
+  const [peek, setPeek] = useState(false);
   const textRef = useRef<HTMLDivElement>(null);
 
   const found = item.spans as RedactedSpan[];
@@ -243,22 +244,19 @@ function Detail({ item, busy, onDecide }: { item: V2Held; busy: string; onDecide
 
   return (
     <section className={`${ui.card} ${styles.detail}`} aria-label="Item to check">
-      <div className={`${ui.banner} ${ui.bannerWarn} ${styles.why}`}>
-        <Icon name="pause" size={18} />
+      <div className={styles.whyLine}>
+        <span className={styles.whyIcon}>
+          <Icon name="pause" size={16} />
+        </span>
         <p>
-          <strong>Why it is waiting</strong>
-          {why || "Something in it was unclear."}
+          <strong>{why || short(item.hold_reasons)}</strong>
         </p>
-        <span />
       </div>
 
       <div className={styles.block}>
-        <div className={styles.blockHead}>
-          <h2>The text</h2>
-          <span className={styles.help}>
-            <Icon name="marker" size={13} /> Select words to hide them too · click a coloured detail to show it
-          </span>
-        </div>
+        <p className={styles.help}>
+          <Icon name="marker" size={13} /> Coloured words will be hidden. Missed something? Select it. Hidden by mistake? Click it.
+        </p>
         <div ref={textRef} className={`${flow.box} ${styles.text}`} onMouseUp={onMouseUp}>
           <OriginalText text={item.text} spans={spans} active={active} onHover={setActive} onSpanClick={clickSpan} animate={false} />
         </div>
@@ -298,24 +296,25 @@ function Detail({ item, busy, onDecide }: { item: V2Held; busy: string; onDecide
         )}
       </div>
 
-      <div className={styles.block}>
-        <div className={styles.blockHead}>
-          <h2>What the AI will see</h2>
-          <span className={styles.help}>{TASK_NAME[item.task] ?? item.task}</span>
+      {peek && (
+        <div className={`${styles.block} ${ui.enter}`}>
+          <div className={`${flow.box} ${flow.boxOut}`}>
+            <TokenText text={preview.text} types={preview.types} active={null} onHover={() => undefined} animate={false} />
+          </div>
         </div>
-        <div className={`${flow.box} ${flow.boxOut}`}>
-          <TokenText text={preview.text} types={preview.types} active={null} onHover={() => undefined} animate={false} />
-        </div>
-      </div>
+      )}
 
       <div className={styles.actions}>
-        <span className={styles.changes}>{changes > 0 ? `${changes} ${changes === 1 ? "change" : "changes"} by you · ` : ""}A final check still runs before sending</span>
+        <button type="button" className={styles.link} onClick={() => setPeek((v) => !v)} aria-expanded={peek}>
+          {peek ? "Hide the preview" : "Preview what the AI will see"}
+        </button>
+        <span className={styles.changes}>{changes > 0 ? `${changes} ${changes === 1 ? "change" : "changes"} by you` : ""}</span>
         <button type="button" className={`${ui.btn} ${ui.ghost}`} onClick={() => onDecide(false, added, shown)} disabled={Boolean(busy)}>
-          Reject
+          Don't send
         </button>
         <button type="button" className={`${ui.btn} ${ui.primary}`} onClick={() => onDecide(true, added, shown)} disabled={Boolean(busy)}>
-          {busy === "send" ? <span className={flow.spinner} aria-hidden="true" /> : <Icon name="send" size={16} />}
-          {busy === "send" ? "Sending…" : "Send to the AI"}
+          {busy === "send" ? <span className={flow.spinner} aria-hidden="true" /> : <Icon name="check" size={16} />}
+          {busy === "send" ? "Sending…" : "Looks good, send it"}
         </button>
       </div>
     </section>
@@ -369,7 +368,7 @@ function Outcome({ done, onClose }: { done: { res: V2Analysis; text: string; spa
         <span className={`${styles.badge} ${ok ? styles.badgeOk : r.status === "rejected" ? styles.badgeWarn : styles.badgeErr}`}>
           <Icon name={ok ? "check" : r.status === "rejected" ? "x" : "shield"} size={14} />
         </span>
-        <h2>{ok ? "Sent. Here is the answer." : r.status === "rejected" ? "Rejected. Nothing was sent." : (r.trust?.headline ?? "Not sent.")}</h2>
+        <h2>{ok ? "Done. Here is the answer, with the real details back." : r.status === "rejected" ? "Not sent. Nothing reached the AI." : (r.trust?.headline ?? "Not sent.")}</h2>
         <button type="button" className={`${ui.btn} ${ui.ghost} ${ui.small} ${styles.close}`} onClick={onClose}>
           Close
         </button>

@@ -57,12 +57,12 @@ and the frozen pass marks are unchanged.
 | Any content | One **Protect** page for any text or file: letters, reviews, complaints, emails, chats, notes |
 | Sentiment | Mood, aspects and signals (refund, may leave, legal threat…), each with a quote from the text. Judgements whose quote is not in the text are dropped. A keyword method runs alongside as a second opinion |
 | Files and long documents | PDF, Word, Excel, CSV and text, masked page by page with the same placeholders across pages |
-| Private words | Exact words, patterns (e.g. `EMP-######`) and "words like" descriptions, kept on the server |
+| Your company's words | Type a word or upload a spreadsheet (no code changes); exact words, patterns (e.g. `EMP-######`) and "words like" descriptions, kept on the server |
 | Global examples | US SSN and routing numbers, UK National Insurance numbers and sort codes, US and UK phones |
 | Trust framework | A plain checklist on every answer: what was looked for, the final outbound check, answer checks (made-up placeholders or ID numbers are removed), confidence and what was held |
-| Many at once | Upload a CSV of reviews: quick keyword mode or AI mode, results as CSV |
+| Spreadsheets of reviews | Drop a CSV or Excel file on Protect and choose "Read every row": mood, urgent rows and topics in one view, results as CSV |
 | Evals | `python -m eval.mvp_eval fast`, shown on the **Results** page (tab "Any content") |
-| Browser extension | `extension/` for Chrome and Edge: a Protect button inside ChatGPT, Gemini, Copilot and Claude that hides details in place, right-click menus on any page, and a popup; downloadable from the app |
+| Browser extension | `extension/` for Chrome and Edge: details hidden the moment you press Send in ChatGPT, Gemini, Copilot and Claude, files and whole pages from the popup, right-click menus on any page; downloadable from the app |
 
 **Measured (synthetic texts written by us; read as an upper bound):**
 
@@ -277,25 +277,26 @@ and Hinglish are always reported as separate rows.
 
 ## The product
 
-The gateway serves a React UI on <http://localhost:8000>, laid out as a product with a sidebar of six entries.
+The gateway serves a React UI on <http://localhost:8000>: a top bar with four places (Protect, To check,
+Your words, Results) plus How it works and the browser extension. Design notes: [docs/mvp_ux_plan.md](docs/mvp_ux_plan.md).
 
-- **Protect.** Paste text or upload a file (or try an example: customer letters in six languages, and
-  reviews, emails and chats from the US, UK, India and Europe). Choose what the AI should do: draft a reply,
-  summarise, how do they feel, what do they want, ask a question, or only hide details. Press **Protect and
-  send**. Three steps light up (details hidden, AI answered, real details back), then the original and what
-  the AI saw side by side, the answer with a switch between the real details and the AI's own text, and the
-  checks in one folded line. "More options" offers the second look by a local AI.
-- **Many at once.** Choose Quick or Thorough, then a CSV or Excel file (or 40 example reviews). One view of
-  mood, urgent rows, signals and topics, and a download of the results with placeholders only.
-- **To check.** Anything held back waits here. Select words to hide them too, click a hidden detail to show
-  it, see what the AI will receive, then **Send to the AI** or **Reject**. A final check still runs.
-- **Private words.** Groups of the organisation's own sensitive words, each with an on/off switch, and a
-  box to try a sentence.
-- **Results.** Customer letters (the final test in new wording first, then the practice letters) and any
-  content (worldwide formats, private words, mood, long documents), always against simple rules.
-- **How it works.** One letter step by step, the safety checks, where it can run, the four methods, and
-  what is good to know.
-- **Browser extension** (bottom of the sidebar). What it does, a download, and three install steps.
+- **Protect.** One box: paste text or drop a file (PDF, Word, Excel, CSV, text). The personal details light
+  up by themselves, with a line such as "6 personal details hidden: 2 names · 1 card · 1 phone". Then one tap
+  on what the AI should do (draft a reply, summarise, how do they feel, what do they want, ask a question);
+  the likely choice is marked "Suggested". A three-stop tracker follows the work, and the answer comes back
+  with the real details in place and a Copy button. "How it was protected" opens what the AI saw, the checks
+  and the list of hidden details. A spreadsheet of reviews adds "Read every row". Examples sit under the box.
+- **To check.** Anything unclear waits here with its reason in one line. Coloured words will be hidden:
+  select a missed word to hide it too, click a coloured one to show it. Then **Looks good, send it** or
+  **Don't send**. A final check still runs.
+- **Your words.** Type a word and press Enter, or upload a spreadsheet; try a sentence and see your words
+  marked as you type.
+- **Results.** The answer to the POC question and four key numbers first; **See all the numbers** opens
+  the comparison, the practice letters, speed, messier letters and the breakdown. A second tab covers any
+  content (worldwide formats, company words, mood, long documents).
+- **How it works.** One letter step by step, where it can run and what is good to know; the safety checks
+  and the four methods are under **More detail**.
+- **Get the extension.** What it does, a download, and three install steps.
 
 The demo signs in as a user allowed to see real values. The permission rule is enforced by the gateway:
 without the restore role, real values are never returned, and every restore is logged.

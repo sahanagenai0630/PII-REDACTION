@@ -69,8 +69,8 @@ const GUARDS: [string, string, string][] = [
 ];
 
 const PLACES: { icon: "shieldCheck" | "globe" | "cpu"; title: string; text: string }[] = [
-  { icon: "shieldCheck", title: "Web app", text: "Protect letters, emails, reviews and files, check held items and manage private words." },
-  { icon: "globe", title: "Browser extension", text: "Hide details before pasting into ChatGPT, Gemini or Copilot, and put them back in the answer." },
+  { icon: "shieldCheck", title: "Web app", text: "Protect letters, emails, reviews and files, look at anything unclear, and add your company's own words." },
+  { icon: "globe", title: "Browser extension", text: "Details are hidden the moment you press Send in ChatGPT, Gemini, Copilot or Claude, and put back in the answer." },
   { icon: "cpu", title: "Your own systems", text: "The same gateway as a service inside your network, for any tool that calls an AI." },
 ];
 
@@ -184,6 +184,7 @@ function Evidence({ step }: { step: number }) {
 
 export function About({ onTry }: { onTry: () => void }) {
   const [step, setStep] = useState(0);
+  const [more, setMore] = useState(false);
   const [playing, setPlaying] = useState(() => !reducedMotion());
 
   useEffect(() => {
@@ -319,6 +320,48 @@ export function About({ onTry }: { onTry: () => void }) {
         </div>
       </section>
 
+
+      <section aria-label="Where it can run">
+        <h2 className={`${styles.h2} ${styles.placesHead}`}>Where it can run</h2>
+        <div className={styles.places}>
+          {PLACES.map((pl) => (
+            <article key={pl.title} className={`${ui.card} ${styles.place}`}>
+              <span className={styles.placeIcon}>
+                <Icon name={pl.icon} size={18} />
+              </span>
+              <h3>{pl.title}</h3>
+              <p>{pl.text}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <div>
+
+        <section className={`${ui.card} ${ui.cardPad} ${styles.limits}`} aria-label="Limits">
+          <h2 className={styles.h2}>Good to know</h2>
+          <ul>
+            <li>
+              <b>All data is synthetic.</b> Results are not evidence of performance on real customer traffic.
+            </li>
+            <li>
+              <b>Placeholders are still personal data</b> under GDPR, because they can be reversed. The encrypted store is a design choice, not a
+              compliance claim.
+            </li>
+            <li>
+              <b>Indirect clues are out of scope,</b> such as a rare job title plus a small town.
+            </li>
+            <li>
+              <b>New ID formats or letter types</b> need re-testing before anyone relies on these results.
+            </li>
+          </ul>
+        </section>
+      </div>
+      <button type="button" className={styles.moreBtn} onClick={() => setMore((v) => !v)} aria-expanded={more}>
+        <Icon name="arrowRight" size={13} className={more ? styles.rot : ""} /> {more ? "Less detail" : "More detail: the safety checks, and four ways of finding details compared"}
+      </button>
+      {more && (
+        <>
       <section className={`${ui.card} ${styles.guards}`} aria-label="Safeguards">
         <div className={styles.guardHead}>
           <h2 className={styles.h2}>Safety checks on every request</h2>
@@ -345,24 +388,7 @@ export function About({ onTry }: { onTry: () => void }) {
           ))}
         </div>
       </section>
-
-      <section aria-label="Where it can run">
-        <h2 className={`${styles.h2} ${styles.placesHead}`}>Where it can run</h2>
-        <div className={styles.places}>
-          {PLACES.map((pl) => (
-            <article key={pl.title} className={`${ui.card} ${styles.place}`}>
-              <span className={styles.placeIcon}>
-                <Icon name={pl.icon} size={18} />
-              </span>
-              <h3>{pl.title}</h3>
-              <p>{pl.text}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <div className={styles.two}>
-        <section className={`${ui.card} ${ui.cardPad}`} aria-label="The four approaches">
+        <section className={`${ui.card} ${ui.cardPad} ${styles.fourCard}`} aria-label="The four approaches">
           <h2 className={styles.h2}>Four ways to find details, compared</h2>
           <p className={styles.note}>Only the finding step changes. Placeholders, the encrypted store and putting details back are the same for all four.</p>
           <table className={styles.matrix}>
@@ -404,26 +430,8 @@ export function About({ onTry }: { onTry: () => void }) {
             </tbody>
           </table>
         </section>
-
-        <section className={`${ui.card} ${ui.cardPad} ${styles.limits}`} aria-label="Limits">
-          <h2 className={styles.h2}>Good to know</h2>
-          <ul>
-            <li>
-              <b>All data is synthetic.</b> Results are not evidence of performance on real customer traffic.
-            </li>
-            <li>
-              <b>Placeholders are still personal data</b> under GDPR, because they can be reversed. The encrypted store is a design choice, not a
-              compliance claim.
-            </li>
-            <li>
-              <b>Indirect clues are out of scope,</b> such as a rare job title plus a small town.
-            </li>
-            <li>
-              <b>New ID formats or letter types</b> need re-testing before anyone relies on these results.
-            </li>
-          </ul>
-        </section>
-      </div>
+        </>
+      )}
     </div>
   );
 }

@@ -104,3 +104,34 @@ compared, and where the gateway can run (web app, API, browser extension).
 - Each main task is done end to end: protect a letter, protect a PDF, run 40 reviews, release a held item
   after fixing it, add a private word, and use the extension on a chat page.
 - Type checks, unit tests and the full Python test suite must pass.
+
+## Second pass: everything in a second (6 December 2026)
+
+Sahana's brief: the customer must get what they came for in a split second, like a popular consumer app
+(Dineout, Swiggy, Zomato): things happen on their own, and detail appears only when someone asks for it.
+A check of the meeting transcript also showed that Hari never asked for a "many at once" screen: his asks
+were one real-world complaint with its mood, protecting a document such as a bank statement, and an admin
+uploading the company's own list from a spreadsheet without code changes.
+
+| Before | After |
+|---|---|
+| Dark sidebar with six entries and a status panel | Slim top bar: Protect, To check, Your words, Results; How it works and Get the extension on the right; a status dot |
+| Paste, choose a task, press "Protect and send" | Paste or drop: details light up by themselves. One tap on an action card runs it |
+| Six equal task buttons | Five cards, one marked "Suggested" from the content |
+| Examples in a dropdown | Example chips under the box, Hari's store review first; the rest under "More examples" |
+| Steps, banner, side-by-side view, checks and table all on screen | A three-stop tracker, then the answer as the main card with Copy; "How it was protected" opens the rest |
+| "Many at once" screen with a Quick/Thorough choice | Drop a spreadsheet on Protect and tap "Read every row" (quick mode) |
+| "Private words": groups, switches, edit icons, a form | "Your company's words": one box, type and press Enter; upload a spreadsheet; try a sentence and see it marked live; remove a word with its × |
+| To check: reason banner, two text boxes, "Send to the AI" / "Reject" | One-line reason, one text, "Looks good, send it" / "Don't send"; the AI preview behind a link |
+| Results: everything on one long page | The answer and four numbers; "See all the numbers" for the rest; the synthetic-data statement stays visible |
+| How it works: four sections | The walkthrough, where it runs and good to know; safety checks and the four methods under "More detail" |
+
+Kept on purpose: uncertain items still wait for a person, and nothing is sent if any check fails. The
+second look by a local AI is no longer offered on Protect (the standard setting is used); it remains in
+the POC results.
+
+Checked by clicking through every screen in Edge: the store review hidden on arrival (6 details), mood and
+reply (the reply now addresses the writer, not the staff member they mention), typed text hidden as it is
+written, the 40-review spreadsheet read row by row, the bank statement summarised, a held item released,
+a company word added, found in a sentence and removed, the results expanded, and old links still landing
+on the right screen.

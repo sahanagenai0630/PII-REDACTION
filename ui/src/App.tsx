@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, startSession, v2 } from "./api";
 import styles from "./App.module.css";
-import { Icon, type IconName } from "./components/Icon";
+import { Icon } from "./components/Icon";
 import { About } from "./pages/About";
-import { Batch } from "./pages/Batch";
 import { Check } from "./pages/Check";
 import { Extension } from "./pages/Extension";
 import { Protect } from "./pages/Protect";
@@ -11,23 +10,22 @@ import { Results } from "./pages/Results";
 import { Terms } from "./pages/Terms";
 import type { DemoInfo } from "./types";
 
-export type Tab = "protect" | "many" | "check" | "words" | "results" | "how" | "extension";
+export type Tab = "protect" | "check" | "words" | "results" | "how" | "extension";
 
-/** Six entries, in the order people use them (docs/mvp_ux_plan.md). */
-const TABS: { id: Tab; label: string; icon: IconName }[] = [
-  { id: "protect", label: "Protect", icon: "shieldCheck" },
-  { id: "many", label: "Many at once", icon: "list" },
-  { id: "check", label: "To check", icon: "inbox" },
-  { id: "words", label: "Private words", icon: "tag" },
-  { id: "results", label: "Results", icon: "chart" },
-  { id: "how", label: "How it works", icon: "book" },
+/** Four places to go, in the order people use them. How it works and the extension sit on the right. */
+const TABS: { id: Tab; label: string }[] = [
+  { id: "protect", label: "Protect" },
+  { id: "check", label: "To check" },
+  { id: "words", label: "Your words" },
+  { id: "results", label: "Results" },
 ];
 
 /** Old links keep working. */
 const ALIAS: Record<string, Tab> = {
   analyse: "protect",
   live: "protect",
-  batch: "many",
+  batch: "protect",
+  many: "protect",
   review: "check",
   terms: "words",
   evals: "results",
@@ -36,7 +34,7 @@ const ALIAS: Record<string, Tab> = {
 
 function tabFromHash(): Tab {
   const h = window.location.hash.replace(/^#\/?/, "").split("?")[0] ?? "";
-  if (h === "extension" || TABS.some((t) => t.id === h)) return h as Tab;
+  if (h === "extension" || h === "how" || TABS.some((t) => t.id === h)) return h as Tab;
   return ALIAS[h] ?? "protect";
 }
 
@@ -102,70 +100,48 @@ export default function App() {
           aiLive ? `AI: ${info.llm.label.replace(/^(local|external) · /, "")}` : "AI: offline stand-in",
         ].join(" · ");
 
+  const link = (t: Tab) => ({
+    href: `#/${t}`,
+    "aria-current": tab === t ? ("page" as const) : undefined,
+    onClick: (e: React.MouseEvent) => {
+      e.preventDefault();
+      go(t);
+    },
+  });
+
   return (
     <div className={styles.shell}>
-      <aside className={styles.sidebar}>
-        <a
-          className={styles.brand}
-          href="#/protect"
-          onClick={(e) => {
-            e.preventDefault();
-            go("protect");
-          }}
-          aria-label="Privacy Gateway, home"
-        >
-          <img src="/logo.png" alt="genai protos" className={styles.logo} />
-          <span className={styles.product}>Privacy Gateway</span>
-        </a>
-
-        <nav className={styles.nav} aria-label="Sections">
-          {TABS.map((t) => (
-            <a
-              key={t.id}
-              href={`#/${t.id}`}
-              className={styles.navItem}
-              aria-current={tab === t.id ? "page" : undefined}
-              onClick={(e) => {
-                e.preventDefault();
-                go(t.id);
-              }}
-            >
-              <Icon name={t.icon} size={18} />
-              <span className={styles.navLabel}>{t.label}</span>
-              {t.id === "check" && held > 0 && (
-                <span className={styles.count} aria-label={`${held} waiting`}>
-                  {held}
-                </span>
-              )}
-            </a>
-          ))}
-        </nav>
-
-        <div className={styles.foot}>
-          <a
-            href="#/extension"
-            className={styles.extLink}
-            aria-current={tab === "extension" ? "page" : undefined}
-            onClick={(e) => {
-              e.preventDefault();
-              go("extension");
-            }}
-          >
-            <Icon name="globe" size={16} />
-            <span>
-              <strong>Browser extension</strong>
-              <span>Use it in any AI tool</span>
-            </span>
+      <header className={styles.top}>
+        <div className={styles.topInner}>
+          <a className={styles.brand} {...link("protect")} aria-current={undefined} aria-label="Privacy Gateway, home">
+            <img src="/logo.png" alt="genai protos" className={styles.logo} />
+            <span className={styles.product}>Privacy Gateway</span>
           </a>
-          <div className={styles.status} title={statusDetail} aria-label={`Status: ${statusDetail}`}>
-            <span className={`${styles.dot} ${allOk ? styles.dotOk : styles.dotWarn}`} />
-            <span>
-              <strong>{offline ? "Not connected" : allOk ? "Ready" : "Starting"}</strong>
-              <span>Synthetic data only</span>
-            </span>
+
+          <nav className={styles.nav} aria-label="Sections">
+            {TABS.map((t) => (
+              <a key={t.id} className={styles.navItem} {...link(t.id)}>
+                {t.label}
+                {t.id === "check" && held > 0 && (
+                  <span className={styles.count} aria-label={`${held} waiting`}>
+                    {held}
+                  </span>
+                )}
+              </a>
+            ))}
+          </nav>
+
+          <div className={styles.right}>
+            <a className={styles.quiet} {...link("how")}>
+              How it works
+            </a>
+            <a className={styles.ext} {...link("extension")}>
+              <Icon name="globe" size={15} /> Get the extension
+            </a>
+            <span className={`${styles.dot} ${allOk ? styles.dotOk : styles.dotWarn}`} title={statusDetail} aria-label={`Status: ${statusDetail}`} role="img" />
           </div>
         </div>
-      </aside>
+      </header>
 
       <div className={styles.workspace}>
         {offline && (
@@ -180,13 +156,15 @@ export default function App() {
             </div>
           )}
           {ready && tab === "protect" && <Protect aiName={aiName} onHeld={() => void refresh()} onOpenCheck={() => go("check")} />}
-          {ready && tab === "many" && <Batch />}
           {ready && tab === "check" && <Check onChanged={() => void refresh()} onTry={() => go("protect")} />}
           {ready && tab === "words" && <Terms canEdit={canEdit} />}
           {ready && tab === "results" && <Results />}
           {ready && tab === "how" && <About onTry={() => go("protect")} />}
           {ready && tab === "extension" && <Extension />}
         </main>
+        <footer className={styles.footer}>
+          <Icon name="lock" size={13} /> Runs inside your network · only placeholders ever reach an AI · demo with synthetic data only
+        </footer>
       </div>
     </div>
   );

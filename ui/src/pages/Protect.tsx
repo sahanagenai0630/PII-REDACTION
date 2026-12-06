@@ -8,157 +8,237 @@ import { TrustList } from "../components/TrustList";
 import { HELD_TEXT } from "../mvpCopy";
 import type { EntityType, RedactedSpan, V2Analysis, V2Document, V2Task } from "../types";
 import ui from "../ui.module.css";
+import { Rows } from "./Batch";
 import flow from "./Flow.module.css";
 import styles from "./Protect.module.css";
 
-/** What the AI can do, in the order most people need it. */
-const TASKS: { id: V2Task; label: string; icon: IconName; hint: string }[] = [
-  { id: "draft_email", label: "Draft a reply", icon: "send", hint: "A polite reply to the writer, with the real details put back for you." },
-  { id: "summarise", label: "Summarise", icon: "list", hint: "Up to five short points." },
-  { id: "sentiment", label: "How do they feel?", icon: "smile", hint: "Mood, urgency and topics, each backed by a quote from the text." },
-  { id: "classify_intent", label: "What do they want?", icon: "marker", hint: "Complaint, refund, claim, change of details…" },
-  { id: "ask", label: "Ask a question", icon: "sparkle", hint: "Ask anything about the text. Your question is protected too." },
-  { id: "redact_only", label: "Only hide details", icon: "eyeOff", hint: "Get a safe copy to use anywhere. Nothing is sent to any AI." },
+/** What the AI can do. One tap runs it. */
+const ACTIONS: { id: V2Task; label: string; icon: IconName; hint: string; title: string }[] = [
+  { id: "draft_email", label: "Draft a reply", icon: "send", hint: "A polite answer to the writer", title: "Your reply is ready" },
+  { id: "summarise", label: "Summarise", icon: "list", hint: "The key points, short", title: "Summary" },
+  { id: "sentiment", label: "How do they feel?", icon: "smile", hint: "Mood and what upset them", title: "How they feel" },
+  { id: "classify_intent", label: "What do they want?", icon: "marker", hint: "Refund, claim, change…", title: "What they want" },
+  { id: "ask", label: "Ask a question", icon: "sparkle", hint: "Anything about the text", title: "Answer" },
 ];
 
 interface Example {
   id: string;
   title: string;
-  group: string;
   task: V2Task;
   question?: string;
   text: string;
 }
 
-const secs = (ms?: number) => (ms === undefined ? "" : ms < 1000 ? `${Math.max(1, Math.round(ms))} ms` : `${(ms / 1000).toFixed(1)} s`);
+/** The first chips: Hari's own example first, then one of each kind. The rest sit under "More examples". */
+const FEATURED = ["mvp:us_retail_review", "mvp:uk_bank_complaint", "letter:claim", "mvp:statement"];
+const SHORT: Record<string, string> = {
+  "mvp:us_retail_review": "Angry store review",
+  "mvp:uk_bank_complaint": "Bank complaint",
+  "letter:claim": "Insurance claim",
+  "mvp:statement": "Bank statement",
+};
+const BASE = import.meta.env.DEV ? "/api" : "";
 
-type Busy = "" | "upload" | "work" | "release";
+/** A first guess at what the person wants, so the right action is already highlighted. */
+function suggest(text: string, isDoc: boolean): V2Task {
+  if (isDoc) return "summarise";
+  if (/refund|worst|disappoint|angry|terrible|unhappy|rude|love|great|thank|awful|furious/i.test(text) && text.length < 2500) return "sentiment";
+  if (/^\s*(dear|hi|hello|to the)/i.test(text)) return "draft_email";
+  return text.length > 1500 ? "summarise" : "draft_email";
+}
+
+const secs = (ms?: number) => (ms === undefined ? "" : ms < 1000 ? `${Math.max(1, Math.round(ms))} ms` : `${(ms / 1000).toFixed(1)} s`);
+const isSheet = (name: string) => /\.(csv|xlsx)$/i.test(name);
+
+/** Plain words for the summary line under the box: "2 names · 1 phone · 1 card". */
+function kindOf(t: string): [string, string] {
+  if (t === "NAME") return ["name", "names"];
+  if (t === "ADDRESS") return ["address", "addresses"];
+  if (t === "DOB") return ["date of birth", "dates of birth"];
+  if (t === "EMAIL") return ["email", "emails"];
+  if (t.startsWith("PHONE")) return ["phone", "phones"];
+  if (t === "CARD") return ["card", "cards"];
+  if (["ACCOUNT_NO", "IBAN", "IFSC", "UPI", "ROUTING_NO", "SORT_CODE"].includes(t)) return ["bank detail", "bank details"];
+  if (t === "CUSTOM" || t.startsWith("TERM")) return ["company word", "company words"];
+  return ["ID number", "ID numbers"];
+}
+
+function typeSummary(types: string[]): string {
+  const n = new Map<string, { c: number; k: [string, string] }>();
+  for (const t of types) {
+    const k = kindOf(t);
+    const cur = n.get(k[0]) ?? { c: 0, k };
+    cur.c += 1;
+    n.set(k[0], cur);
+  }
+  return [...n.values()]
+    .sort((x, y) => y.c - x.c)
+    .slice(0, 4)
+    .map(({ c, k }) => `${c} ${c === 1 ? k[0] : k[1]}`)
+    .join(" · ");
+}
 
 export function Protect({ aiName, onHeld, onOpenCheck }: { aiName: string; onHeld: () => void; onOpenCheck: () => void }) {
-  const [mode, setMode] = useState<"text" | "file">("text");
   const [examples, setExamples] = useState<Example[]>([]);
   const [exampleId, setExampleId] = useState("");
   const [text, setText] = useState("");
-  const [task, setTask] = useState<V2Task>("draft_email");
-  const [question, setQuestion] = useState("");
-  const [careful, setCareful] = useState(false);
-  const [options, setOptions] = useState(false);
-  const [busy, setBusy] = useState<Busy>("");
-  const [stage, setStage] = useState(0); // while working: 0 hiding, 1 the AI is answering
-  const [res, setRes] = useState<V2Analysis | null>(null);
+  const [editing, setEditing] = useState(true);
+  const [scan, setScan] = useState<V2Analysis | null>(null);
+  const [scanning, setScanning] = useState(false);
   const [doc, setDoc] = useState<V2Document | null>(null);
-  const [sentText, setSentText] = useState(""); // the text the result belongs to
+  const [docFile, setDocFile] = useState<File | null>(null);
+  const [reading, setReading] = useState("");
+  const [pages, setPages] = useState(false);
+  const [suggested, setSuggested] = useState<V2Task>("draft_email");
+  const [asking, setAsking] = useState(false);
+  const [question, setQuestion] = useState("");
+  const [running, setRunning] = useState<V2Task | "rows" | null>(null);
+  const [stage, setStage] = useState(0);
+  const [res, setRes] = useState<V2Analysis | null>(null);
+  const [rows, setRows] = useState(false);
   const [error, setError] = useState("");
-  const [real, setReal] = useState(true);
-  const [active, setActive] = useState<string | null>(null);
-  const [details, setDetails] = useState(false);
-  const [started, setStarted] = useState(0);
-  const [now, setNow] = useState(0);
+  const [copied, setCopied] = useState("");
+  const [over, setOver] = useState(false);
+  const scanNo = useRef(0);
+  const areaRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     Promise.all([v2.samples().catch(() => []), api.samples().catch(() => [])]).then(([mvp, letters]) => {
       const all: Example[] = [
-        ...letters.map((s) => ({
-          id: `letter:${s.id}`,
-          title: s.title,
-          group: "Customer letters: India and Europe",
-          task: "draft_email" as V2Task,
-          text: s.text,
-        })),
-        ...mvp.map((s) => ({ id: `mvp:${s.id}`, title: s.title, group: "Reviews, emails and chats: worldwide", task: s.task, question: s.question, text: s.text })),
+        ...mvp.map((s) => ({ id: `mvp:${s.id}`, title: s.title, task: s.task === "redact_only" ? "summarise" : s.task, question: s.question, text: s.text })),
+        ...letters.map((s) => ({ id: `letter:${s.id}`, title: s.title, task: "draft_email" as V2Task, text: s.text })),
       ];
       setExamples(all);
-      const first = all.find((e) => e.id === "letter:claim") ?? all[0];
+      const first = all.find((e) => e.id === FEATURED[0]) ?? all[0];
       if (first) pick(first);
     });
   }, []);
 
+  // hide the details as soon as there is text: no button to press
   useEffect(() => {
-    if (!busy) return;
-    const t = window.setInterval(() => setNow(performance.now()), 200);
-    return () => window.clearInterval(t);
-  }, [busy]);
+    if (doc) return;
+    const t = text.trim();
+    if (!t) {
+      setScan(null);
+      return;
+    }
+    const no = ++scanNo.current;
+    const timer = window.setTimeout(() => {
+      setScanning(true);
+      v2.analyse(text, "redact_only")
+        .then((r) => no === scanNo.current && setScan(r))
+        .catch((e) => no === scanNo.current && setError(e instanceof GatewayError ? e.message : String(e)))
+        .finally(() => no === scanNo.current && setScanning(false));
+    }, 650);
+    return () => window.clearTimeout(timer);
+  }, [text, doc]);
+
+  function clearResult() {
+    setRes(null);
+    setRows(false);
+    setError("");
+    setAsking(false);
+  }
 
   function pick(e: Example) {
     setExampleId(e.id);
+    setDoc(null);
+    setDocFile(null);
     setText(e.text);
-    setTask(e.task);
+    setSuggested(e.task);
     setQuestion(e.question ?? "");
-    reset();
+    setEditing(false);
+    clearResult();
   }
 
-  function reset() {
-    setRes(null);
-    setError("");
-    setDetails(false);
-  }
-
-  const taskInfo = TASKS.find((t) => t.id === task) ?? TASKS[0]!;
-  const needsQuestion = task === "ask";
-  const sendsToAi = task !== "redact_only";
-  const canRun = !busy && (mode === "text" ? Boolean(text.trim()) : Boolean(doc)) && (!needsQuestion || Boolean(question.trim()));
-
-  async function run() {
-    if (!canRun) return;
-    reset();
-    setReal(true);
-    setStage(0);
-    setBusy("work");
-    setStarted(performance.now());
-    setSentText(text);
-    const toAi = window.setTimeout(() => setStage(1), 900);
-    try {
-      const out =
-        mode === "text"
-          ? await v2.analyse(text, task, needsQuestion ? question : undefined, careful ? "D" : "C")
-          : await v2.askDoc(doc!.request_id, task, needsQuestion ? question : undefined);
-      setRes(out);
-      if (out.status === "held") onHeld();
-      window.setTimeout(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
-    } catch (e) {
-      setError(e instanceof GatewayError ? e.message : String(e));
-    } finally {
-      window.clearTimeout(toAi);
-      setBusy("");
-    }
+  function onType(v: string) {
+    setText(v);
+    setExampleId("");
+    setSuggested(suggest(v, false));
+    clearResult();
   }
 
   async function onFile(f: File | undefined) {
     if (!f) return;
-    reset();
+    clearResult();
+    setText("");
+    setScan(null);
+    setExampleId("");
     setDoc(null);
-    setStarted(performance.now());
-    setBusy("upload");
+    setDocFile(f);
+    setReading(f.name);
     try {
       const d = await v2.upload(f);
       setDoc(d);
-      if (task === "redact_only") setTask("summarise");
+      setSuggested(suggest("", true));
+    } catch (e) {
+      setDocFile(null);
+      setError(e instanceof GatewayError ? e.message : String(e));
+    } finally {
+      setReading("");
+      if (fileRef.current) fileRef.current.value = "";
+    }
+  }
+
+  async function exampleSheet() {
+    const r = await fetch(`${BASE}/v2/samples/reviews.csv`).catch(() => null);
+    if (!r?.ok) return setError("The example file is missing.");
+    await onFile(new File([await r.blob()], "40_customer_reviews.csv", { type: "text/csv" }));
+  }
+
+  async function run(task: V2Task) {
+    if (running) return;
+    if (task === "ask" && !question.trim()) {
+      setAsking(true);
+      return;
+    }
+    clearResult();
+    if (task === "ask") setAsking(true);
+    setRunning(task);
+    setStage(0);
+    const toAi = window.setTimeout(() => setStage(1), 700);
+    window.setTimeout(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+    try {
+      const q = task === "ask" ? question : undefined;
+      const out = doc ? await v2.askDoc(doc.request_id, task, q) : await v2.analyse(text, task, q, "C");
+      setRes(out);
+      if (out.status === "held") onHeld();
     } catch (e) {
       setError(e instanceof GatewayError ? e.message : String(e));
     } finally {
-      setBusy("");
-      if (fileRef.current) fileRef.current.value = "";
+      window.clearTimeout(toAi);
+      setRunning(null);
     }
   }
 
   async function reject() {
     if (!res) return;
-    setBusy("release");
     try {
       await v2.release(res.request_id, false);
-      setRes({ ...res, status: "rejected", trust: { ...res.trust, headline: "Rejected. Nothing was sent." } });
+      setRes({ ...res, status: "rejected", trust: { ...res.trust, headline: "Not sent. Nothing reached the AI." } });
       onHeld();
     } catch (e) {
       setError(e instanceof GatewayError ? e.message : String(e));
-    } finally {
-      setBusy("");
     }
   }
 
-  // -------------------------------------------------------------- derived
-  const spans = useMemo(() => res?.spans ?? [], [res]);
+  function copy(what: string, value: string) {
+    void navigator.clipboard.writeText(value);
+    setCopied(what);
+    window.setTimeout(() => setCopied(""), 1600);
+  }
+
+  // ------------------------------------------------------------------- derived
+  const scanSpans = useMemo(() => (scan?.spans ?? []) as RedactedSpan[], [scan]);
+  const docTypes = useMemo(() => (doc ? Object.entries(doc.types).flatMap(([k, n]) => Array<string>(n).fill(k)) : []), [doc]);
+  const hiddenTypes = doc ? docTypes : [...new Map(scanSpans.map((s) => [s.placeholder, s.type])).values()];
+  const hiddenCount = hiddenTypes.length;
+  const ready = doc ? true : Boolean(scan) && !scanning && text.trim().length > 0;
+  const mayHold = !doc && (scan?.hold_reasons?.length ?? 0) > 0;
+
+  const spans = useMemo(() => (res?.spans ?? []) as RedactedSpan[], [res]);
   const types = useMemo(() => {
     const m = new Map<string, EntityType>();
     for (const s of spans) if (s.placeholder) m.set(s.placeholder, s.type);
@@ -167,220 +247,247 @@ export function Protect({ aiName, onHeld, onOpenCheck }: { aiName: string; onHel
   }, [spans, doc]);
   const values = useMemo(() => {
     const m = new Map<string, string>();
-    for (const p of doc?.pages ?? []) for (const s of p.spans) if (s.placeholder && !m.has(s.placeholder)) m.set(s.placeholder, p.text.slice(s.start, s.end));
+    for (const p of doc?.pages ?? []) for (const s of p.spans) if (s.placeholder && !m.has(s.placeholder)) m.set(s.placeholder, Array.from(p.text).slice(s.start, s.end).join(""));
     for (const s of spans) if (s.placeholder && !m.has(s.placeholder)) m.set(s.placeholder, s.text);
     return m;
   }, [spans, doc]);
 
-  const found = new Set(spans.map((s) => s.placeholder)).size;
-  const elapsed = busy ? now - started : 0;
-  const isSentiment = res?.task === "sentiment" && Boolean(res.result);
-  const hasRestored = Boolean(res?.restored_reply || res?.restored_result);
-  const busyWord = busy === "upload" ? "Reading the file and hiding personal details…" : busy === "release" ? "Working…" : stage === 0 || !sendsToAi ? "Hiding personal details…" : `${aiName} is answering. It only sees placeholders.`;
-
-  // three steps: hidden -> AI answered -> real details back
-  type S = "idle" | "active" | "done" | "held" | "blocked";
-  const steps: { title: string; note: string; state: S }[] = [
-    {
-      title: "Personal details hidden",
-      note: res?.timings?.detect_ms ? `${found} hidden · ${secs(res.timings.detect_ms)}` : res ? `${found} hidden` : "",
-      state: busy === "work" && stage === 0 ? "active" : res ? "done" : "idle",
-    },
-    {
-      title: "AI answered",
-      note: res?.status === "held" ? "Waiting for a person" : res?.status === "blocked" ? "Stopped before sending" : res?.status === "rejected" ? "Not sent" : res?.timings?.ai_ms ? secs(res.timings.ai_ms) : "",
-      state: busy === "work" && stage === 1 ? "active" : res?.status === "done" ? "done" : res?.status === "held" || res?.status === "rejected" ? "held" : res?.status === "blocked" ? "blocked" : "idle",
-    },
-    {
-      title: "Real details back",
-      note: res?.status === "done" ? (hasRestored ? "Only for staff allowed to see them" : "Placeholders kept") : "",
-      state: res?.status === "done" ? "done" : "idle",
-    },
-  ];
-  const showSteps = sendsToAi && (busy === "work" || (res && res.status !== "masked"));
+  const showExamples = !running;
+  const featured = FEATURED.map((id) => examples.find((e) => e.id === id)).filter((e): e is Example => Boolean(e));
+  const others = examples.filter((e) => !FEATURED.includes(e.id));
 
   return (
-    <div className={flow.page}>
-      <header className={flow.head}>
-        <div>
-          <h1 className={flow.title}>Protect</h1>
-          <p className={flow.sub}>Hide personal details, let the AI help, then get the real details back.</p>
-        </div>
+    <div className={styles.page}>
+      <header className={styles.hero}>
+        <h1>Use AI without giving away personal details</h1>
+        <p>Paste anything or drop a file. Names, numbers and addresses are hidden before {aiName === "The AI" ? "the AI" : "any AI"} sees them, and put back in the answer.</p>
       </header>
 
-      {/* ---- 1 · content ------------------------------------------------------------------- */}
-      <section className={`${ui.card} ${flow.input}`} aria-label="Your content">
-        <div className={flow.sectionHead}>
-          <span className={flow.step}>1</span>
-          <h2>Your content</h2>
-          <div className={ui.segmented} role="group" aria-label="Paste text or upload a file">
-            <button type="button" className={ui.segment} aria-pressed={mode === "text"} onClick={() => { setMode("text"); reset(); }} disabled={Boolean(busy)}>
-              <strong>Paste text</strong>
-            </button>
-            <button type="button" className={ui.segment} aria-pressed={mode === "file"} onClick={() => { setMode("file"); reset(); }} disabled={Boolean(busy)}>
-              <strong>Upload a file</strong>
+      {/* ---- the one box ------------------------------------------------------------------ */}
+      <section
+        className={`${styles.composer} ${over ? styles.over : ""}`}
+        aria-label="Your content"
+        onDragOver={(e) => {
+          e.preventDefault();
+          setOver(true);
+        }}
+        onDragLeave={() => setOver(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setOver(false);
+          void onFile(e.dataTransfer.files[0]);
+        }}
+      >
+        {docFile || reading ? (
+          <div className={styles.fileRow}>
+            <span className={styles.fileIcon}>
+              <Icon name="file" size={22} />
+            </span>
+            <span className={styles.fileText}>
+              <strong>{doc?.name ?? reading}</strong>
+              <span>{doc ? `${doc.pages.length} ${doc.pages.length === 1 ? "page" : "pages"} · read in memory, never stored` : "Reading the file and hiding personal details…"}</span>
+            </span>
+            {doc && (
+              <>
+                <button type="button" className={styles.linkBtn} onClick={() => setPages((v) => !v)}>
+                  {pages ? "Hide the safe copy" : "See the safe copy"}
+                </button>
+                <button
+                  type="button"
+                  className={`${ui.btn} ${ui.secondary} ${ui.small}`}
+                  onClick={() => void download(`/v2/documents/${doc.request_id}/download?format=docx`, `${doc.name.replace(/\.[^.]+$/, "")}_safe.docx`)}
+                >
+                  <Icon name="download" size={14} /> Download safe copy
+                </button>
+              </>
+            )}
+            <button
+              type="button"
+              className={styles.close}
+              aria-label="Remove the file"
+              onClick={() => {
+                setDoc(null);
+                setDocFile(null);
+                setPages(false);
+                clearResult();
+                setEditing(true);
+              }}
+            >
+              <Icon name="x" size={16} />
             </button>
           </div>
-          {mode === "text" && examples.length > 0 && (
-            <label className={styles.examples}>
-              <span>Try an example</span>
-              <select
-                className={ui.select}
-                value={exampleId}
-                onChange={(e) => {
-                  const x = examples.find((s) => s.id === e.target.value);
-                  if (x) pick(x);
-                }}
-                disabled={Boolean(busy)}
-              >
-                {exampleId === "" && <option value="">Your own text</option>}
-                {[...new Set(examples.map((e) => e.group))].map((g) => (
-                  <optgroup key={g} label={g}>
-                    {examples
-                      .filter((e) => e.group === g)
-                      .map((e) => (
-                        <option key={e.id} value={e.id}>
-                          {e.title}
-                        </option>
-                      ))}
-                  </optgroup>
-                ))}
-              </select>
-            </label>
-          )}
-        </div>
-
-        {mode === "text" ? (
+        ) : editing || !scan ? (
           <textarea
-            className={flow.textarea}
+            ref={areaRef}
+            className={styles.area}
             value={text}
-            onChange={(e) => {
-              setText(e.target.value);
-              setExampleId("");
-              reset();
-            }}
-            rows={7}
+            onChange={(e) => onType(e.target.value)}
+            onFocus={() => setEditing(true)}
+            onBlur={() => text.trim() && setEditing(false)}
+            onPaste={() => window.setTimeout(() => areaRef.current?.blur(), 0)}
+            rows={8}
             spellCheck={false}
             aria-label="Text to protect"
-            disabled={Boolean(busy)}
-            placeholder="Paste a customer letter, email, review or chat message…"
+            placeholder="Paste a letter, email, review or chat… or drop a PDF, Word or Excel file here"
+            disabled={Boolean(running)}
           />
         ) : (
-          <label className={`${styles.drop} ${doc ? styles.dropDone : ""}`}>
-            <input ref={fileRef} type="file" accept=".pdf,.docx,.xlsx,.csv,.txt,.md" onChange={(e) => void onFile(e.target.files?.[0])} disabled={Boolean(busy)} hidden />
-            <Icon name={doc ? "file" : "upload"} size={22} />
-            <span>
-              <strong>{doc ? doc.name : "Choose a PDF, Word, Excel, CSV or text file"}</strong>
-              <span>
-                {doc
-                  ? `${doc.pages.length} ${doc.pages.length === 1 ? "page" : "pages"} · ${Object.values(doc.types).reduce((a, b) => a + b, 0)} personal details hidden · choose another file`
-                  : "Up to 25 MB. Read in memory and never stored."}
-              </span>
-            </span>
-          </label>
-        )}
-      </section>
-
-      {/* ---- 2 · task ----------------------------------------------------------------------- */}
-      <section className={`${ui.card} ${flow.input}`} aria-label="What should the AI do?">
-        <div className={flow.sectionHead}>
-          <span className={flow.step}>2</span>
-          <h2>What should the AI do?</h2>
-        </div>
-        <div className={styles.tasks} role="radiogroup" aria-label="Task">
-          {TASKS.filter((t) => mode === "text" || t.id !== "redact_only").map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              role="radio"
-              aria-checked={task === t.id}
-              className={styles.task}
-              onClick={() => {
-                setTask(t.id);
-                reset();
-              }}
-              disabled={Boolean(busy)}
-            >
-              <Icon name={t.icon} size={17} />
-              {t.label}
-            </button>
-          ))}
-        </div>
-        <p className={styles.hint}>{taskInfo.hint}</p>
-        {needsQuestion && (
-          <input
-            className={styles.question}
-            value={question}
-            onChange={(e) => setQuestion(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && void run()}
-            placeholder="For example: What does the customer want, and by when?"
-            aria-label="Your question"
-            disabled={Boolean(busy)}
-            autoFocus
-          />
-        )}
-
-        <div className={styles.go}>
-          {mode === "text" && sendsToAi && (
-            <button type="button" className={styles.more} onClick={() => setOptions((v) => !v)} aria-expanded={options}>
-              <Icon name="arrowRight" size={13} className={options ? flow.rot : ""} /> More options
-            </button>
-          )}
-          <span className={styles.promise}>
-            <Icon name="lock" size={14} /> {sendsToAi ? "Only placeholders leave this computer" : "Nothing leaves this computer"}
-          </span>
-          <button type="button" className={`${ui.btn} ${ui.primary} ${flow.run}`} onClick={() => void run()} disabled={!canRun}>
-            {busy === "work" ? <span className={flow.spinner} aria-hidden="true" /> : <Icon name="shieldCheck" size={17} />}
-            {busy === "work" ? "Working…" : sendsToAi ? "Protect and send" : "Hide details"}
-          </button>
-        </div>
-        {options && mode === "text" && sendsToAi && (
-          <div className={flow.methods} role="radiogroup" aria-label="How carefully to check">
-            {[
-              { on: false, name: "Standard", text: "Exact checks for numbers and IDs, plus a model that finds names and addresses. Recommended." },
-              { on: true, name: "With a second look", text: "A small AI on this computer takes a second look at anything uncertain. Fewer items wait for a person; a little slower." },
-            ].map((m) => (
-              <button key={m.name} type="button" role="radio" aria-checked={careful === m.on} className={flow.method} onClick={() => setCareful(m.on)} disabled={Boolean(busy)}>
-                <span className={flow.radio} />
-                <span>
-                  <strong>{m.name}</strong>
-                  <span>{m.text}</span>
-                </span>
-              </button>
-            ))}
+          <div
+            className={styles.view}
+            role="button"
+            tabIndex={0}
+            title="Click to edit"
+            onClick={() => {
+              setEditing(true);
+              window.setTimeout(() => areaRef.current?.focus(), 0);
+            }}
+            onKeyDown={(e) => e.key === "Enter" && setEditing(true)}
+          >
+            <OriginalText text={text} spans={scanSpans} active={null} onHover={() => undefined} key={scan.request_id} />
           </div>
         )}
+
+        {doc && pages && <DocPages doc={doc} types={types} />}
+
+        <div className={styles.bar}>
+          {reading || scanning ? (
+            <span className={styles.status}>
+              <span className={`${flow.spinner} ${styles.spin}`} aria-hidden="true" /> Looking for personal details…
+            </span>
+          ) : ready ? (
+            <span className={`${styles.status} ${hiddenCount ? styles.ok : ""}`}>
+              <Icon name="shieldCheck" size={16} />
+              <strong>{hiddenCount === 0 ? "Nothing personal found" : `${hiddenCount} personal ${hiddenCount === 1 ? "detail" : "details"} hidden`}</strong>
+              {hiddenCount > 0 && <span className={styles.kinds}>{typeSummary(hiddenTypes)}</span>}
+            </span>
+          ) : (
+            <button type="button" className={styles.upload} onClick={() => fileRef.current?.click()}>
+              <Icon name="upload" size={15} /> Upload a file
+            </button>
+          )}
+          {mayHold && ready && (
+            <span className={styles.heads}>
+              <Icon name="pause" size={14} /> A person will take a quick look before it is sent
+            </span>
+          )}
+          <span className={styles.barRight}>
+            {ready && !doc && scan?.masked_text && (
+              <button type="button" className={styles.linkBtn} onClick={() => copy("safe", scan.masked_text ?? "")}>
+                {copied === "safe" ? "Copied" : "Copy safe text"}
+              </button>
+            )}
+            {!doc && text && !editing && (
+              <button
+                type="button"
+                className={styles.linkBtn}
+                onClick={() => {
+                  onType("");
+                  setEditing(true);
+                  window.setTimeout(() => areaRef.current?.focus(), 0);
+                }}
+              >
+                Clear
+              </button>
+            )}
+            {(ready || doc) && (
+              <button type="button" className={styles.linkBtn} onClick={() => fileRef.current?.click()}>
+                Upload a file
+              </button>
+            )}
+          </span>
+          <input ref={fileRef} type="file" accept=".pdf,.docx,.xlsx,.csv,.txt,.md" hidden onChange={(e) => void onFile(e.target.files?.[0])} />
+        </div>
       </section>
 
-      {/* ---- progress ----------------------------------------------------------------------- */}
-      <div ref={resultRef} className={styles.anchor} />
-      {showSteps && (
-        <ol className={flow.steps} aria-label="Progress">
-          {steps.map((s, i) => (
-            <li key={s.title} className={`${flow.stepItem} ${flow[s.state]}`}>
-              <span className={flow.stepDot}>
-                {s.state === "done" ? <Icon name="check" size={14} /> : s.state === "held" ? <Icon name="pause" size={14} /> : s.state === "blocked" ? <Icon name="x" size={14} /> : i + 1}
-              </span>
-              <span className={flow.stepText}>
-                <strong>{s.title}</strong>
-                <span>{s.state === "active" ? secs(elapsed) : s.note}</span>
-              </span>
-            </li>
+      {showExamples && examples.length > 0 && (
+        <div className={styles.chips} aria-label="Examples">
+          <span>Try</span>
+          {featured.map((e) => (
+            <button key={e.id} type="button" className={styles.chip} aria-pressed={exampleId === e.id} onClick={() => pick(e)}>
+              {SHORT[e.id] ?? e.title}
+            </button>
           ))}
-        </ol>
-      )}
-
-      {busy && (
-        <div className={`${ui.banner} ${ui.bannerInfo}`} role="status">
-          <span className={`${flow.spinner} ${styles.darkSpin}`} aria-hidden="true" />
-          <p>
-            <strong>{busyWord}</strong>
-            {secs(elapsed)}
-            {busy === "work" && stage === 1 && " · on a laptop this can take up to a minute"}
-          </p>
-          <span />
+          <button type="button" className={styles.chip} aria-pressed={docFile?.name === "40_customer_reviews.csv"} onClick={() => void exampleSheet()}>
+            Spreadsheet of 40 reviews
+          </button>
+          {others.length > 0 && (
+            <select
+              className={styles.more}
+              value=""
+              onChange={(ev) => {
+                const x = examples.find((s) => s.id === ev.target.value);
+                if (x) pick(x);
+              }}
+              aria-label="More examples"
+            >
+              <option value="">More examples</option>
+              {others.map((e) => (
+                <option key={e.id} value={e.id}>
+                  {e.title}
+                </option>
+              ))}
+            </select>
+          )}
         </div>
       )}
+
+      {/* ---- what should the AI do ----------------------------------------------------------- */}
+      {ready && (
+        <section className={styles.actions} aria-label="What should the AI do?">
+          <h2>What should the AI do?</h2>
+          <div className={styles.cards}>
+            {docFile && isSheet(docFile.name) && (
+              <button type="button" className={`${styles.card} ${styles.suggested}`} onClick={() => (clearResult(), setRows(true))} disabled={Boolean(running)}>
+                <span className={styles.badge}>Suggested</span>
+                <Icon name="list" size={20} />
+                <strong>Read every row</strong>
+                <span>Mood of each review, in one view</span>
+              </button>
+            )}
+            {ACTIONS.filter((a) => !(docFile && isSheet(docFile.name)) || a.id === "summarise" || a.id === "ask").map((a) => {
+              const isSuggested = a.id === suggested && !(docFile && isSheet(docFile.name));
+              return (
+                <button
+                  key={a.id}
+                  type="button"
+                  className={`${styles.card} ${isSuggested ? styles.suggested : ""} ${running === a.id ? styles.working : ""}`}
+                  onClick={() => void run(a.id)}
+                  disabled={Boolean(running)}
+                  aria-pressed={res?.task === a.id || running === a.id || (a.id === "ask" && asking)}
+                >
+                  {isSuggested && <span className={styles.badge}>Suggested</span>}
+                  <Icon name={a.icon} size={20} />
+                  <strong>{a.label}</strong>
+                  <span>{a.hint}</span>
+                </button>
+              );
+            })}
+          </div>
+          {asking && (
+            <form
+              className={styles.ask}
+              onSubmit={(e) => {
+                e.preventDefault();
+                void run("ask");
+              }}
+            >
+              <input value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="For example: what does the customer want, and by when?" aria-label="Your question" autoFocus disabled={Boolean(running)} />
+              <button type="submit" className={`${ui.btn} ${ui.primary}`} disabled={!question.trim() || Boolean(running)} aria-label="Ask">
+                <Icon name="arrowRight" size={17} />
+              </button>
+            </form>
+          )}
+          <p className={styles.promise}>
+            <Icon name="lock" size={13} /> Only the placeholders are sent. The real details stay here.
+          </p>
+        </section>
+      )}
+
+      <div ref={resultRef} className={styles.anchor} />
+
+      {/* ---- tracker -------------------------------------------------------------------------- */}
+      {running && running !== "rows" && <Tracker stage={stage} aiName={aiName} />}
+
       {error && (
         <div className={`${ui.banner} ${ui.bannerErr}`} role="alert">
           <Icon name="alert" size={20} />
@@ -388,178 +495,217 @@ export function Protect({ aiName, onHeld, onOpenCheck }: { aiName: string; onHel
             <strong>That did not work.</strong>
             {error}
           </p>
-          <button type="button" className={`${ui.btn} ${ui.ghost} ${ui.small}`} onClick={() => void run()} disabled={!canRun}>
-            Try again
+          <button type="button" className={`${ui.btn} ${ui.ghost} ${ui.small}`} onClick={() => setError("")}>
+            Close
           </button>
         </div>
       )}
 
-      {/* ---- document: masked copy ------------------------------------------------------------ */}
-      {mode === "file" && doc && !res && !busy && <DocumentView doc={doc} types={types} />}
+      {rows && docFile && <Rows file={docFile} />}
 
-      {/* ---- verdict ---------------------------------------------------------------------------- */}
-      {res && !busy && <Verdict res={res} onOpenCheck={onOpenCheck} onReject={() => void reject()} />}
-
-      {/* ---- what the AI saw --------------------------------------------------------------------- */}
-      {res && mode === "text" && res.masked_text !== undefined && (
-        <section className={`${ui.card} ${flow.result}`} aria-label="What the AI saw">
-          <div className={flow.sectionHead}>
-            <h2>{res.status === "masked" ? "Your safe copy" : "What the AI saw"}</h2>
-            <div className={flow.facts}>
-              <span className={flow.fact}>
-                <b>{found}</b> personal {found === 1 ? "detail" : "details"} hidden
-              </span>
-              {res.status === "masked" && (
-                <button type="button" className={`${ui.btn} ${ui.secondary} ${ui.small}`} onClick={() => void navigator.clipboard.writeText(res.masked_text ?? "")}>
-                  Copy safe copy
-                </button>
-              )}
-            </div>
-          </div>
-          <div className={flow.compare}>
-            <div className={flow.col}>
-              <div className={flow.colHead}>
-                <Icon name="lock" size={13} /> Original <span>stays on this computer</span>
-              </div>
-              <div className={flow.box}>
-                <OriginalText text={sentText} spans={spans} active={active} onHover={setActive} key={res.request_id} />
-              </div>
-            </div>
-            <div className={flow.arrow} aria-hidden="true">
-              <Icon name="arrowRight" size={18} />
-            </div>
-            <div className={flow.col}>
-              <div className={flow.colHead}>
-                <Icon name="globe" size={13} /> {res.status === "masked" ? "Safe copy" : "Sent to the AI"} <span>placeholders only</span>
-              </div>
-              <div className={`${flow.box} ${flow.boxOut}`}>
-                <TokenText text={res.masked_text} types={types} active={active} onHover={setActive} key={`m${res.request_id}`} />
-              </div>
-            </div>
-          </div>
-          {res.masked_question && (
-            <p className={styles.qline}>
-              Your question, as sent: <TokenText text={res.masked_question} types={types} active={active} onHover={setActive} animate={false} />
-            </p>
-          )}
-        </section>
-      )}
-
-      {/* ---- the answer ------------------------------------------------------------------------ */}
-      {res && res.status === "done" && (
-        <section className={`${ui.card} ${flow.result}`} aria-label="Answer">
-          <div className={flow.sectionHead}>
-            <h2>{isSentiment ? "How the customer feels" : "The answer"}</h2>
-            {hasRestored && (
-              <div className={`${ui.segmented} ${styles.right}`} role="group" aria-label="Show">
-                <button type="button" className={ui.segment} aria-pressed={real} onClick={() => setReal(true)}>
-                  <strong>With real details</strong>
-                </button>
-                <button type="button" className={ui.segment} aria-pressed={!real} onClick={() => setReal(false)}>
-                  <strong>As the AI wrote it</strong>
-                </button>
-              </div>
-            )}
-          </div>
-          {isSentiment && res.result ? (
-            <SentimentCard
-              result={res.result}
-              aspects={real && res.restored_result ? res.restored_result.aspects : res.result.aspects}
-              summary={real && res.restored_result ? res.restored_result.summary : res.result.summary}
-            />
-          ) : (
-            <div className={`${flow.box} ${flow.reply}`}>
-              {real && res.restored_reply ? (
-                <RestoredText text={res.restored_reply} values={values} types={types} active={active} onHover={setActive} />
-              ) : (
-                <TokenText text={res.ai_reply ?? ""} types={types} active={active} onHover={setActive} key="ai" />
-              )}
-            </div>
-          )}
-          {res.pages_used && res.pages_used.length > 0 && doc && res.pages_used.length < doc.pages.length && (
-            <p className={styles.hint}>Based on the {res.pages_used.length} pages closest to your question, out of {doc.pages.length}.</p>
-          )}
-          {res.flags && res.flags.invented.length > 0 && (
-            <p className={flow.note}>
-              <Icon name="alert" size={13} /> The AI wrote a placeholder that was never sent ({res.flags.invented.join(", ")}). It was left as it is, never filled in.
-            </p>
-          )}
-        </section>
-      )}
-
-      {res && res.trust && <TrustList report={res.trust} />}
-
-      {res && spans.length > 0 && (
-        <section className={flow.detailsWrap}>
-          <button type="button" className={flow.detailsToggle} onClick={() => setDetails((v) => !v)} aria-expanded={details}>
-            <Icon name="arrowRight" size={13} className={details ? flow.rot : ""} />
-            {details ? "Hide details" : "Show details"}
-            <span>
-              what was hidden, how sure we are{res.timings ? ` · ${secs(res.timings.total_ms)} in all` : ""}
-            </span>
-          </button>
-          {details && (
-            <div className={`${ui.card} ${ui.cardPad} ${ui.enter}`}>
-              <EntityTable spans={spans as RedactedSpan[]} active={active} onHover={setActive} />
-            </div>
-          )}
-        </section>
+      {res && !running && (
+        <Outcome res={res} types={types} values={values} text={text} isDoc={Boolean(doc)} onOpenCheck={onOpenCheck} onReject={() => void reject()} copied={copied} onCopy={copy} />
       )}
     </div>
   );
 }
 
-function Verdict({ res, onOpenCheck, onReject }: { res: V2Analysis; onOpenCheck: () => void; onReject: () => void }) {
+/* ------------------------------------------------------------------------------------------------ */
+
+function Tracker({ stage, aiName }: { stage: number; aiName: string }) {
+  const [t0] = useState(() => performance.now());
+  const [now, setNow] = useState(t0);
+  useEffect(() => {
+    const t = window.setInterval(() => setNow(performance.now()), 250);
+    return () => window.clearInterval(t);
+  }, []);
+  const steps = ["Personal details hidden", `${aiName === "The AI" ? "The AI" : "The stand-in AI"} is writing`, "Real details go back in"];
+  return (
+    <section className={styles.tracker} aria-label="Progress" role="status">
+      <div className={styles.track}>
+        {steps.map((s, i) => (
+          <span key={s} className={`${styles.stop} ${i < stage ? styles.stopDone : ""} ${i === stage ? styles.stopNow : ""}`}>
+            <i>{i < stage ? <Icon name="check" size={13} /> : null}</i>
+            <b>{s}</b>
+          </span>
+        ))}
+        <span className={styles.line}>
+          <span style={{ width: stage === 0 ? "18%" : "62%" }} />
+        </span>
+      </div>
+      <p>
+        {stage === 0 ? "Hiding personal details…" : "The AI only sees placeholders. On a laptop this can take up to a minute."} <span>{secs(now - t0)}</span>
+      </p>
+    </section>
+  );
+}
+
+function Outcome({
+  res,
+  types,
+  values,
+  text,
+  isDoc,
+  onOpenCheck,
+  onReject,
+  copied,
+  onCopy,
+}: {
+  res: V2Analysis;
+  types: ReadonlyMap<string, EntityType>;
+  values: ReadonlyMap<string, string>;
+  text: string;
+  isDoc: boolean;
+  onOpenCheck: () => void;
+  onReject: () => void;
+  copied: string;
+  onCopy: (what: string, value: string) => void;
+}) {
+  const [real, setReal] = useState(true);
+  const [proof, setProof] = useState(false);
+  const [active, setActive] = useState<string | null>(null);
+  const spans = (res.spans ?? []) as RedactedSpan[];
+
   if (res.status === "held") {
     const why = [...new Set(res.hold_reasons ?? [])].map((r) => HELD_TEXT[r] ?? "").filter(Boolean).join(" ");
     return (
-      <div className={`${ui.banner} ${ui.bannerWarn}`} role="status">
-        <Icon name="pause" size={20} />
-        <p>
-          <strong>A person should look at this first. Nothing was sent to the AI.</strong>
-          {why || "Something in it was unclear."}
-        </p>
-        <span className={styles.actions}>
-          <button type="button" className={`${ui.btn} ${ui.primary} ${ui.small}`} onClick={onOpenCheck}>
-            Check it now <Icon name="arrowRight" size={14} />
-          </button>
-          <button type="button" className={`${ui.btn} ${ui.ghost} ${ui.small}`} onClick={onReject}>
-            Reject
-          </button>
+      <section className={`${styles.outcome} ${styles.hold}`} aria-label="Needs a quick look">
+        <span className={styles.outcomeIcon}>
+          <Icon name="pause" size={22} />
         </span>
-      </div>
+        <div>
+          <h2>One thing needs a quick look first</h2>
+          <p>{why || "Something in it was unclear."} Nothing has been sent to the AI.</p>
+        </div>
+        <div className={styles.outcomeActions}>
+          <button type="button" className={`${ui.btn} ${ui.primary}`} onClick={onOpenCheck}>
+            Look now
+          </button>
+          <button type="button" className={`${ui.btn} ${ui.ghost}`} onClick={onReject}>
+            Don't send
+          </button>
+        </div>
+      </section>
     );
   }
-  const kind = res.status === "blocked" || res.status === "error" ? ui.bannerErr : res.status === "rejected" ? ui.bannerWarn : ui.bannerOk;
+  if (res.status !== "done") {
+    const bad = res.status === "blocked" || res.status === "error";
+    return (
+      <section className={`${styles.outcome} ${bad ? styles.blocked : styles.hold}`} aria-label="Result">
+        <span className={styles.outcomeIcon}>
+          <Icon name={bad ? "shield" : "check"} size={22} />
+        </span>
+        <div>
+          <h2>{res.trust?.headline}</h2>
+          <p>{bad ? "The final check stopped it before anything left. Nothing personal reached the AI." : "You can change the text and try again."}</p>
+        </div>
+      </section>
+    );
+  }
+
+  const action = ACTIONS.find((a) => a.id === res.task);
+  const isSentiment = res.task === "sentiment" && Boolean(res.result);
+  const hasRestored = Boolean(res.restored_reply || res.restored_result);
+  const plain = real && res.restored_reply ? res.restored_reply : (res.ai_reply ?? "");
+
   return (
-    <div className={`${ui.banner} ${kind}`} role="status">
-      <Icon name={res.status === "done" || res.status === "masked" ? "shieldCheck" : "shield"} size={20} />
-      <p>
-        <strong>{res.trust?.headline}</strong>
-        {res.timings ? `Took ${secs(res.timings.total_ms)}.` : ""}
-      </p>
-      <span />
-    </div>
+    <>
+      <section className={styles.answer} aria-label="Answer">
+        <div className={styles.answerHead}>
+          <span className={styles.answerIcon}>
+            <Icon name={action?.icon ?? "sparkle"} size={18} />
+          </span>
+          <h2>{action?.title ?? "Answer"}</h2>
+          <span className={styles.answerMeta}>
+            <Icon name="shieldCheck" size={14} /> {new Set(spans.map((s) => s.placeholder)).size || ""} details stayed private · {secs(res.timings.total_ms)}
+          </span>
+        </div>
+        {isSentiment && res.result ? (
+          <SentimentCard
+            result={res.result}
+            aspects={real && res.restored_result ? res.restored_result.aspects : res.result.aspects}
+            summary={real && res.restored_result ? res.restored_result.summary : res.result.summary}
+          />
+        ) : (
+          <div className={styles.answerText}>
+            {real && res.restored_reply ? (
+              <RestoredText text={res.restored_reply} values={values} types={types} active={active} onHover={setActive} />
+            ) : (
+              <TokenText text={res.ai_reply ?? ""} types={types} active={active} onHover={setActive} key="ai" />
+            )}
+          </div>
+        )}
+        {res.flags && res.flags.invented.length > 0 && (
+          <p className={flow.note}>
+            <Icon name="alert" size={13} /> The AI wrote a placeholder that was never sent ({res.flags.invented.join(", ")}). It was left as it is.
+          </p>
+        )}
+        <div className={styles.answerFoot}>
+          {!isSentiment && (
+            <button type="button" className={`${ui.btn} ${ui.primary} ${ui.small}`} onClick={() => onCopy("answer", plain)}>
+              {copied === "answer" ? <Icon name="check" size={14} /> : null} {copied === "answer" ? "Copied" : "Copy"}
+            </button>
+          )}
+          {hasRestored && (
+            <button type="button" className={styles.linkBtn} onClick={() => setReal((v) => !v)}>
+              {real ? "Show it as the AI wrote it" : "Show it with the real details"}
+            </button>
+          )}
+          <button type="button" className={`${styles.linkBtn} ${styles.proofBtn}`} onClick={() => setProof((v) => !v)} aria-expanded={proof}>
+            <Icon name="arrowRight" size={13} className={proof ? flow.rot : ""} /> How it was protected
+          </button>
+        </div>
+      </section>
+
+      {proof && (
+        <div className={`${styles.proof} ${ui.enter}`}>
+          {!isDoc && res.masked_text !== undefined && (
+            <section className={`${ui.card} ${flow.result}`} aria-label="What the AI saw">
+              <div className={flow.compare}>
+                <div className={flow.col}>
+                  <div className={flow.colHead}>
+                    <Icon name="lock" size={13} /> Your text <span>stays here</span>
+                  </div>
+                  <div className={flow.box}>
+                    <OriginalText text={text} spans={spans} active={active} onHover={setActive} key={res.request_id} />
+                  </div>
+                </div>
+                <div className={flow.arrow} aria-hidden="true">
+                  <Icon name="arrowRight" size={18} />
+                </div>
+                <div className={flow.col}>
+                  <div className={flow.colHead}>
+                    <Icon name="globe" size={13} /> What the AI saw <span>placeholders only</span>
+                  </div>
+                  <div className={`${flow.box} ${flow.boxOut}`}>
+                    <TokenText text={res.masked_text} types={types} active={active} onHover={setActive} key={`m${res.request_id}`} />
+                  </div>
+                </div>
+              </div>
+              {res.masked_question && (
+                <p className={styles.qline}>
+                  Your question, as sent: <TokenText text={res.masked_question} types={types} active={active} onHover={setActive} animate={false} />
+                </p>
+              )}
+            </section>
+          )}
+          {res.trust && <TrustList report={res.trust} />}
+          {spans.length > 0 && (
+            <div className={`${ui.card} ${ui.cardPad}`}>
+              <EntityTable spans={spans} active={active} onHover={setActive} />
+            </div>
+          )}
+        </div>
+      )}
+    </>
   );
 }
 
-function DocumentView({ doc, types }: { doc: V2Document; types: ReadonlyMap<string, EntityType> }) {
+function DocPages({ doc, types }: { doc: V2Document; types: ReadonlyMap<string, EntityType> }) {
   const [page, setPage] = useState(0);
   const p = doc.pages[page];
-  const stem = doc.name.replace(/\.[^.]+$/, "");
   return (
-    <section className={`${ui.card} ${flow.result}`} aria-label="Safe copy of the file">
-      <div className={flow.sectionHead}>
-        <h2>Safe copy of your file</h2>
-        <div className={styles.downloads}>
-          <button type="button" className={`${ui.btn} ${ui.secondary} ${ui.small}`} onClick={() => void download(`/v2/documents/${doc.request_id}/download?format=docx`, `${stem}_safe.docx`)}>
-            <Icon name="download" size={14} /> Word
-          </button>
-          <button type="button" className={`${ui.btn} ${ui.ghost} ${ui.small}`} onClick={() => void download(`/v2/documents/${doc.request_id}/download?format=txt`, `${stem}_safe.txt`)}>
-            <Icon name="download" size={14} /> Text
-          </button>
-        </div>
-      </div>
+    <div className={styles.pages}>
       {doc.pages.length > 1 && (
         <div className={styles.pager} role="tablist" aria-label="Pages">
           {doc.pages.slice(0, 60).map((pg, i) => (
@@ -570,11 +716,10 @@ function DocumentView({ doc, types }: { doc: V2Document; types: ReadonlyMap<stri
         </div>
       )}
       {p && (
-        <div className={`${flow.box} ${flow.boxOut} ${styles.pageBox}`}>
+        <div className={styles.pageBox}>
           <TokenText text={p.masked_text} types={types} active={null} onHover={() => undefined} key={page} animate={false} />
         </div>
       )}
-      <p className={styles.hint}>Your file is ready. Choose what the AI should do with it above, then press Protect and send.</p>
-    </section>
+    </div>
   );
 }

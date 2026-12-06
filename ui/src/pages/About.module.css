@@ -960,3 +960,32 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.moreBtn {
+  all: unset;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--blue);
+  cursor: pointer;
+}
+
+.moreBtn:hover {
+  text-decoration: underline;
+}
+
+.moreBtn:focus-visible {
+  outline: 2px solid var(--blue);
+  border-radius: 4px;
+}
+
+.fourCard {
+  max-width: 760px;
+}
+
+.rot {
+  transform: rotate(90deg);
+}

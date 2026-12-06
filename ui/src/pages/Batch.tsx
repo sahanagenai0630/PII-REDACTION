@@ -7,17 +7,26 @@ import ui from "../ui.module.css";
 import live from "./Flow.module.css";
 import styles from "./Batch.module.css";
 
-const BASE = import.meta.env.DEV ? "/api" : "";
 const MOODS = ["negative", "mixed", "neutral", "positive"] as const;
 
-export function Batch() {
-  const [mode, setMode] = useState<"fast" | "ai">("fast");
+/** A spreadsheet of reviews or complaints, one per row: every row protected, then summed up in one view.
+ *  Opened from Protect when the file is a spreadsheet. */
+export function Rows({ file }: { file: File }) {
   const [job, setJob] = useState<V2Job | null>(null);
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
-  const fileRef = useRef<HTMLInputElement>(null);
+  const started = useRef<File | null>(null);
 
   const running = job !== null && (job.status === "queued" || job.status === "running");
+
+  useEffect(() => {
+    if (started.current === file) return;
+    started.current = file;
+    setJob(null);
+    setError("");
+    v2.batch(file, "fast")
+      .then(setJob)
+      .catch((e) => setError(e instanceof GatewayError ? e.message : String(e)));
+  }, [file]);
 
   useEffect(() => {
     if (!job || !running) return;
@@ -29,25 +38,6 @@ export function Batch() {
     return () => window.clearInterval(t);
   }, [job?.id, running]);
 
-  async function start(file: File) {
-    setError("");
-    setBusy(true);
-    try {
-      setJob(await v2.batch(file, mode));
-    } catch (e) {
-      setError(e instanceof GatewayError ? e.message : String(e));
-    } finally {
-      setBusy(false);
-      if (fileRef.current) fileRef.current.value = "";
-    }
-  }
-
-  async function example() {
-    const res = await fetch(`${BASE}/v2/samples/reviews.csv`);
-    if (!res.ok) return setError("The example file is missing.");
-    await start(new File([await res.blob()], "example_reviews.csv", { type: "text/csv" }));
-  }
-
   const s = job?.summary;
   const total = s ? Object.values(s.overall).reduce((a, b) => a + b, 0) : 0;
   const pct = (n: number) => (total ? Math.round((n / total) * 100) : 0);
@@ -55,55 +45,6 @@ export function Batch() {
 
   return (
     <div className={live.page}>
-      <header className={live.head}>
-        <div>
-          <h1 className={live.title}>Many at once</h1>
-          <p className={live.sub}>A whole file of reviews or complaints, summed up in one view. Every row is protected before anything reads it.</p>
-        </div>
-      </header>
-
-      {!job && (
-        <section className={`${ui.card} ${live.input}`}>
-          <div className={live.sectionHead}>
-            <span className={live.step}>1</span>
-            <h2>How should each row be read?</h2>
-          </div>
-          <div className={styles.modes} role="radiogroup" aria-label="How to read each row">
-            {[
-              { id: "fast" as const, name: "Quick", text: "Simple keywords. About a second a row." },
-              { id: "ai" as const, name: "Thorough", text: "The AI reads every row. Better at mood and topics; about a minute a row on a laptop." },
-            ].map((m) => (
-              <button key={m.id} type="button" role="radio" aria-checked={mode === m.id} className={live.method} onClick={() => setMode(m.id)} disabled={busy}>
-                <span className={live.radio} />
-                <span>
-                  <strong>{m.name}</strong>
-                  <span>{m.text}</span>
-                </span>
-              </button>
-            ))}
-          </div>
-
-          <div className={`${live.sectionHead} ${styles.second}`}>
-            <span className={live.step}>2</span>
-            <h2>Choose your file</h2>
-          </div>
-          <label className={styles.drop}>
-            <input ref={fileRef} type="file" accept=".csv,.xlsx,.txt" hidden disabled={busy} onChange={(e) => e.target.files?.[0] && void start(e.target.files[0])} />
-            {busy ? <span className={`${live.spinner} ${styles.darkSpin}`} /> : <Icon name="upload" size={20} />}
-            <span>
-              <strong>{busy ? "Reading the file…" : "Choose a CSV or Excel file"}</strong>
-              <span>One text per row, up to 500 rows. The column with the text is found by itself.</span>
-            </span>
-          </label>
-          <p className={styles.or}>
-            No file to hand?{" "}
-            <button type="button" className={styles.link} onClick={() => void example()} disabled={busy}>
-              Try 40 example reviews
-            </button>
-          </p>
-        </section>
-      )}
-
       {error && (
         <div className={`${ui.banner} ${ui.bannerErr}`} role="alert">
           <Icon name="alert" size={20} />
@@ -119,15 +60,15 @@ export function Batch() {
         <>
           <section className={`${ui.card} ${live.result}`} aria-label="Progress">
             <div className={styles.progressHead}>
-              <strong>{running ? "Working…" : job.status === "cancelled" ? "Stopped" : "Done"}</strong>
+              <strong>{running ? "Reading every row…" : job.status === "cancelled" ? "Stopped" : "Every row read"}</strong>
               <span>
                 {job.done} of {job.total} rows{s.seconds ? ` · ${s.seconds} s` : ""}
-                {s.held > 0 && ` · ${s.held} kept back for a person (not sent)`}
+                {s.held > 0 && ` · ${s.held} waiting for a quick look (not sent)`}
                 {s.held > 0 && !running && (
                   <>
                     {" "}
                     <a href="#/check" className={styles.link}>
-                      Check them
+                      Look now
                     </a>
                   </>
                 )}
@@ -138,9 +79,6 @@ export function Batch() {
                 </button>
               ) : (
                 <span className={styles.doneActions}>
-                  <button type="button" className={`${ui.btn} ${ui.ghost} ${ui.small}`} onClick={() => setJob(null)}>
-                    Start again
-                  </button>
                   <button type="button" className={`${ui.btn} ${ui.secondary} ${ui.small}`} onClick={() => void download(`/v2/batch/${job.id}/export`, "results_safe.csv")}>
                     <Icon name="download" size={14} /> Download results
                   </button>

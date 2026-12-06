@@ -39,7 +39,9 @@ INSTRUCTIONS: dict[MvpTask, str] = {
     MvpTask.ASK: "Answer the question below using only the content. Keep placeholders exactly as written.\n"
     "Question: {question}",
     MvpTask.DRAFT_EMAIL: "Draft a short, polite email reply from the company to the person who wrote the content. "
-    "Address them by their name placeholder and respond to every point they raise. {question}",
+    "Address them by their own name placeholder: the writer is the person who signs the message or says "
+    "'my name is' or 'I am'. Other people they mention, such as staff or family, are not the writer. "
+    "Respond to every point they raise. {question}",
     MvpTask.SUMMARISE: "Summarise the content in at most 5 bullet points for a case worker. Keep every placeholder "
     "that matters.",
     MvpTask.CLASSIFY_INTENT: "Classify what the writer wants as one of: complaint, refund_request, claim, "

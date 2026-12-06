@@ -96,6 +96,7 @@ function Letters() {
   const [data, setData] = useState<ResultsPayload | null>(null);
   const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState(false);
+  const [all, setAll] = useState(false);
   const [set, setSet] = useState<"test" | "dev">("test");
 
   useEffect(() => {
@@ -169,19 +170,6 @@ function Letters() {
 
   return (
     <div className={styles.page}>
-      {data?.test_summary && (
-        <div className={styles.setSwitch} role="group" aria-label="Which letters">
-          <button type="button" aria-pressed={set === "test"} onClick={() => setSet("test")}>
-            <strong>Final test</strong>
-            <span>{data.test_summary.letters} letters in new wording, scored once</span>
-          </button>
-          <button type="button" aria-pressed={set === "dev"} onClick={() => setSet("dev")}>
-            <strong>Practice letters</strong>
-            <span>{data.summary?.letters ?? ""} letters used while building</span>
-          </button>
-        </div>
-      )}
-
       {/* ---- question and answer ---------------------------------------------------- */}
       <section className={`${ui.card} ${styles.qa}`}>
         <div className={styles.q}>
@@ -256,6 +244,31 @@ function Letters() {
           delay={210}
         />
       </section>
+
+      <div className={styles.allRow}>
+        <p className={styles.synthetic}>
+          <Icon name="info" size={14} /> Measured on synthetic letters only, so not a result on real customer traffic.
+        </p>
+        <button type="button" className={`${ui.btn} ${ui.secondary}`} onClick={() => setAll((v) => !v)} aria-expanded={all}>
+          {all ? "Show less" : "See all the numbers"} <Icon name="arrowRight" size={14} className={all ? styles.up : styles.down} />
+        </button>
+      </div>
+
+      {all && (
+        <>
+      {data?.test_summary && (
+          <div className={styles.setSwitch} role="group" aria-label="Which letters">
+            <button type="button" aria-pressed={set === "test"} onClick={() => setSet("test")}>
+              <strong>Final test</strong>
+              <span>{data.test_summary.letters} letters in new wording, scored once</span>
+            </button>
+            <button type="button" aria-pressed={set === "dev"} onClick={() => setSet("dev")}>
+              <strong>Practice letters</strong>
+              <span>{data.summary?.letters ?? ""} letters used while building</span>
+            </button>
+          </div>
+        )}
+  
 
       {/* ---- comparison -------------------------------------------------------------- */}
       <section className={`${ui.card} ${ui.cardPad}`} aria-label="Comparison of approaches">
@@ -362,6 +375,8 @@ function Letters() {
         </button>
         {open && <Breakdown summary={summary} />}
       </section>
+        </>
+      )}
     </div>
   );
 }
