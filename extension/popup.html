@@ -19,12 +19,13 @@
     </section>
 
     <div class="tabs" role="tablist">
-      <button id="tabHide" role="tab" aria-selected="true" type="button">Hide details</button>
-      <button id="tabBack" role="tab" aria-selected="false" type="button">Put them back</button>
+      <button id="tabHide" role="tab" aria-selected="true" type="button">Text</button>
+      <button id="tabFile" role="tab" aria-selected="false" type="button">File</button>
+      <button id="tabBack" role="tab" aria-selected="false" type="button">Put back</button>
     </div>
 
     <section id="paneHide" class="card">
-      <label for="input">Your text</label>
+      <div class="row"><label for="input">Your text</label><button id="fromPage" class="link" type="button">Take the text from this page</button></div>
       <textarea id="input" rows="6" placeholder="Paste a message, letter or email…"></textarea>
       <button id="mask" class="btn primary" type="button">Hide personal details</button>
       <div id="maskOut" hidden>
@@ -32,6 +33,23 @@
         <div id="masked" class="out"></div>
         <button id="copyMasked" class="btn" type="button">Copy safe text</button>
         <p class="muted">Paste it into any AI tool. When the answer comes back, use “Put them back”.</p>
+      </div>
+    </section>
+
+    <section id="paneFile" class="card" hidden>
+      <label id="drop" class="drop" for="file">
+        <input id="file" type="file" accept=".pdf,.docx,.xlsx,.csv,.txt,.md" hidden />
+        <b id="dropTitle">Choose or drop a file</b>
+        <span id="dropNote">PDF, Word, Excel, CSV or text, up to 25 MB. Read in memory, never stored.</span>
+      </label>
+      <div id="fileOut" hidden>
+        <p class="ok" id="fileFound"></p>
+        <div id="fileMasked" class="out"></div>
+        <div class="btns">
+          <button id="dlWord" class="btn primary" type="button">Download safe copy (Word)</button>
+          <button id="copyFile" class="btn" type="button">Copy text</button>
+        </div>
+        <p class="muted">Attach the safe copy to any AI tool. Put the answer back in the “Put back” tab.</p>
       </div>
     </section>
 
@@ -47,6 +65,14 @@
     </section>
 
     <p id="error" class="error" hidden></p>
+
+    <label class="auto">
+      <span>
+        <b>Protect when I press Send</b>
+        <span>In ChatGPT, Gemini, Copilot and Claude</span>
+      </span>
+      <button id="auto" class="switch" role="switch" aria-checked="true" type="button"><i></i></button>
+    </label>
 
     <footer>
       <span>🔒 Talks only to your company's gateway</span>

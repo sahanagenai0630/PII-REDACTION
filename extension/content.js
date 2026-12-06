@@ -38,7 +38,7 @@
     </style>
     <button class="pill" type="button" title="Hide personal details in your message before sending">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-      Protect
+      <span class="label">Protect</span>
     </button>
     <div class="toast" role="status">
       <div class="head"><span class="dot"></span><span class="title"></span><button class="close" type="button" aria-label="Close">×</button></div>
@@ -133,25 +133,135 @@
   }
   root.querySelector(".close").onclick = () => toast.classList.remove("show");
 
-  async function protect() {
-    if (!box) return;
+  /** Hide the details in the message box. Returns true when the box holds safe text afterwards. */
+  async function protect({ beforeSend = false } = {}) {
+    if (!box) return false;
     const text = textOf(box);
-    if (!text) return showToast({ tone: "", title: "Type your message first", note: "Then press Protect to hide the personal details in it." });
+    if (!text) {
+      if (!beforeSend) showToast({ tone: "", title: "Type your message first", note: "Then press Protect, or just press Send: details are hidden first." });
+      return false;
+    }
     pill.classList.add("busy");
     const r = await chrome.runtime.sendMessage({ type: "pg-mask", text }).catch(() => ({ ok: false, error: "The extension could not reach its helper. Reload the page." }));
     pill.classList.remove("busy");
-    if (!r?.ok) return showToast({ tone: "err", title: "Not protected", note: r?.error || "Something went wrong." });
-    write(box, r.masked);
+    if (!r?.ok) {
+      showToast({
+        tone: "err",
+        title: beforeSend ? "Not sent" : "Not protected",
+        note: beforeSend
+          ? `${r?.error || "Something went wrong."} Your message stays here. To send without protection, switch off "Protect when I press Send" in the extension.`
+          : r?.error || "Something went wrong.",
+      });
+      return false;
+    }
+    if (r.masked !== text) write(box, r.masked);
+    lastSafe = textOf(box);
+    if (r.warn) {
+      showToast({ tone: "err", title: "Please check before sending", note: "Something that looks personal may still be visible. Fix it, or press Send again to send as it is." });
+      return false;
+    }
     showToast({
       tone: "ok",
-      title: r.count === 0 ? "Nothing personal found" : `${r.count} personal ${r.count === 1 ? "detail" : "details"} hidden`,
-      note: r.warn
-        ? "Something that looks personal may still be visible. Please check before sending."
+      title: r.count === 0 ? "Nothing personal found" : `${r.count} personal ${r.count === 1 ? "detail" : "details"} hidden${beforeSend ? " before sending" : ""}`,
+      note: beforeSend
+        ? "Only placeholders were sent. To get the real details back, select the answer, right-click and choose Put the real details back."
         : "Only placeholders will be sent. To get the real details back, select the answer, right-click and choose Put the real details back.",
     });
+    return true;
   }
   pill.addEventListener("mousedown", (e) => e.preventDefault()); // keep the focus in the message box
   pill.addEventListener("click", () => void protect());
+
+  // ---- protect when the user presses Send ------------------------------------------------------
+  // Enter in the message box, or a click on the site's send button, is held back until the details are
+  // hidden; then the same send happens again. If the gateway cannot be reached, nothing is sent.
+  let autoProtect = true;
+  let lastSafe = null; // the box text we already protected: sending it is allowed
+  let working = false;
+  chrome.storage.local.get("autoProtect").then((s) => (autoProtect = s.autoProtect !== false));
+  chrome.storage.onChanged.addListener((c, area) => {
+    if (area === "local" && c.autoProtect) autoProtect = c.autoProtect.newValue !== false;
+  });
+
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const SEND = /\bsend\b|submit/i;
+  function sendButtonFrom(el) {
+    const b = el instanceof Element ? el.closest("button, [role=button]") : null;
+    if (!b) return null;
+    const label = `${b.getAttribute("aria-label") || ""} ${b.getAttribute("data-testid") || ""} ${b.title || ""}`;
+    return SEND.test(label) && !/stop/i.test(label) ? b : null;
+  }
+  function sendButtonNear(el) {
+    let n = el;
+    for (let i = 0; n && i < 8; i++, n = n.parentElement) {
+      const b = [...n.querySelectorAll("button, [role=button]")].find((x) => sendButtonFrom(x) && !x.disabled);
+      if (b) return b;
+    }
+    return null;
+  }
+  function needsProtect() {
+    if (!autoProtect || !box || !box.isConnected) return false;
+    const t = textOf(box);
+    return Boolean(t) && t !== lastSafe;
+  }
+  async function protectThenSend(resend) {
+    if (working) return;
+    working = true;
+    try {
+      if (!(await protect({ beforeSend: true }))) return;
+      await wait(120); // let the site notice the new text before sending it
+      resend(); // an untrusted event, so the listeners below let it through
+    } finally {
+      working = false;
+    }
+  }
+
+  window.addEventListener(
+    "keydown",
+    (e) => {
+      if (e.key !== "Enter" || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey || e.isComposing || !e.isTrusted) return;
+      const b = boxFrom(e.target);
+      if (!b) return;
+      box = b;
+      if (working) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        return;
+      }
+      if (!needsProtect()) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      void protectThenSend(() => {
+        const btn = sendButtonNear(b);
+        if (btn) btn.click();
+        else b.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true, cancelable: true }));
+      });
+    },
+    true,
+  );
+
+  window.addEventListener(
+    "click",
+    (e) => {
+      if (!e.isTrusted) return; // our own re-send
+      const btn = sendButtonFrom(e.target);
+      if (!btn) return;
+      if (!box || !box.isConnected) {
+        const near = [...document.querySelectorAll("textarea, [contenteditable=true]")].find((x) => isBox(x));
+        if (near) box = boxFrom(near);
+      }
+      if (working) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        return;
+      }
+      if (!needsProtect()) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      void protectThenSend(() => btn.click());
+    },
+    true,
+  );
 
   chrome.runtime.onMessage.addListener((msg) => {
     if (msg?.type === "pg-protect-box") {

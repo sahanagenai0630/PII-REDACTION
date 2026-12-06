@@ -1,4 +1,4 @@
-import { getSettings, saveSettings, status } from "./shared.js";
+import { getAutoProtect, getSettings, saveSettings, setAutoProtect, status } from "./shared.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -15,3 +15,13 @@ $("save").onclick = async () => {
   $("result").textContent = ok ? "Saved. The gateway is reachable." : "Saved, but the gateway is not reachable at this address.";
   $("result").style.color = ok ? "#065f46" : "#b91c1c";
 };
+
+async function showAuto() {
+  $("auto").setAttribute("aria-checked", String(await getAutoProtect()));
+}
+$("auto").onclick = async (e) => {
+  e.preventDefault();
+  await setAutoProtect($("auto").getAttribute("aria-checked") !== "true");
+  await showAuto();
+};
+void showAuto();

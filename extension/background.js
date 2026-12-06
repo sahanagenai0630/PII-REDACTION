@@ -1,10 +1,11 @@
 // Right-click menus, and the work behind the in-page Protect button. Text goes only to the company's gateway.
-import { mask, restore } from "./shared.js";
+import { mask, maskAny, pageText, restore } from "./shared.js";
 
 chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.removeAll(() => {
     chrome.contextMenus.create({ id: "pg-mask", title: "Hide personal details", contexts: ["selection", "editable"] });
     chrome.contextMenus.create({ id: "pg-restore", title: "Put the real details back", contexts: ["selection"] });
+    chrome.contextMenus.create({ id: "pg-page", title: "Hide personal details on this page", contexts: ["page"] });
   });
 });
 
@@ -25,6 +26,16 @@ async function show(tabId, result) {
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   const text = info.selectionText || "";
   if (!tab?.id) return;
+  if (info.menuItemId === "pg-page") {
+    try {
+      const page = await pageText(tab.id);
+      const r = await maskAny(page.text);
+      await show(tab.id, { kind: "masked", text: r.masked, count: r.count, warn: r.warn });
+    } catch (e) {
+      await show(tab.id, { kind: "error", text: e.message });
+    }
+    return;
+  }
   if (!text) {
     // right-click inside an AI tool's message box with nothing selected: protect the whole box
     if (info.menuItemId === "pg-mask") chrome.tabs.sendMessage(tab.id, { type: "pg-protect-box" }).catch(() => undefined);

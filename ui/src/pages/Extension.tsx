@@ -5,8 +5,8 @@ import flow from "./Flow.module.css";
 import styles from "./Extension.module.css";
 
 const USE: { icon: IconName; title: string; text: string }[] = [
-  { icon: "shieldCheck", title: "Protect before you send", text: "In ChatGPT, Gemini, Copilot or Claude, press the small Protect button just above the message box. Personal details in what you typed become placeholders, right there." },
-  { icon: "marker", title: "Or right-click any text", text: "Select text on any page, right-click and choose Hide personal details. Copy the safe version from the extension." },
+  { icon: "shieldCheck", title: "Just press Send", text: "In ChatGPT, Gemini, Copilot or Claude, type as usual and press Send. Personal details become placeholders first, so the AI never sees them. If the gateway cannot be reached, nothing is sent." },
+  { icon: "file", title: "Files and whole pages too", text: "Drop a PDF, Word, Excel or text file into the extension for a safe copy to attach. Or let it take the text of the page you are on, such as an open email." },
   { icon: "restore", title: "Get the real details back", text: "Select the AI's answer, right-click and choose Put the real details back. The answer opens with the real names and numbers in place." },
 ];
 
@@ -63,7 +63,7 @@ export function Extension() {
           </div>
         </div>
         <div className={styles.mockText}>
-          <h2>Hidden in place, before you press send</h2>
+          <h2>Hidden in place, the moment you press Send</h2>
           <p>The AI tool only ever receives placeholders. The real details are kept, encrypted, by your company's own gateway for 24 hours, so they can go back into the answer.</p>
           <p className={styles.promise}>
             <Icon name="lock" size={14} /> The extension talks only to your company's gateway. Nothing is sent to GenAI Protos or anyone else.

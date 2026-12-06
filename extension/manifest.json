@@ -1,11 +1,11 @@
 {
   "manifest_version": 3,
   "name": "Privacy Gateway",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Hide personal details before they reach any AI tool, then put them back in the answer. Talks only to your company's own Privacy Gateway.",
   "action": { "default_popup": "popup.html", "default_title": "Privacy Gateway" },
   "options_page": "options.html",
-  "permissions": ["storage", "contextMenus", "clipboardWrite"],
+  "permissions": ["storage", "contextMenus", "clipboardWrite", "activeTab", "scripting"],
   "host_permissions": ["http://localhost:8000/*", "http://127.0.0.1:8000/*"],
   "optional_host_permissions": ["https://*/*", "http://*/*"],
   "background": { "service_worker": "background.js", "type": "module" },
