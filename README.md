@@ -79,7 +79,10 @@ and the frozen pass marks are unchanged.
 
 Names are the weakest kind of detail (91.1%). Every number is in `docs/results/mvp/`.
 
-Full write-up: [docs/mvp_document.md](docs/mvp_document.md). Extension: [extension/README.md](extension/README.md).
+Full write-up (functional and technical): [docs/mvp_document.md](docs/mvp_document.md). Case study with screenshots:
+[docs/mvp_case_study.md](docs/mvp_case_study.md). Blog, how we use the models: [docs/mvp_blog.md](docs/mvp_blog.md).
+Screenshots of every feature: [docs/mvp/screens/](docs/mvp/screens/). Product film (152 s, music, no voice-over):
+`docs/demo/privacy_gateway_product.mp4`. Extension: [extension/README.md](extension/README.md).
 The new ID types need the leads' agreement before they become part of the shared contract (decision D14,
 proposed).
 

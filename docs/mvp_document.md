@@ -1,81 +1,165 @@
 # Privacy Gateway MVP: functional and technical document
 
-GenAI Protos · R&D · 4 December 2026 · Status: **proposed** (decision D14 in TRACKER.md, waiting on Prajakta and Siddhant)
+GenAI Protos · R&D · 6 December 2026 · Status: built and tested on the `mvp` branch; the scope decision
+(D14 in TRACKER.md) is with Prajakta and Siddhant
 
 All data in this document is synthetic. Results are not evidence of performance on real customer traffic.
+
+Screenshots: `docs/mvp/screens/`. Case study: [mvp_case_study.md](mvp_case_study.md). Blog:
+[mvp_blog.md](mvp_blog.md). Product film: `docs/demo/privacy_gateway_product.mp4`.
 
 ---
 
 ## Part 1. Functional
 
-### 1.1 What changed since the POC, and why
+### 1.1 From proof of concept to product
 
 The proof of concept answered one question: can a small detector running inside the company catch personal
-data well enough to sit in front of an external AI, and does it beat plain rules? It did, on synthetic
-customer letters (final test run, 1 December: the hybrid masked 93.1% vs 68.7% for rules).
+data well enough to sit in front of an outside AI, and does it beat plain rules? It did. On 392 sealed
+synthetic letters in six languages, in wording it had never seen, it hid 93.1% of personal details against
+68.7% for rules, and cut the personal values that would reach the AI from 413 to 51 (88% fewer).
 
 At the R&D demo on 4 December, Hari asked for a product that a client would trust with any content, not
-only letters. The MVP turns the POC into that product. His points map to the MVP like this:
+only letters. The MVP turns the POC into that product, in three steps:
+
+| | Proof of concept (1 Dec) | First MVP (4 Dec) | MVP today (6 Dec) |
+|---|---|---|---|
+| What goes in | Customer letters | Any text, PDF, Word, Excel, CSV | The same, from the web app or from any AI chat site through the browser extension |
+| How it looks | Four screens: Redact, Review, Results, How it works | Two sidebar groups (Workspace and Proof of concept), one big "Protect and send" button | One product. No header bar or sidebar: a floating dock at the bottom; details hidden the moment text is pasted; one tap on what the AI should do |
+| What the AI does | Summarise, classify, draft a reply | Plus mood, questions, batches of rows | Plus follow-up questions like a chat, with the same placeholders |
+| Company terms | None | A "Private terms" form with groups and switches | "Your company's words": one box, type and press Enter, or upload a spreadsheet |
+| Checks | Final check before sending, review queue, audit | A trust report on every request | The same checks, with the answer first and the proof one tap away |
+| Browser | None | A right-click prototype | Protect on Send in ChatGPT, Gemini, Copilot and Claude, and any other chat site after one tap; files and whole pages; one numbering per chat |
+
+Hari's points map to the MVP like this:
 
 | Hari's point | What the MVP does |
 |---|---|
-| Any content, not only letters | Paste any text (review, complaint, email, chat, internal note) or upload a file |
-| Long documents, PDF, Word, Excel | Files are read page by page (PDF, Word, Excel, CSV, text), masked with one numbering across all pages, downloadable as a masked Word or text file; questions on long files use the pages closest to the question |
-| Sentiment analysis | Mood, urgency, signals (wants a refund, may leave, legal threat, fraud concern, staff complaint, repeat issue, praise) and topics, each backed by a quote from the text; also for whole batches |
-| Company-specific terms | "Private terms": a client's own product names, project names and staff codes, always hidden as [TERM_n]; optional "similar words" found by the AI model without retraining; upload a list from Excel or CSV |
-| A framework you can trust: full scan, checklist, grounded rules, hallucination control, guardrails, confidence | A trust report on every request: a checklist of what was scanned, what found it, how sure it was, what was sent, and every check on the answer, in plain words |
-| Evals | A repeatable evaluation (section 2.6) with the rules-only method as the simpler comparison, as in the POC |
-| Global, not India-only | US and UK formats added (Social Security, routing, National Insurance, sort code, phones, addresses, postcodes); samples from the US, UK and India |
-| App and AI deployed separately | The AI runs as its own service (Ollama locally, or Gemini with synthetic data only) and can be swapped without changing the app |
+| Any content, not only letters | Paste any text (review, complaint, email, chat, internal note) or drop a file |
+| Long documents, PDF, Word, Excel | Files are read page by page (PDF, Word, Excel, CSV, text), masked with one numbering across all pages, and downloadable as a masked Word file. Questions on long files use the pages closest to the question |
+| Sentiment analysis | Mood, urgency, signals (wants a refund, may leave, legal threat, fraud concern, staff complaint, repeat issue, praise) and topics, each backed by a quote from the text. A spreadsheet of reviews is read row by row |
+| Company-specific terms, no code changes | "Your company's words": product names, project names and staff codes, always hidden as [TERM_n]. Add one word, or upload a spreadsheet; similar words are found by the AI model without retraining |
+| A framework you can trust: full scan, checklist, grounded rules, hallucination control, guardrails, confidence | A trust report on every request: what was scanned, what found it, how sure it was, what was sent, and every check on the answer, in plain words |
+| Evals | A repeatable evaluation (section 2.7), with the rules-only method as the simpler comparison, as in the POC |
+| Global, not India-only | US and UK formats (Social Security, routing, National Insurance, sort code, phones, addresses, postcodes); examples from the US, UK, Europe and India |
+| App and AI deployed separately; a Chrome extension | The AI runs as its own service (Ollama locally, or Gemini with synthetic data only). The extension talks only to the company's own gateway |
 
 ### 1.2 Who uses it
 
-- **Customer-experience teams** reading reviews and complaints at volume: upload a file, get the mood split,
-  the urgent rows first, the top complaint topics, and a masked CSV.
-- **Case workers** (claims, disputes, address changes) who want a summary, a reply draft or an answer to a
-  question about a long case file, without the customer's details leaving the company.
-- **Compliance or data-protection staff**: they keep the private-terms list, release or reject held
-  requests, and read the audit of who saw real values.
+- **Customer-experience teams** reading reviews and complaints: paste one, or drop a spreadsheet, and get the
+  mood, the signals and a reply draft without the customer's details leaving the company.
+- **Case workers** (claims, disputes, address changes) who want a summary, a reply or an answer about a long
+  case file or a bank statement.
+- **Any employee using an AI chat site** at work: with the extension they type as usual and press Send; the
+  AI only ever receives placeholders.
+- **Compliance or data-protection staff**: they keep the company's word list, look at anything held for a
+  check, and read the audit of who saw real values.
 
-### 1.3 The screens
+### 1.3 Moving around
 
-The sidebar has two groups: **Workspace** (the MVP) and **Proof of concept** (the original screens, unchanged).
+The page belongs to the content. The logo sits quietly at the top left, and a floating dock at the bottom
+centre holds the six places, icon above label, like the dock on a phone:
 
-1. **Analyse.** Paste text or upload a file, choose what the AI should do (how does the customer feel,
-   answer a question, draft a reply, summarise, what does the customer want, or only hide personal details),
-   press one button. The result shows a one-line verdict, the original next to the masked text, the answer
-   (with real details for permitted staff, or as the AI wrote it), and the checks folded into one line:
-   only checks that need attention are shown open. A held request can be released or rejected in place.
-2. **Many at once.** Upload a CSV or Excel file (up to 500 rows; the text column is found automatically).
-   Quick mode uses the keyword method (instant); AI mode uses the local AI (about a minute per row on a
-   laptop CPU). Shows progress, analysed / negative / urgent / personal details hidden, the mood split,
-   what customers are signalling, what they complain about most, the urgent rows first, and a masked CSV.
-3. **Private terms.** Groups of words with an on/off switch; add, edit, delete, upload a list; "Try a
-   sentence" shows what would be hidden. Only the restore role can change the list.
+**Protect** · **To check** (with a count when something is waiting) · **Your words** · **Results** | **How it
+works** · **Extension**, and a small dot that shows the gateway is running.
 
-Screens follow the team's rule: one main action per screen, plain words, details behind a toggle.
+Old links such as `#/many` and `#/batch` still land on Protect.
 
-### 1.4 What happens to one request
+### 1.4 The screens
+
+1. **Protect.** One box, which starts empty. Paste text or drop a file; the personal details light up by
+   themselves and a line says, for example, "6 personal details hidden: 2 names · 1 address · 1 card · 1
+   phone". Every example (a US store review, a UK bank complaint, an insurance claim, a bank statement, a
+   message trying to trick the AI, letters in English, Hinglish, Hindi, German, French and Spanish, and a
+   spreadsheet of 40 reviews) is in one **Try an example** list inside the box, next to **Copy safe text**
+   and **Clear**.
+
+   Under the box, a row of filter-style chips after **Ask the AI to**: Draft a reply, Summarise, How do they
+   feel?, What do they want?, Ask a question. The likely one is tinted. One tap runs it. A three-stop tracker
+   follows the work (hidden, asked, checked), then the answer comes back with the real details in place and
+   a Copy button. **Show it as the AI wrote it** shows the placeholders; **How it was protected** opens what
+   the AI saw, the checklist and the list of hidden details with how sure each one was.
+
+   Under the answer, people can **keep asking** ("make it shorter", "who is Tyler in this story?"). Each
+   question is hidden with the same placeholders, the AI sees the earlier turns with placeholders only, and
+   every answer comes back with the real details.
+
+   A spreadsheet adds **Read every row**: each row is hidden and read, with the mood split, the urgent rows
+   first and a masked download.
+2. **To check.** Anything the checks were unsure about waits here, with its reason in one line. Coloured
+   words will be hidden; select a missed word to hide it too, or click a coloured one to show it. Then
+   **Looks good, send it** or **Don't send**. A final check still runs. When nothing is waiting, the page
+   simply says "All clear for now."
+3. **Your words.** One box: type a word and press Enter, or upload a spreadsheet (one word per row). Try a
+   sentence and see your words marked as you type. Each word can be removed with its ×.
+4. **Results.** The answer to the POC question and four key numbers first; **See all the numbers** opens
+   the comparison, the practice letters, speed, messier letters and the breakdown. A second tab, **Any
+   content**, covers worldwide formats, company words, mood and long documents.
+5. **How it works.** One made-up letter, step by step, where the product can run, and what is good to know.
+   The safety checks and the four approaches are under **More detail**.
+6. **Extension.** What the extension does, a download, and three install steps.
+
+![Figure 1 · Protect: details light up the moment text is pasted](mvp/screens/02_details_hidden_on_paste.png)
+
+![Figure 2 · The answer, with the real details back in place](mvp/screens/04_answer_real_details.png)
+
+![Figure 3 · Follow-up questions keep the same placeholders](mvp/screens/05_follow_up.png)
+
+![Figure 4 · How it was protected: what the AI saw](mvp/screens/06_what_the_ai_saw.png)
+
+![Figure 5 · A spreadsheet of reviews, read row by row](mvp/screens/08_spreadsheet_rows.png)
+
+![Figure 6 · To check: anything unsure waits for a person](mvp/screens/11_to_check.png)
+
+![Figure 7 · Your company's words](mvp/screens/12_your_words.png)
+
+![Figure 8 · Results: the answer first, all the numbers one tap away](mvp/screens/13_results.png)
+
+### 1.5 The browser extension
+
+The extension (Chrome and Edge) brings the same protection to the AI tools people already use.
+
+- **Just press Send.** In ChatGPT, Gemini, Copilot and Claude, the message is hidden the moment Send is
+  pressed (button or Enter), then sent with placeholders only. If the gateway cannot be reached, nothing is
+  sent and the message stays in the box.
+- **Any other chat site.** On a site that is not built in, the popup shows **Protect this site**. The browser
+  asks once, for that site only; from then on Send is protected there too. Send buttons without a label (an
+  arrow icon) are recognised.
+- **One numbering per chat.** Every message in one tab on one site shares one numbering, so [NAME_1] is the
+  same person in the first message and the tenth, and one answer goes back in one go.
+- **Files and whole pages.** The popup takes a PDF, Word, Excel, CSV or text file and gives back a safe Word
+  copy to attach, or takes the text of the page being read (an open email, for example).
+- **Get the real details back.** Paste the AI's answer into **Put back**, or select it and right-click. Real
+  details come back only for staff with permission, and every restore is logged.
+- The extension talks only to the company's own gateway. Nothing goes to GenAI Protos or anyone else.
+
+![Figure 9 · In any AI chat, only placeholders are sent](mvp/screens/19_ext_chat_placeholders_only.png)
+
+![Figure 10 · The popup: protect a new chat site with one tap](mvp/screens/18_ext_popup_protected.png "8")
+
+![Figure 11 · Put back: the real details return, one numbering for the whole chat](mvp/screens/20_ext_put_back.png "8")
+
+### 1.6 What happens to one request
 
 1. **Input check.** Size limit; wording that tries to instruct the AI ("ignore all previous instructions")
    is flagged. It is fenced as data and never followed.
 2. **Full scan of every character.** ID number checks with check digits (India, EU, US, UK, plus partial
-   numbers such as "card ending 4521"), the name and address finder, the private terms, and for unsure
+   numbers such as "card ending 4521"), the name and address finder, the company's words, and for unsure
    details an optional second look by the local AI.
 3. **Mask.** Each value becomes a placeholder such as [NAME_1]; the same value keeps the same placeholder
-   across a request or a whole document. Where two detections overlap, both are hidden. The placeholder
-   map is stored encrypted for 24 hours.
+   across a request, a whole document, a follow-up conversation or an extension chat. Where two detections
+   overlap, both are hidden. The placeholder map is stored encrypted for 24 hours.
 4. **Hold.** If a detail is unsure, or something risky is still visible (an ID-shaped number, an email, a
-   title followed by a name), the request waits for a person. Nothing is sent.
-5. **Final check.** The exact outgoing text is scanned again for any ID number or private term. Any hit
+   title followed by a name), the request waits in To check. Nothing is sent.
+5. **Final check.** The exact outgoing text is scanned again for any ID number or company word. Any hit
    blocks the request.
-6. **The AI.** Receives placeholders only. Sentiment answers must use a fixed format.
-7. **Answer checks.** Wrong format: one retry, then "unknown" (never a guess). Every sentiment judgement
-   must quote words that are really in the text, or it is dropped (hallucination control). A keyword method
-   gives a second opinion; a clash is flagged. Placeholders the AI invented are flagged and never filled in.
-   ID numbers, phones or emails the AI made up are replaced with [REMOVED].
+6. **The AI.** Receives placeholders only. Mood answers must use a fixed format.
+7. **Answer checks.** Wrong format: one retry, then "unknown" (never a guess). Every mood judgement must
+   quote words that are really in the text, or it is dropped (hallucination control). A keyword method gives
+   a second opinion; a clash is flagged. Placeholders the AI invented are flagged and never filled in. ID
+   numbers, phones or emails the AI made up are replaced with [REMOVED].
 8. **Restore.** Real details are put back only for the restore role, and every restore is logged.
-9. **Trust report.** Every step above is one line of the checklist shown with the result.
+9. **Trust report.** Every step above is one line of the checklist behind "How it was protected".
 
 ---
 
@@ -84,6 +168,8 @@ Screens follow the team's rule: one main action per screen, plain words, details
 ### 2.1 Architecture
 
 Diagram: `docs/architecture/mvp_arch.svg` (editable source) and `mvp_arch.png`.
+
+![Figure 12 · Privacy Gateway architecture: what stays inside the company, and the only line placeholders cross](architecture/mvp_arch.png)
 
 The MVP is a layer next to the POC, not a rewrite. The sealed POC (systems A to D, scoring, pass marks,
 test results) is unchanged; the MVP reuses its normaliser, rules, NER model, merger, tokeniser, vault,
@@ -97,11 +183,12 @@ hold logic, egress guard and LLM clients.
 | Sentiment | `mvp/sentiment.py` | Answer format (Pydantic model and JSON schema given to the model), parsing, grounding check, keyword baseline |
 | Guardrails | `mvp/guardrails.py` | Input checks, final outgoing check (POC egress guard + global IDs + private terms), answer checks |
 | Trust report | `mvp/trust.py` | Checklist with pass / look at / stopped / skipped; counts and kinds only |
-| Service | `mvp/service.py` | One request end to end; held queue; document sessions; 18,000-character AI window with page selection by question |
+| Service | `mvp/service.py` | One request end to end; held queue; document sessions; follow-up conversations (the masked text and the last three turns, 24 h in memory); extension conversations (one numbering per chat, 24 h); 18,000-character AI window with page selection by question |
 | Documents | `mvp/documents.py` | PDF (text layer), Word (paragraphs and tables), Excel, CSV, text; masked copy as Word |
 | Batch | `mvp/batch.py` | Background jobs, summary, masked CSV export |
 | API | `api/mvp_router.py` | `/v2/*` endpoints next to the POC endpoints |
-| UI | `ui/src/pages/Analyse.tsx`, `Batch.tsx`, `Terms.tsx` | Workspace screens |
+| UI | `ui/src/App.tsx` (floating dock), `ui/src/pages/Protect.tsx`, `Check.tsx`, `Terms.tsx`, `Results.tsx`, `About.tsx`, `Extension.tsx` | The six places in section 1.4 |
+| Browser extension | `extension/` (Manifest V3) | Protect on Send, Protect this site, files and pages, put back; calls only the gateway (section 2.5) |
 | Evaluation | `eval/mvp_eval.py`, `datagen/mvp_reviews.py`, `datagen/mvp_docs.py` | Section 2.6 |
 
 ### 2.2 API (`/v2`)
@@ -109,13 +196,15 @@ hold logic, egress guard and LLM clients.
 | Endpoint | Role | Purpose |
 |---|---|---|
 | `GET /v2/info`, `GET /v2/samples`, `GET /v2/samples/reviews.csv` | any | Tasks, limits, which AI is live; synthetic samples |
-| `POST /v2/analyse` | any | `{text, task, question?, system?, fast?}`: masking, answer, sentiment, trust report |
+| `POST /v2/analyse` | any | `{text, task, question?, system?, fast?, conversation?}`: masking, answer, sentiment, trust report. `conversation` (masking only): `"new"` starts a chat, an earlier `request_id` continues its numbering |
+| `POST /v2/followup/{request_id}` | any | `{question}`: a follow-up on an answered text or document, with the same placeholders and the last three turns; 404 when unknown or expired |
 | `GET /v2/held`, `POST /v2/held/{id}` | restore | Held requests; release or reject |
 | `POST /v2/documents`, `POST /v2/documents/{id}/ask`, `GET /v2/documents/{id}/download` | any | Upload and mask a file; ask about it; download the masked copy |
 | `POST /v2/batch`, `POST /v2/batch/texts`, `GET /v2/batch/{id}`, `.../cancel`, `.../export` | any | Batch jobs; restored summaries only for the restore role |
 | `GET/PUT /v2/terms`, `POST /v2/terms/category`, `DELETE /v2/terms/{name}`, `POST /v2/terms/upload`, `POST /v2/terms/test` | restore to change | Private terms |
 | `GET /v2/audit` | restore | Who restored what, when, with counts (never values) |
 | `GET /v2/evals` | any | The evaluation results |
+| `GET /v2/extension.zip` | any | The browser extension, ready to load |
 
 Errors keep the POC's single shape and never echo the input. Files are read in memory and never stored.
 
@@ -139,13 +228,36 @@ No new model. The MVP uses the POC's two models:
   thinking off, JSON schema enforced while generating for sentiment. Gemini is allowed only with
   `SYNTHETIC_ONLY=true`.
 
-### 2.5 Deployment
+### 2.5 Browser extension
+
+Manifest V3, version 0.5.0, for Chrome and Edge. `shared.js` is the only code that talks to the gateway;
+`content.js` runs in the chat page inside a closed shadow root, so the page cannot read or restyle it;
+`background.js` holds the right-click menus and the work behind the in-page button, so the page itself never
+calls the gateway.
+
+- **Protect on Send.** Listeners on `window` in the capture phase catch Enter and clicks on the send button
+  (a labelled send or submit button, or a submit or icon-only button inside the message box). The text is
+  masked first; only then is the original click or Enter replayed. If masking fails, nothing is sent.
+- **Protect this site.** `optional_host_permissions` lets the popup ask for one site at a time; the content
+  script is then registered for that site with `chrome.scripting.registerContentScripts`.
+- **One numbering per chat.** The extension keeps one conversation id per tab and site in session storage and
+  sends it as `conversation` on `/v2/analyse`; the gateway reuses the same numbering and vault entry for
+  24 hours. Closing the tab forgets it.
+- **Put back** tries the conversation first, then the most recent protected texts, and keeps the best match.
+  On a local demo gateway the extension uses the demo key that the gateway gives to localhost only;
+  anywhere else it needs an access key with the restore role.
+
+Checked in Edge on a stand-in chat page with an unlabelled arrow button: typed text, a click and Enter all
+sent placeholders only; across three messages Priya stayed [NAME_1] and Arjun [NAME_2], and one answer with
+four placeholders came back with all four real details.
+
+### 2.6 Deployment
 
 The app (gateway and UI) and the AI model are separate services, as Hari asked: the app is the POC's Docker
 image; the model runs in Ollama on the same machine or a separate GPU box (`OLLAMA_URL`). The detector
 needs no internet at run time.
 
-### 2.6 Evaluation
+### 2.7 Evaluation
 
 All numbers come from `eval/mvp_eval.py` and are written to `docs/results/mvp/*.json` with the commit,
 machine and time. Everything is synthetic. The evaluation texts come from 20 review and complaint
@@ -251,7 +363,7 @@ What this shows:
 - Grounding dropped nothing in this run (0 of 70), so all judgements quoted real text. In the earlier
   hand-run demo it did drop one. The check is cheap and stays on.
 
-### 2.7 Limitations
+### 2.8 Limitations
 
 - **Synthetic data only.** The same team wrote the evaluation texts, the templates and the rules, so the
   numbers are an upper bound for real traffic. Real customer text will contain formats and phrasings we
@@ -271,27 +383,30 @@ What this shows:
 - **Over-masking:** where two detections overlap, both are hidden, and a few amounts or locations next to
   a cue word are hidden too. This costs some answer quality and never leaks.
 - **Drift:** new ID formats, languages or content types need new rules and re-testing.
-- **In-memory state:** held requests, document sessions and batch jobs live in memory for 24 hours and are
-  lost on restart; the audit list keeps the last 500 rows. A production version needs a database for these.
+- **In-memory state:** held requests, document sessions, follow-up and extension conversations and batch
+  jobs live in memory for 24 hours and are lost on restart; the audit list keeps the last 500 rows. A
+  production version keeps these in a database.
+- **The local 2B AI** follows "make it shorter" loosely; the 4B model or Gemini (synthetic data) does better.
+- **Chat sites change their pages.** Protect on Send is re-checked when a supported site updates its send
+  button.
 
-### 2.8 How to run
+### 2.9 How to run
 
 ```sh
-python scripts/demo.py                    # http://localhost:8000, opens on Analyse
+python scripts/demo.py                    # http://localhost:8000, opens on Protect
 python scripts/make_mvp_samples.py        # regenerate the synthetic samples and example reviews
 python -m pytest tests/mvp                # MVP tests (no AI needed: the offline stand-in is used)
 python -m eval.mvp_eval fast              # detection, guardrails, long documents
 python -m eval.mvp_eval sentiment --n 40  # needs Ollama; about a minute per text on a laptop CPU
 ```
 
-### 2.9 Next steps
+### 2.10 Next steps
 
 1. The leads decide on D14 (scope, contract change, dependencies).
 2. A pilot on a client's own (consented, or synthetic-from-real-format) samples to measure real-traffic recall.
 3. Persistent stores for held requests, batches and the audit; a role for "terms admin" separate from restore.
 4. OCR for scanned PDFs; more countries' ID formats on request.
-5. Browser extension: a prototype is in `extension/` (right-click selected text, hide details, paste the
-   AI's answer back, restore). It calls only the company's own gateway. Next: try it with a pilot team and
-   decide whether it should fill in the AI site's text box directly.
+5. Browser extension: roll it out to a pilot team through browser policy, with the gateway address and key
+   set by IT; attach files inside the chat sites themselves (today a file goes through the popup).
 6. Name detection is the weakest part (91% on these texts): fine-tune the NER model on more name styles,
    or add the local AI check (POC system D) to the MVP path.

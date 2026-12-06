@@ -11,7 +11,7 @@ system font if it is not installed), text in Charcoal #2B2828, headings in Prima
 Charcoal, table headers in Navy #0B1B29, borders Slate 200 #E2E8F0.
 
 Handles the Markdown we write: #/##/### headings, paragraphs, "- " and "1. " lists, tables, ``` code
-blocks, "> " notes, images (an .svg is replaced by the .png next to it), **bold**, *italic*, `code` and
+blocks, "> " notes, images (an .svg is replaced by the .png next to it; a title such as "8" sets the width in cm), **bold**, *italic*, `code` and
 [links](url). Anything still in {{DOUBLE_BRACES}} or marked "[Final test run: pending]" is highlighted in
 yellow so it cannot slip into a final copy unnoticed.
 """
@@ -187,12 +187,12 @@ def convert(src: Path, out: Path) -> None:
                 add_inline(par, text, styles[min(level, 3)][0], styles[min(level, 3)][1], bold=True)
             i += 1
             continue
-        if m := re.match(r"^!\[([^\]]*)\]\(([^)]+)\)", line):
+        if m := re.match(r"^!\[([^\]]*)\]\(([^)\s]+)(?:\s+\"([\d.]+)\")?\)", line):
             img = (src.parent / m.group(2)).resolve()
             if img.suffix == ".svg":
                 img = img.with_suffix(".png")
             if img.exists():
-                doc.add_picture(str(img), width=Cm(16.5))
+                doc.add_picture(str(img), width=Cm(float(m.group(3) or 16.5)))  # ![cap](a.png "8"): 8 cm wide
                 cap = doc.add_paragraph()
                 add_inline(cap, m.group(1), 8.5, MUTED)
             i += 1

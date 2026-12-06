@@ -210,11 +210,11 @@ def test_follow_up_keeps_placeholders_and_history(service: MvpService) -> None:
     sent = prompts[-1]
     for s in SECRETS:
         assert s not in sent  # content, history and question: placeholders only
-    assert "Earlier question: Draft a reply to the writer." in sent
+    assert "They asked: Draft a reply to the writer." in sent
     assert "[EMAIL_1]" in out["masked_question"]  # same numbering as the first request
     second = service.follow_up(rid, "And by when?", OFFICER)
     assert second["status"] == "done"
-    assert prompts[-1].count("Earlier question:") == 2
+    assert prompts[-1].count("They asked:") == 2
 
 
 def test_follow_up_unknown_or_unanswered(service: MvpService) -> None:

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" font-family="Inter, 'Google Sans', system-ui, sans-serif">
-  <title>Privacy Gateway MVP: architecture and trust framework (4 Dec 2026)</title>
+  <title>Privacy Gateway MVP: architecture and trust framework (6 Dec 2026)</title>
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#1F5BF0"/>
@@ -28,11 +28,11 @@
   <g font-size="14" fill="#2B2828">
     <rect x="40" y="125" width="170" height="160" rx="10" fill="#FFFFFF" stroke="#C7DAFF" stroke-width="1.5"/>
     <text x="56" y="152" font-size="16" font-weight="700" fill="#0B1B29">Any content</text>
-    <text x="56" y="178">Reviews, complaints,</text>
-    <text x="56" y="197">emails, chats, notes</text>
-    <text x="56" y="222">PDF, Word, Excel,</text>
-    <text x="56" y="241">CSV: page by page</text>
-    <text x="56" y="266">Batches up to 500 rows</text>
+    <text x="56" y="178">Reviews, emails, chats</text>
+    <text x="56" y="197">PDF, Word, Excel, CSV</text>
+    <text x="56" y="222">From the web app, or</text>
+    <text x="56" y="241">the browser extension</text>
+    <text x="56" y="266">on any AI chat site</text>
 
     <rect x="235" y="125" width="170" height="160" rx="10" fill="#FFFFFF" stroke="#C7DAFF" stroke-width="1.5"/>
     <text x="251" y="152" font-size="16" font-weight="700" fill="#0B1B29">1 Input check</text>
@@ -47,7 +47,7 @@
     <text x="446" y="178">ID checks with check digits:</text>
     <text x="446" y="197">India, EU, US, UK + partial numbers</text>
     <text x="446" y="222">Name and address finder (NER, CPU)</text>
-    <text x="446" y="247">Private terms + similar words</text>
+    <text x="446" y="247">Company words + similar words</text>
     <text x="446" y="272">Unsure: second look (local AI)</text>
 
     <rect x="715" y="125" width="185" height="160" rx="10" fill="#FFFFFF" stroke="#C7DAFF" stroke-width="1.5"/>
@@ -55,7 +55,7 @@
     <text x="731" y="178" font-family="ui-monospace, Consolas, monospace" font-size="13" fill="#1440B8">[NAME_1] [SSN_1]</text>
     <text x="731" y="197" font-family="ui-monospace, Consolas, monospace" font-size="13" fill="#1440B8">[TERM_1] [PHONE_1]</text>
     <text x="731" y="222">One numbering per</text>
-    <text x="731" y="241">request or document</text>
+    <text x="731" y="241">request, file or chat</text>
     <text x="731" y="266">Overlaps: hide both</text>
 
     <rect x="925" y="125" width="150" height="160" rx="10" fill="#FFFFFF" stroke="#C7DAFF" stroke-width="1.5"/>
@@ -138,7 +138,7 @@
     <text x="56" y="541">may leave, legal), topics with quotes</text>
     <text x="56" y="566">Answers to questions, reply drafts,</text>
     <text x="56" y="585">summaries, intent; masked file download</text>
-    <text x="56" y="610">Batch dashboard and masked CSV export</text>
+    <text x="56" y="610">Follow-up questions, same placeholders</text>
   </g>
   <path d="M1435,285 L1435,557 L1263,557" stroke="#0D9488" stroke-width="2" fill="none" marker-end="url(#t)"/>
   <text x="1445" y="420" font-size="13" fill="#115E59">answer</text>

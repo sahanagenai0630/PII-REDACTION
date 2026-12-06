@@ -187,8 +187,11 @@ def followup_question(turns: list[tuple[str, str]], question: str) -> str:
     Everything in here is already masked."""
     if not turns:
         return question
-    hist = "\n".join(f"Earlier question: {q}\nEarlier answer: {a}" for q, a in turns[-FOLLOWUP_TURNS:])
-    return f"{hist}\n\nNew question (it may refer to the earlier answer): {question}"
+    hist = "\n".join(f"They asked: {q}\nYou answered: {a}" for q, a in turns[-FOLLOWUP_TURNS:])
+    return (
+        f"Earlier in this conversation:\n{hist}\n\nNow they ask: {question}\n"
+        "Answer that directly, as a continuation. Do not mention these notes."
+    )
 
 
 class _Expiring(dict):  # type: ignore[type-arg]
