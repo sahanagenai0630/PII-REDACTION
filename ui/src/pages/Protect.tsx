@@ -29,14 +29,6 @@ interface Example {
   text: string;
 }
 
-/** The first chips: Hari's own example first, then one of each kind. The rest sit under "More examples". */
-const FEATURED = ["mvp:us_retail_review", "mvp:uk_bank_complaint", "letter:claim", "mvp:statement"];
-const SHORT: Record<string, string> = {
-  "mvp:us_retail_review": "Angry store review",
-  "mvp:uk_bank_complaint": "Bank complaint",
-  "letter:claim": "Insurance claim",
-  "mvp:statement": "Bank statement",
-};
 const BASE = import.meta.env.DEV ? "/api" : "";
 
 /** A first guess at what the person wants, so the right action is already highlighted. */
@@ -250,15 +242,12 @@ export function Protect({ aiName, onHeld, onOpenCheck }: { aiName: string; onHel
     return m;
   }, [spans, doc]);
 
-  const showExamples = !running;
-  const featured = FEATURED.map((id) => examples.find((e) => e.id === id)).filter((e): e is Example => Boolean(e));
-  const others = examples.filter((e) => !FEATURED.includes(e.id));
 
   return (
     <div className={styles.page}>
       <header className={styles.hero}>
         <h1>Use AI without giving away personal details</h1>
-        <p>Paste anything or drop a file. Names, numbers and addresses are hidden before {aiName === "The AI" ? "the AI" : "any AI"} sees them, and put back in the answer.</p>
+        <p>Paste or drop anything. Personal details are hidden before the AI sees them.</p>
       </header>
 
       {/* ---- the one box ------------------------------------------------------------------ */}
@@ -387,59 +376,39 @@ export function Protect({ aiName, onHeld, onOpenCheck }: { aiName: string; onHel
                 Clear
               </button>
             )}
-            {(ready || doc) && (
-              <button type="button" className={styles.linkBtn} onClick={() => fileRef.current?.click()}>
-                Upload a file
-              </button>
+            {!running && examples.length > 0 && (
+              <select
+                className={styles.examples}
+                value=""
+                onChange={(ev) => {
+                  if (ev.target.value === "sheet") return void exampleSheet();
+                  const x = examples.find((e) => e.id === ev.target.value);
+                  if (x) pick(x);
+                }}
+                aria-label="Try an example"
+              >
+                <option value="">{exampleId || docFile ? "Another example" : "Try an example"}</option>
+                {examples.map((e) => (
+                  <option key={e.id} value={e.id}>
+                    {e.title}
+                  </option>
+                ))}
+                <option value="sheet">Spreadsheet of 40 customer reviews</option>
+              </select>
             )}
           </span>
           <input ref={fileRef} type="file" accept=".pdf,.docx,.xlsx,.csv,.txt,.md" hidden onChange={(e) => void onFile(e.target.files?.[0])} />
         </div>
       </section>
 
-      {showExamples && examples.length > 0 && (
-        <div className={styles.chips} aria-label="Examples">
-          <span>Try</span>
-          {featured.map((e) => (
-            <button key={e.id} type="button" className={styles.chip} aria-pressed={exampleId === e.id} onClick={() => pick(e)}>
-              {SHORT[e.id] ?? e.title}
-            </button>
-          ))}
-          <button type="button" className={styles.chip} aria-pressed={docFile?.name === "40_customer_reviews.csv"} onClick={() => void exampleSheet()}>
-            Spreadsheet of 40 reviews
-          </button>
-          {others.length > 0 && (
-            <select
-              className={styles.more}
-              value=""
-              onChange={(ev) => {
-                const x = examples.find((s) => s.id === ev.target.value);
-                if (x) pick(x);
-              }}
-              aria-label="More examples"
-            >
-              <option value="">More examples</option>
-              {others.map((e) => (
-                <option key={e.id} value={e.id}>
-                  {e.title}
-                </option>
-              ))}
-            </select>
-          )}
-        </div>
-      )}
-
       {/* ---- what should the AI do ----------------------------------------------------------- */}
       {ready && (
         <section className={styles.actions} aria-label="What should the AI do?">
-          <h2>What should the AI do?</h2>
-          <div className={styles.cards}>
+          <span className={styles.actionsLabel}>Ask the AI to</span>
+          <div className={styles.filters}>
             {docFile && isSheet(docFile.name) && (
-              <button type="button" className={`${styles.card} ${styles.suggested}`} onClick={() => (clearResult(), setRows(true))} disabled={Boolean(running)}>
-                <span className={styles.badge}>Suggested</span>
-                <Icon name="list" size={20} />
-                <strong>Read every row</strong>
-                <span>Mood of each review, in one view</span>
+              <button type="button" className={`${styles.filter} ${styles.suggested}`} onClick={() => (clearResult(), setRows(true))} disabled={Boolean(running)} aria-pressed={rows}>
+                <Icon name="list" size={16} /> Read every row
               </button>
             )}
             {ACTIONS.filter((a) => !(docFile && isSheet(docFile.name)) || a.id === "summarise" || a.id === "ask").map((a) => {
@@ -448,15 +417,13 @@ export function Protect({ aiName, onHeld, onOpenCheck }: { aiName: string; onHel
                 <button
                   key={a.id}
                   type="button"
-                  className={`${styles.card} ${isSuggested ? styles.suggested : ""} ${running === a.id ? styles.working : ""}`}
+                  className={`${styles.filter} ${isSuggested ? styles.suggested : ""}`}
                   onClick={() => void run(a.id)}
-                  disabled={Boolean(running)}
+                  disabled={Boolean(running) && running !== a.id}
                   aria-pressed={res?.task === a.id || running === a.id || (a.id === "ask" && asking)}
+                  title={a.hint}
                 >
-                  {isSuggested && <span className={styles.badge}>Suggested</span>}
-                  <Icon name={a.icon} size={20} />
-                  <strong>{a.label}</strong>
-                  <span>{a.hint}</span>
+                  {running === a.id ? <span className={`${flow.spinner} ${styles.spin}`} aria-hidden="true" /> : <Icon name={a.icon} size={16} />} {a.label}
                 </button>
               );
             })}
@@ -475,9 +442,6 @@ export function Protect({ aiName, onHeld, onOpenCheck }: { aiName: string; onHel
               </button>
             </form>
           )}
-          <p className={styles.promise}>
-            <Icon name="lock" size={13} /> Only the placeholders are sent. The real details stay here.
-          </p>
         </section>
       )}
 

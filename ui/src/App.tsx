@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, startSession, v2 } from "./api";
 import styles from "./App.module.css";
-import { Icon } from "./components/Icon";
+import { Icon, type IconName } from "./components/Icon";
 import { About } from "./pages/About";
 import { Check } from "./pages/Check";
 import { Extension } from "./pages/Extension";
@@ -13,11 +13,16 @@ import type { DemoInfo } from "./types";
 export type Tab = "protect" | "check" | "words" | "results" | "how" | "extension";
 
 /** Four places to go, in the order people use them. How it works and the extension sit on the right. */
-const TABS: { id: Tab; label: string }[] = [
-  { id: "protect", label: "Protect" },
-  { id: "check", label: "To check" },
-  { id: "words", label: "Your words" },
-  { id: "results", label: "Results" },
+const TABS: { id: Tab; label: string; icon: IconName }[] = [
+  { id: "protect", label: "Protect", icon: "shieldCheck" },
+  { id: "check", label: "To check", icon: "inbox" },
+  { id: "words", label: "Your words", icon: "tag" },
+  { id: "results", label: "Results", icon: "chart" },
+];
+/** Behind the divider in the dock: learn more. */
+const MORE: { id: Tab; label: string; icon: IconName }[] = [
+  { id: "how", label: "How it works", icon: "book" },
+  { id: "extension", label: "Extension", icon: "globe" },
 ];
 
 /** Old links keep working. */
@@ -111,37 +116,31 @@ export default function App() {
 
   return (
     <div className={styles.shell}>
-      <header className={styles.top}>
-        <div className={styles.topInner}>
-          <a className={styles.brand} {...link("protect")} aria-current={undefined} aria-label="Privacy Gateway, home">
-            <img src="/logo.png" alt="genai protos" className={styles.logo} />
-            <span className={styles.product}>Privacy Gateway</span>
-          </a>
+      <a className={styles.brand} {...link("protect")} aria-current={undefined} aria-label="Privacy Gateway, home">
+        <img src="/logo.png" alt="genai protos" className={styles.logo} />
+        <span className={styles.product}>Privacy Gateway</span>
+      </a>
 
-          <nav className={styles.nav} aria-label="Sections">
-            {TABS.map((t) => (
-              <a key={t.id} className={styles.navItem} {...link(t.id)}>
-                {t.label}
+      {/* a floating dock instead of a header or a sidebar */}
+      <nav className={styles.dock} aria-label="Sections">
+        {[...TABS, ...MORE].map((t, i) => (
+          <span key={t.id} className={styles.dockSlot}>
+            {i === TABS.length && <span className={styles.divider} aria-hidden="true" />}
+            <a className={styles.dockItem} {...link(t.id)}>
+              <span className={styles.dockIcon}>
+                <Icon name={t.icon} size={20} />
                 {t.id === "check" && held > 0 && (
                   <span className={styles.count} aria-label={`${held} waiting`}>
                     {held}
                   </span>
                 )}
-              </a>
-            ))}
-          </nav>
-
-          <div className={styles.right}>
-            <a className={styles.quiet} {...link("how")}>
-              How it works
+              </span>
+              <span className={styles.dockLabel}>{t.label}</span>
             </a>
-            <a className={styles.ext} {...link("extension")}>
-              <Icon name="globe" size={15} /> Get the extension
-            </a>
-            <span className={`${styles.dot} ${allOk ? styles.dotOk : styles.dotWarn}`} title={statusDetail} aria-label={`Status: ${statusDetail}`} role="img" />
-          </div>
-        </div>
-      </header>
+          </span>
+        ))}
+        <span className={`${styles.dot} ${allOk ? styles.dotOk : styles.dotWarn}`} title={`${statusDetail} · synthetic data only`} aria-label={`Status: ${statusDetail}`} role="img" />
+      </nav>
 
       <div className={styles.workspace}>
         {offline && (
@@ -162,9 +161,6 @@ export default function App() {
           {ready && tab === "how" && <About onTry={() => go("protect")} />}
           {ready && tab === "extension" && <Extension />}
         </main>
-        <footer className={styles.footer}>
-          <Icon name="lock" size={13} /> Runs inside your network · only placeholders ever reach an AI · demo with synthetic data only
-        </footer>
       </div>
     </div>
   );

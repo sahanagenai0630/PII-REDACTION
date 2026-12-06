@@ -143,7 +143,7 @@ export function Check({ onChanged, onTry }: { onChanged: () => void; onTry: () =
           <Empty
             icon="check"
             title="Nothing is waiting"
-            text="All clear. When something is unclear, it waits here and nothing is sent until you look."
+            text="All clear for now."
             action={
               <button type="button" className={`${ui.btn} ${ui.secondary}`} onClick={() => void tryExample()} disabled={Boolean(busy)}>
                 {busy === "example" ? <span className={`${flow.spinner} ${styles.darkSpin}`} /> : <Icon name="play" size={15} />}

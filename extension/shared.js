@@ -75,11 +75,31 @@ export async function status() {
   }
 }
 
-/** Hide personal details. Nothing goes to any AI: only the gateway sees the text. */
-export async function mask(text) {
-  const r = await call("/v2/analyse", { text, task: "redact_only" });
+/** Hide personal details. Nothing goes to any AI: only the gateway sees the text.
+ *  `chat` names one conversation (a tab on one site): every message in it shares one numbering, so
+ *  [NAME_1] is the same person in the first message and the tenth, and the answer goes back in one go. */
+export async function mask(text, chat) {
+  const convos = chat ? (await chrome.storage.session.get("convos")).convos || {} : {};
+  const r = await call("/v2/analyse", { text, task: "redact_only", ...(chat ? { conversation: convos[chat] || "new" } : {}) });
+  if (chat) await chrome.storage.session.set({ convos: { ...convos, [chat]: r.request_id } });
   await remember(r.request_id);
   return { requestId: r.request_id, masked: r.masked_text, count: r.placeholders ?? 0, warn: (r.leftovers || []).length > 0 };
+}
+
+/** The conversation a chat page belongs to: one per tab and site. */
+export function chatKey(tabId, url) {
+  try {
+    return `${tabId}|${new URL(url).origin}`;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Forget a closed tab's conversations. */
+export async function forgetTab(tabId) {
+  const { convos = {} } = await chrome.storage.session.get("convos");
+  const keep = Object.fromEntries(Object.entries(convos).filter(([k]) => !k.startsWith(`${tabId}|`)));
+  await chrome.storage.session.set({ convos: keep });
 }
 
 /** Hide personal details in a file (PDF, Word, Excel, CSV, text). Read in memory by the gateway, never stored. */

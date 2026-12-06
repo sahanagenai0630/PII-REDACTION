@@ -37,6 +37,10 @@ to GenAI Protos or anyone else. Synthetic data only while this is a prototype.
 | `content.js` | Protect on Send (Enter or the site's send button), the Protect button and result panels on AI chat sites, in a closed shadow root so the page cannot style or read them |
 | `popup.*`, `options.*` | The toolbar popup and the settings page |
 
+Every message in one tab on one site shares one numbering (a conversation kept by the gateway for 24 hours),
+so [NAME_1] means the same person in the first message and the tenth, and one answer goes back in one go.
+Closing the tab ends the conversation.
+
 Putting details back uses the request ids of the texts protected in this browser session (kept in session
 storage, cleared when the browser closes), newest first. On a local demo gateway with no key set, the
 extension signs in with the demo key the gateway gives to localhost only; anywhere else it needs an access key

@@ -210,3 +210,26 @@ def test_follow_up_route(client: TestClient) -> None:
     assert missing.status_code == 404 and "Hi" not in missing.text
     empty = client.post(f"/v2/followup/{first['request_id']}", json={"question": ""}, headers=VIEWER)
     assert empty.status_code == 422
+
+
+def test_conversation_route_keeps_numbering(client: TestClient) -> None:
+    one = client.post(
+        "/v2/analyse",
+        json={"text": "Write to rebecca.stone@example.com.", "task": "redact_only", "conversation": "new"},
+        headers=OFFICER,
+    ).json()
+    two = client.post(
+        "/v2/analyse",
+        json={
+            "text": "And tom.reed@example.com, then rebecca.stone@example.com.",
+            "task": "redact_only",
+            "conversation": one["request_id"],
+        },
+        headers=OFFICER,
+    ).json()
+    assert two["request_id"] == one["request_id"]
+    assert two["masked_text"] == "And [EMAIL_2], then [EMAIL_1]."
+    long_id = client.post(
+        "/v2/analyse", json={"text": "Hi", "task": "redact_only", "conversation": "x" * 65}, headers=OFFICER
+    )
+    assert long_id.status_code == 422

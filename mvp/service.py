@@ -254,6 +254,8 @@ class MvpService:
         self._docs: _Expiring = _Expiring(PENDING_TTL)  # request_id -> DocSession
         self._chats: _Expiring = _Expiring(PENDING_TTL)  # request_id -> Chat (text requests that were answered)
         self._turns: _Expiring = _Expiring(PENDING_TTL)  # request_id -> earlier (question, answer), masked
+        self._convos: _Expiring = _Expiring(PENDING_TTL)  # conversation id -> Scope (one chat, one numbering)
+        self._convo_lock = threading.Lock()
 
     # ------------------------------------------------------------------ public
     def analyse(
@@ -269,7 +271,10 @@ class MvpService:
         provider: str | None = None,
         force_send: bool = False,
         edits: ReviewEdits | None = None,
+        conversation: str | None = None,
     ) -> dict[str, Any]:
+        """`conversation` (masking only): "new" starts a chat, an earlier request_id continues it, so a
+        person keeps one placeholder across every message and the answer can be put back in one go."""
         t0 = time.perf_counter()
         timings: dict[str, float] = {}
         report = TrustReport(verdict="not_sent", headline="")
@@ -313,10 +318,19 @@ class MvpService:
         report.add("layers", "What looked for personal details", "pass", layers_text(det.layer_counts))
 
         # 3. mask, one numbering for content and question
-        scope = Scope()
-        red = redact(text, det.spans, scope)
-        qred = redact(question, qdet.spans, scope) if question and qdet else None
-        request_id = self.vault.put(dict(scope.mapping))
+        if conversation and task is MvpTask.REDACT_ONLY:
+            with self._convo_lock:
+                known = self._convos.get(conversation)
+                scope = known if known is not None else Scope()
+                red = redact(text, det.spans, scope)
+                qred = redact(question, qdet.spans, scope) if question and qdet else None
+                request_id = self.vault.put(dict(scope.mapping), conversation if known is not None else None)
+                self._convos[request_id] = scope  # also refreshes the 24-hour clock
+        else:
+            scope = Scope()
+            red = redact(text, det.spans, scope)
+            qred = redact(question, qdet.spans, scope) if question and qdet else None
+            request_id = self.vault.put(dict(scope.mapping))
         spans_out = [
             {
                 **RedactedSpan(**s.model_dump(), placeholder=tok).model_dump(mode="json"),

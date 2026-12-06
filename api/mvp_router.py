@@ -63,6 +63,7 @@ class AnalyseRequest(BaseModel):
     question: str | None = Field(default=None, max_length=1000, repr=False)
     system: Literal["C", "D"] = "C"
     fast: bool = False  # sentiment by the word-list method instead of the AI
+    conversation: str | None = Field(default=None, max_length=64)  # "new" or an earlier request_id
 
 
 class HideEdit(BaseModel):
@@ -188,6 +189,7 @@ def build_mvp_router(
             question=req.question,
             system=req.system,
             provider=provider,
+            conversation=req.conversation,
         )
 
     @router.get("/held")

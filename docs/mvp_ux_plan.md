@@ -147,3 +147,21 @@ Later the same day:
   same in-page script there and hides what is already typed. Sites that name no send button are handled
   too: an icon-only or submit button next to the message box counts as Send, and Enter is pressed again
   rather than guessing a button.
+
+Third pass (6 December 2026, evening), after Sahana asked for a cleaner page and a different way to move
+around:
+
+| Before | After |
+|---|---|
+| Top bar with every section | No header bar and no sidebar: the logo floats at the top left, and a glass dock floats at the bottom centre (icon above label, the current place in blue, a count on To check, a status dot). It works like the dock on a phone and leaves the whole page to the content |
+| Example chips and "More examples" under the box | One "Try an example" list inside the box, next to Copy safe text and Clear; it holds every example and the spreadsheet |
+| Action cards with hints, plus a promise line | One row of filter-style chips after "Ask the AI to"; the suggested one has a soft tint |
+| To check: the same sentence twice | The empty state just says "All clear for now." |
+
+**One numbering per chat in the extension.** Before, every message in a chat was masked on its own, so
+[NAME_1] could be Priya in the first message and Arjun in the second, and putting an answer back could
+pick the wrong person. Now the extension keeps one conversation per tab and site: the first message
+starts it (`conversation: "new"` on `/v2/analyse`), later messages continue it, and the gateway reuses
+the same numbering and the same vault entry for 24 hours. A closed tab forgets its conversation. Checked
+in Edge across three messages: Priya stayed [NAME_1], Arjun became [NAME_2] and stayed [NAME_2], and one
+answer using all four placeholders came back with all four real details.

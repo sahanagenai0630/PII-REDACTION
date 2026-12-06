@@ -2,36 +2,22 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: var(--page);
+  background:
+    radial-gradient(1200px 500px at 50% -180px, rgb(31 91 240 / 9%), transparent 70%),
+    var(--page);
 }
 
-/* ---- top bar ------------------------------------------------------------------------ */
-
-.top {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  background: rgb(255 255 255 / 88%);
-  backdrop-filter: saturate(1.4) blur(12px);
-  border-bottom: 1px solid var(--slate-200);
-}
-
-.topInner {
-  max-width: 1120px;
-  margin: 0 auto;
-  height: 64px;
-  padding: 0 24px;
-  display: flex;
-  align-items: center;
-  gap: 28px;
-}
+/* ---- the logo floats on its own ---------------------------------------------------- */
 
 .brand {
+  position: absolute;
+  top: 22px;
+  left: 28px;
+  z-index: 5;
   display: flex;
   align-items: center;
   gap: 10px;
   text-decoration: none;
-  flex: none;
 }
 
 .logo {
@@ -41,110 +27,112 @@
 
 .product {
   padding-left: 10px;
-  border-left: 1px solid var(--slate-200);
+  border-left: 1px solid var(--slate-300);
   color: var(--navy);
   font-weight: 600;
-  font-size: 14.5px;
-  letter-spacing: -0.01em;
+  font-size: 14px;
 }
 
-.nav {
+/* ---- the dock -------------------------------------------------------------------------- */
+
+.dock {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  z-index: 30;
+  transform: translateX(-50%);
   display: flex;
   align-items: center;
-  gap: 4px;
-  height: 100%;
+  gap: 2px;
+  padding: 6px 8px;
+  border-radius: 22px;
+  background: rgb(255 255 255 / 78%);
+  backdrop-filter: saturate(1.6) blur(18px);
+  border: 1px solid rgb(255 255 255 / 70%);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 80%) inset,
+    0 0 0 1px rgb(11 27 41 / 6%),
+    0 18px 40px -12px rgb(11 27 41 / 28%);
+  animation: dockIn var(--t-slow) var(--ease-out) both;
 }
 
-.navItem {
-  position: relative;
-  display: inline-flex;
+.dockSlot {
+  display: flex;
   align-items: center;
-  gap: 7px;
-  height: 100%;
-  padding: 0 12px;
-  color: var(--slate-600);
-  font-size: 14.5px;
-  font-weight: 600;
+}
+
+.divider {
+  width: 1px;
+  height: 34px;
+  margin: 0 6px;
+  background: var(--slate-200);
+}
+
+.dockItem {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  min-width: 74px;
+  padding: 7px 10px 6px;
+  border-radius: 16px;
+  color: var(--slate-500);
   text-decoration: none;
-  transition: color var(--t-fast) var(--ease-out);
+  transition:
+    background var(--t-fast) var(--ease-out),
+    color var(--t-fast) var(--ease-out),
+    transform var(--t-fast) var(--ease-out);
 }
 
-.navItem:hover {
+.dockItem:hover {
   color: var(--navy);
+  transform: translateY(-2px);
 }
 
-.navItem[aria-current="page"] {
-  color: var(--blue);
+.dockItem:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
 }
 
-.navItem[aria-current="page"]::after {
-  content: "";
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: -1px;
-  height: 3px;
-  border-radius: 3px 3px 0 0;
+.dockItem[aria-current="page"] {
   background: var(--blue);
-  animation: fade var(--t-med) var(--ease-out);
+  color: #fff;
+  box-shadow: 0 6px 16px -6px rgb(31 91 240 / 60%);
+}
+
+.dockIcon {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.dockLabel {
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .count {
-  min-width: 20px;
-  height: 20px;
-  padding: 0 6px;
+  position: absolute;
+  top: -6px;
+  right: -12px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
   border-radius: 999px;
   background: #f59e0b;
+  border: 2px solid #fff;
   color: #1c1300;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
   display: grid;
   place-items: center;
   animation: pop var(--t-med) var(--ease-out);
 }
 
-.right {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.quiet {
-  color: var(--slate-600);
-  font-size: 13.5px;
-  font-weight: 500;
-  text-decoration: none;
-}
-
-.quiet:hover,
-.quiet[aria-current="page"] {
-  color: var(--blue);
-}
-
-.ext {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 34px;
-  padding: 0 14px;
-  border-radius: var(--radius-pill);
-  background: var(--blue-50);
-  color: var(--blue);
-  font-size: 13.5px;
-  font-weight: 600;
-  text-decoration: none;
-  transition: background var(--t-fast) var(--ease-out);
-}
-
-.ext:hover,
-.ext[aria-current="page"] {
-  background: var(--muted-fill);
-}
-
 .dot {
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
+  margin: 0 8px 0 10px;
   border-radius: 50%;
   flex: none;
 }
@@ -191,18 +179,8 @@
   width: 100%;
   max-width: 1120px;
   margin: 0 auto;
-  padding: 32px 24px 48px;
+  padding: 76px 24px 130px; /* room for the logo above and the dock below */
   animation: rise var(--t-med) var(--ease-out) both;
-}
-
-.footer {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 18px 16px 26px;
-  color: var(--slate-400);
-  font-size: 12.5px;
 }
 
 .loading {
@@ -236,24 +214,25 @@
   }
 }
 
-@media (max-width: 900px) {
-  .topInner {
-    height: auto;
-    flex-wrap: wrap;
-    gap: 6px 16px;
-    padding: 10px 16px 0;
+@keyframes dockIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 24px);
   }
-  .nav {
-    order: 3;
-    width: 100%;
-    height: 44px;
-    overflow-x: auto;
+}
+
+@media (max-width: 760px) {
+  .dockItem {
+    min-width: 52px;
+    padding: 7px 6px 6px;
   }
-  .quiet,
+  .dockLabel {
+    font-size: 10px;
+  }
   .product {
     display: none;
   }
   .main {
-    padding: 20px 16px 40px;
+    padding: 64px 14px 120px;
   }
 }

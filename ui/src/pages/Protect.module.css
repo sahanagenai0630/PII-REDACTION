@@ -807,3 +807,113 @@ p.theirs {
   border-color: var(--err-line);
   color: var(--err);
 }
+
+/* ---- clean-up pass: examples in one dropdown, actions as filter boxes ----------------- */
+
+.examples {
+  height: 32px;
+  padding: 0 28px 0 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--slate-200);
+  background: var(--slate-50) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.4'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;
+  appearance: none;
+  color: var(--slate-600);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.examples:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+.actionsLabel {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--slate-500);
+}
+
+.actions {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 14px;
+  margin-top: 2px;
+}
+
+.actions .ask {
+  grid-column: 1 / -1;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filter {
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 15px;
+  border-radius: 12px;
+  border: 1px solid var(--slate-200);
+  background: var(--card);
+  box-shadow: var(--shadow-sm);
+  color: var(--navy);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-color var(--t-fast) var(--ease-out),
+    background var(--t-fast) var(--ease-out),
+    transform var(--t-fast) var(--ease-out);
+}
+
+.filter svg {
+  color: var(--blue);
+}
+
+.filter:hover:not(:disabled) {
+  border-color: var(--blue);
+  transform: translateY(-1px);
+}
+
+.filter:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.filter:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.filter.suggested {
+  border-color: var(--border);
+  background: var(--blue-50);
+}
+
+.filter[aria-pressed="true"] {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: #fff;
+  opacity: 1;
+}
+
+.filter[aria-pressed="true"] svg {
+  color: #fff;
+}
+
+@media (max-width: 720px) {
+  .actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.filter[aria-pressed="true"] .spin {
+  border-color: rgb(255 255 255 / 30%);
+  border-top-color: #fff;
+}

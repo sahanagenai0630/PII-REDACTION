@@ -63,7 +63,7 @@ and the frozen pass marks are unchanged.
 | Spreadsheets of reviews | Drop a CSV or Excel file on Protect and choose "Read every row": mood, urgent rows and topics in one view, results as CSV |
 | Evals | `python -m eval.mvp_eval fast`, shown on the **Results** page (tab "Any content") |
 | Follow-up questions | Keep asking about the same text or document, with the same placeholders and the earlier turns (placeholders only) |
-| Browser extension | `extension/` for Chrome and Edge: details hidden the moment you press Send in ChatGPT, Gemini, Copilot and Claude, or any chat site after one tap on "Protect this site", files and whole pages from the popup, right-click menus on any page; downloadable from the app |
+| Browser extension | `extension/` for Chrome and Edge: details hidden the moment you press Send in ChatGPT, Gemini, Copilot and Claude, or any chat site after one tap on "Protect this site", files and whole pages from the popup, right-click menus on any page; one numbering per chat, so [NAME_1] is the same person in every message and one answer goes back in one go; downloadable from the app |
 
 **Measured (synthetic texts written by us; read as an upper bound):**
 
@@ -278,18 +278,20 @@ and Hinglish are always reported as separate rows.
 
 ## The product
 
-The gateway serves a React UI on <http://localhost:8000>: a top bar with four places (Protect, To check,
-Your words, Results) plus How it works and the browser extension. Design notes: [docs/mvp_ux_plan.md](docs/mvp_ux_plan.md).
+The gateway serves a React UI on <http://localhost:8000>. There is no header bar or sidebar: the logo sits
+quietly at the top left, and a floating dock at the bottom centre holds Protect, To check (with a count),
+Your words and Results, then How it works and Extension, and a status dot. Design notes: [docs/mvp_ux_plan.md](docs/mvp_ux_plan.md).
 
 - **Protect.** One box: paste text or drop a file (PDF, Word, Excel, CSV, text). The personal details light
   up by themselves, with a line such as "6 personal details hidden: 2 names · 1 card · 1 phone". Then one tap
-  on what the AI should do (draft a reply, summarise, how do they feel, what do they want, ask a question);
-  the likely choice is marked "Suggested". A three-stop tracker follows the work, and the answer comes back
+  on a filter-style chip under "Ask the AI to" (draft a reply, summarise, how do they feel, what do they
+  want, ask a question); the likely choice is marked. A three-stop tracker follows the work, and the answer comes back
   with the real details in place and a Copy button. Under it, ask follow-up questions like a chat ("make it
   shorter", "who is Tyler?"): each question is hidden with the same placeholders, the AI sees the earlier turns
   with placeholders only (`POST /v2/followup/{request_id}`), and every answer comes back with the real details.
   "How it was protected" opens what the AI saw, the checks and the list of hidden details. The page starts
-  empty; examples wait under the box. A spreadsheet of reviews adds "Read every row". Examples sit under the box.
+  empty; every example, including a 40-review spreadsheet, is in the "Try an example" list inside the box.
+  A spreadsheet adds "Read every row".
 - **To check.** Anything unclear waits here with its reason in one line. Coloured words will be hidden:
   select a missed word to hide it too, click a coloured one to show it. Then **Looks good, send it** or
   **Don't send**. A final check still runs.

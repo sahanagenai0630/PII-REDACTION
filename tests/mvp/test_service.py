@@ -223,3 +223,33 @@ def test_follow_up_unknown_or_unanswered(service: MvpService) -> None:
     masked_only = service.analyse(COMPLAINT, MvpTask.REDACT_ONLY, OFFICER)
     with pytest.raises(KeyError):  # nothing was asked yet, so nothing to follow up
         service.follow_up(masked_only["request_id"], "Hello?", OFFICER)
+
+
+def test_conversation_keeps_one_numbering(service: MvpService) -> None:
+    first = service.analyse(
+        "Please write to rebecca.stone@example.com today.", MvpTask.REDACT_ONLY, OFFICER, conversation="new"
+    )
+    cid = first["request_id"]
+    assert "[EMAIL_1]" in first["masked_text"]
+    second = service.analyse(
+        "Copy tom.reed@example.com and rebecca.stone@example.com as well.",
+        MvpTask.REDACT_ONLY,
+        OFFICER,
+        conversation=cid,
+    )
+    assert second["request_id"] == cid  # same chat, same vault entry
+    assert "[EMAIL_2]" in second["masked_text"] and "[EMAIL_1]" in second["masked_text"]
+    assert "tom.reed" not in second["masked_text"] and "rebecca" not in second["masked_text"]
+    mapping = service.vault.get(cid)
+    assert mapping == {"[EMAIL_1]": "rebecca.stone@example.com", "[EMAIL_2]": "tom.reed@example.com"}
+
+
+def test_conversation_unknown_or_absent_starts_fresh(service: MvpService) -> None:
+    lone = service.analyse("Mail tom.reed@example.com.", MvpTask.REDACT_ONLY, OFFICER)
+    again = service.analyse(
+        "Mail rebecca.stone@example.com.", MvpTask.REDACT_ONLY, OFFICER, conversation=lone["request_id"]
+    )
+    assert again["request_id"] != lone["request_id"]  # only chats started as conversations continue
+    assert "[EMAIL_1]" in again["masked_text"]
+    gone = service.analyse("Mail rebecca.stone@example.com.", MvpTask.REDACT_ONLY, OFFICER, conversation="expired-id")
+    assert gone["request_id"] != "expired-id" and "[EMAIL_1]" in gone["masked_text"]

@@ -1,5 +1,5 @@
 // Right-click menus, and the work behind the in-page Protect button. Text goes only to the company's gateway.
-import { mask, maskAny, pageText, restore } from "./shared.js";
+import { chatKey, forgetTab, mask, maskAny, pageText, restore } from "./shared.js";
 
 chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.removeAll(() => {
@@ -43,7 +43,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   }
   try {
     if (info.menuItemId === "pg-mask") {
-      const r = await mask(text);
+      const r = await mask(text, chatKey(tab.id, tab.url));
       await show(tab.id, { kind: "masked", text: r.masked, count: r.count, warn: r.warn });
     } else if (info.menuItemId === "pg-restore") {
       const r = await restore(text);
@@ -55,9 +55,9 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
 });
 
 // The in-page Protect button asks here, so the page never talks to the gateway itself.
-chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
+chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   if (msg?.type === "pg-mask") {
-    mask(msg.text)
+    mask(msg.text, sender.tab ? chatKey(sender.tab.id, sender.url || sender.tab.url) : undefined)
       .then((r) => reply({ ok: true, ...r }))
       .catch((e) => reply({ ok: false, error: e.message }));
     return true;
@@ -69,4 +69,9 @@ chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
     return true;
   }
   return false;
+});
+
+// A closed tab ends its conversation.
+chrome.tabs.onRemoved.addListener((tabId) => {
+  forgetTab(tabId).catch(() => undefined);
 });
