@@ -91,6 +91,7 @@ export function Protect({ aiName, onHeld, onOpenCheck }: { aiName: string; onHel
   const [error, setError] = useState("");
   const [copied, setCopied] = useState("");
   const [over, setOver] = useState(false);
+  const [folded, setFolded] = useState(false); // after an answer, the text folds into one line so the answer sits higher
   const scanNo = useRef(0);
   const areaRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -126,6 +127,7 @@ export function Protect({ aiName, onHeld, onOpenCheck }: { aiName: string; onHel
   }, [text, doc]);
 
   function clearResult() {
+    setFolded(false);
     setRes(null);
     setRows(false);
     setError("");
@@ -194,6 +196,7 @@ export function Protect({ aiName, onHeld, onOpenCheck }: { aiName: string; onHel
       const q = task === "ask" ? question : undefined;
       const out = doc ? await v2.askDoc(doc.request_id, task, q) : await v2.analyse(text, task, q, "C");
       setRes(out);
+      setFolded(!doc);
       if (out.status === "held") onHeld();
     } catch (e) {
       setError(e instanceof GatewayError ? e.message : String(e));
@@ -227,6 +230,7 @@ export function Protect({ aiName, onHeld, onOpenCheck }: { aiName: string; onHel
   const hiddenCount = hiddenTypes.length;
   const ready = doc ? true : Boolean(scan) && !scanning && text.trim().length > 0;
   const mayHold = !doc && (scan?.hold_reasons?.length ?? 0) > 0;
+  const slim = folded && !doc && Boolean(scan) && Boolean(text.trim());
 
   const spans = useMemo(() => (res?.spans ?? []) as RedactedSpan[], [res]);
   const types = useMemo(() => {
@@ -303,6 +307,30 @@ export function Protect({ aiName, onHeld, onOpenCheck }: { aiName: string; onHel
               <Icon name="x" size={16} />
             </button>
           </div>
+        ) : slim ? (
+          <div className={styles.slim}>
+            <span className={styles.slimText}>{text.replace(/\s+/g, " ").trim()}</span>
+            <span className={`${styles.status} ${styles.ok}`}>
+              <Icon name="shieldCheck" size={16} />
+              <strong>{hiddenCount === 0 ? "Nothing personal found" : `${hiddenCount} ${hiddenCount === 1 ? "detail" : "details"} hidden`}</strong>
+            </span>
+            <span className={styles.slimLinks}>
+              <button type="button" className={styles.linkBtn} onClick={() => setFolded(false)}>
+                Show text
+              </button>
+              <button
+                type="button"
+                className={styles.linkBtn}
+                onClick={() => {
+                  setFolded(false);
+                  setEditing(true);
+                  window.setTimeout(() => areaRef.current?.focus(), 0);
+                }}
+              >
+                Edit
+              </button>
+            </span>
+          </div>
         ) : editing || !scan ? (
           <textarea
             ref={areaRef}
@@ -336,7 +364,7 @@ export function Protect({ aiName, onHeld, onOpenCheck }: { aiName: string; onHel
 
         {doc && pages && <DocPages doc={doc} types={types} />}
 
-        <div className={styles.bar}>
+        <div className={styles.bar} hidden={slim}>
           {reading || scanning ? (
             <span className={styles.status}>
               <span className={`${flow.spinner} ${styles.spin}`} aria-hidden="true" /> Looking for personal details…

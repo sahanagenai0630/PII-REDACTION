@@ -236,3 +236,42 @@
     padding: 64px 14px 120px;
   }
 }
+
+/* phones: the dock spans the screen width with equal slots, so every section and the status dot fit */
+@media (max-width: 520px) {
+  .dock {
+    left: 8px;
+    right: 8px;
+    bottom: 10px;
+    transform: none;
+    gap: 0;
+    padding: 5px;
+    animation-name: dockInPhone;
+  }
+  .dockSlot {
+    flex: 1;
+    min-width: 0;
+  }
+  .dockItem {
+    flex: 1;
+    min-width: 0;
+    padding: 6px 2px 5px;
+    border-radius: 14px;
+  }
+  .dockLabel {
+    font-size: 9.5px;
+  }
+  .divider {
+    display: none;
+  }
+  .dot {
+    margin: 0 6px 0 4px;
+  }
+}
+
+@keyframes dockInPhone {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
