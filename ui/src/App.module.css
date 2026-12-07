@@ -89,9 +89,9 @@
 }
 
 .grip span {
-  width: 6px;
+  width: 4px;
   height: 18px;
-  background: radial-gradient(circle, currentColor 1.3px, transparent 1.6px) 0 0 / 3px 6px;
+  background: radial-gradient(circle, currentColor 1.5px, transparent 1.8px) 0 0 / 4px 6px;
 }
 
 .dockSlot {
