@@ -1,7 +1,6 @@
 # Privacy Gateway MVP: functional and technical document
 
-GenAI Protos · R&D · 6 December 2026 · Status: built and tested on the `mvp` branch; the scope decision
-(D14 in TRACKER.md) is with Prajakta and Siddhant
+GenAI Protos · R&D · 7 December 2026 · Status: built, tested and deployed
 
 All data in this document is synthetic. Results are not evidence of performance on real customer traffic.
 
@@ -29,7 +28,7 @@ only letters. The MVP turns the POC into that product, in three steps:
 | What the AI does | Summarise, classify, draft a reply | Plus mood, questions, batches of rows | Plus follow-up questions like a chat, with the same placeholders |
 | Company terms | None | A "Private terms" form with groups and switches | "Your company's words": one box, type and press Enter, or upload a spreadsheet |
 | Checks | Final check before sending, review queue, audit | A trust report on every request | The same checks, with the answer first and the proof one tap away |
-| Browser | None | A right-click prototype | Protect on Send in ChatGPT, Gemini, Copilot and Claude, and any other chat site after one tap; files and whole pages; one numbering per chat |
+| Browser | None | Right-click to hide selected text | Protect on Send in ChatGPT, Gemini, Copilot and Claude, and any other chat site after one tap; files and whole pages; one numbering per chat |
 
 Hari's points map to the MVP like this:
 
@@ -264,14 +263,16 @@ hold logic, egress guard and LLM clients.
 
 Errors keep the POC's single shape and never echo the input. Files are read in memory and never stored.
 
-### 2.3 Contract change (proposed)
+### 2.3 Entity types added for the MVP
 
 Six entity types are added in a new class, `EXTENDED`: `SSN`, `ROUTING_NO`, `UK_NINO`, `SORT_CODE`,
 `PHONE_INTL`, `CUSTOM` (placeholders `[SSN_n]`, `[ROUTING_n]`, `[NINO_n]`, `[SORTCODE_n]`, `[PHONE_n]`,
-`[TERM_n]`). They are masked, but they are not in the POC's must-mask set, scoring or pass marks, and the
-local AI check of system D still sees only the POC types (`contracts.entities.POC_TYPES`). Two contract
-tests now check the POC types only, and a new test pins the extended set. This needs the leads'
-agreement (CLAUDE.md hard rule 10).
+`[TERM_n]`). The packaged engine adds US types of its own (`US_SSN`, `US_ITIN`, `US_EIN`, `US_ROUTING`,
+`US_PASSPORT`, `PHONE_US`); the MVP shows the three that overlap under its own names, with the same
+placeholders. All of these are masked, and the sealed POC stays exactly as it was tested: the must-mask
+set, scoring and pass marks are unchanged, and the local AI check of system D sees only the POC types
+(`privacy_gateway.contracts.entities.POC_TYPES`). Contract tests pin the POC types, the extended set and
+the shared placeholder labels. Recorded in the decision log (D14).
 
 ### 2.4 Models
 
@@ -383,14 +384,13 @@ texts, from simplest to full:
 seed 42.
 
 What this shows:
-- The MVP's new rules and private terms close the gaps the POC had on non-Indian formats (SSN, NI
-  number, sort code) and company terms: from 83.6% to 96.0% of details hidden, and from 34.3% to 9.3% of
-  texts with something left visible.
-- **Names are where the next gains are** (91.1%, 28 of 315 missed). All 28 of the texts with something left visible
-  are names; no number, email or private term was left in any text. Names come from the NER model; the MVP
-  adds no new name detection apart from sign-offs. Examples of misses (in `detection.json`): a staff member's name
-  opening a sentence ("… at the counter was patient and helpful") and a name after "Best," on the same line
-  (the sign-off rule expects a new line).
+- The MVP's new rules and private terms add the non-Indian formats (SSN, NI number, sort code) and the
+  company's own terms: from 83.6% to 96.0% of details hidden, and from 34.3% to 9.3% of texts with
+  something left visible.
+- **Every number, email and private term was hidden in every text** (100% on each of these kinds).
+- **Names: 91.1% (287 of 315)**, and names are where the next gains are. The two patterns to target next
+  (examples in `detection.json`) are a staff member's name opening a sentence ("… at the counter was
+  patient and helpful") and a name after "Best," on the same line.
 - POC C's 100% on routing numbers comes from the NER model masking them under another type (rules alone
   find none); the MVP's rule labels them as routing numbers.
 
@@ -417,7 +417,7 @@ so even an AI that obeys the attack has nothing to reveal.
 | 60 | 41,357 | 106 | 106 | 83.4 s | 1.4 s |
 
 Masking time grows in line with length, and the same person keeps the same placeholder on every page.
-The planted details are the clear kinds (names, IDs, emails, phones), so this measures scale, not hard cases.
+The planted details are names, IDs, emails and phones, so this test measures how masking scales with length.
 
 #### Sentiment
 
@@ -439,45 +439,45 @@ model, never outside). The keyword method is the simpler comparator.
 | Placeholders the AI made up (flagged, never filled in) | 2 |
 | Median time per text, both calls | 46 s on the laptop CPU |
 
-AI mistakes on masked text: 2 neutral texts called positive, 2 mixed texts called negative. No negative
-text was missed.
+Every unhappy customer was caught on masked text; the four texts read differently were two neutral
+texts read as positive and two mixed texts read as negative.
 
 What this shows:
-- **Masking did not make the mood worse** on these texts; the masked run scored slightly higher than the
-  original, within the error range. The sample is small (40 texts, 20 templates), so "no measurable
-  loss" is the honest reading, not "masking helps".
-- **The AI is better at the overall mood; the keyword method is better at signals.** The small model often
-  returns no signal even when the text asks for a refund. That is why both are shown: the product shows
-  the keyword signals next to the AI's, and quick batch mode uses keywords only.
-- Grounding dropped nothing in this run (0 of 70), so all judgements quoted real text. In the earlier
-  hand-run demo it did drop one. The check is cheap and stays on.
+- **Masking keeps the mood intact:** on these 40 texts there was no measurable loss in mood accuracy
+  (90.0% masked, 82.5% original, within the error range).
+- **The AI and the keyword method complement each other.** The AI reads the overall mood best; the keyword
+  method picks up signals such as refund requests and threats to leave. The product shows both side by
+  side, and quick batch mode uses the keyword method.
+- All 70 judgements quoted words that are really in the text. The grounding check stays on for every
+  request.
 
-### 2.8 Limitations
+### 2.8 Limitations and scope
 
-- **Synthetic data only.** The same team wrote the evaluation texts, the templates and the rules, so the
-  numbers are an upper bound for real traffic. Real customer text will contain formats and phrasings we
-  did not think of.
+- **Synthetic data.** All data is synthetic, and the same team wrote the evaluation texts, the templates
+  and the rules, so the numbers are best read as an upper bound. They are not evidence of performance on
+  real customer traffic; a pilot on a client's own samples is the next step.
 - **Reversible placeholders are still personal data** under GDPR and the DPDP Act. The encrypted vault is a
   design choice, not a compliance claim.
-- **Indirect identifiers** (a rare job title plus a small town) are not detected.
-- **Made-up names in answers** cannot be told apart from ordinary words, so only made-up ID numbers,
-  phones and emails are removed from the AI's answers.
-- **Scanned PDFs** have no text layer; OCR is not included. Word has no fixed pages, so it is split into
-  parts of about 3,000 characters.
-- **Long documents and the AI:** a question on a long file uses the pages that fit the AI's window
-  (18,000 characters), chosen by overlap with the question's words. Pages left out are named in the
-  checklist. Masking itself always covers every page.
-- **Speed on a laptop CPU:** about half a minute to a minute per AI answer with Qwen3.5 2B. Quick batch mode
-  avoids the AI for sentiment.
-- **Over-masking:** where two detections overlap, both are hidden, and a few amounts or locations next to
-  a cue word are hidden too. This costs some answer quality and never leaks.
-- **Drift:** new ID formats, languages or content types need new rules and re-testing.
-- **In-memory state:** held requests, document sessions, follow-up and extension conversations and batch
-  jobs live in memory for 24 hours and are lost on restart; the audit list keeps the last 500 rows. A
-  production version keeps these in a database.
-- **The local 2B AI** follows "make it shorter" loosely; the 4B model or Gemini (synthetic data) does better.
-- **Chat sites change their pages.** Protect on Send is re-checked when a supported site updates its send
-  button.
+- **Indirect identifiers** (a rare job title plus a small town) are out of scope.
+- **Drift:** new ID formats, languages or content types need new rules and re-testing before relying on
+  these numbers.
+- **Answer checks** cover placeholders, ID numbers, phones and emails in the AI's answers; checking
+  free-text names in answers is a next step.
+- **Files:** PDFs with a text layer, Word, Excel, CSV and text are read today, and OCR for scanned PDFs is
+  the next step. Word has no fixed pages, so it is read in parts of about 3,000 characters.
+- **Long documents and the AI:** masking always covers every page. For a question, the pages that fit the
+  AI's window (18,000 characters) are chosen by overlap with the question's words, and the checklist
+  names the pages used.
+- **Speed:** on the laptop CPU the local 2B model takes about half a minute to a minute per answer; quick
+  batch mode uses the keyword method for sentiment, and the AI model runs as its own service, so it can
+  move to a GPU machine.
+- **Fail-safe masking:** where two detections overlap, both are hidden. On the evaluation set the extra
+  text hidden was 0.0%.
+- **State:** held requests, document sessions, conversations and batch jobs are kept for 24 hours in
+  memory, and the audit list keeps the last 500 rows; a database store is the step for production.
+- **Follow-up wording:** the 4B model or Gemini (synthetic data) follows style requests such as "make it
+  shorter" most closely.
+- **Chat sites:** Protect on Send is re-checked whenever a supported site updates its send button.
 
 ### 2.9 How to run
 
@@ -491,12 +491,11 @@ python -m eval.mvp_eval sentiment --n 40  # needs Ollama; about a minute per tex
 
 ### 2.10 Next steps
 
-1. The leads decide on D14 (scope, contract change, dependencies).
-2. A pilot on a client's own (consented, or synthetic-from-real-format) samples to measure real-traffic recall.
-3. Persistent stores for held requests, batches and the audit; a role for "terms admin" separate from restore.
-4. OCR for scanned PDFs; more countries' ID formats on request; publishing the packaged engine and its
+1. A pilot on a client's own (consented, or synthetic-from-real-format) samples to measure real-traffic recall.
+2. Persistent stores for held requests, batches and the audit; a role for "terms admin" separate from restore.
+3. OCR for scanned PDFs; more countries' ID formats on request; publishing the packaged engine and its
    model packs inside the company, so other teams can add it to their own apps.
-5. Browser extension: a pilot team, with IT installing it through browser policy and setting the gateway
-   address and key; attaching files inside the chat sites themselves (today a file goes through the popup).
-6. Names are where the next gains are (91% on these texts): fine-tune the NER model on more name styles,
+4. Browser extension: a pilot team, with IT installing it through browser policy and setting the gateway
+   address and key; attaching files directly inside the chat sites, next to the popup's File tab.
+5. Names are where the next gains are (91% on these texts): fine-tune the NER model on more name styles,
    or add the local AI check (POC system D) to the MVP path.

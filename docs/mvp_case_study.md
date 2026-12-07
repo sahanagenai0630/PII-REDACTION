@@ -30,7 +30,8 @@ product that takes any text or file, answers follow-up questions and keeps a com
 Its browser extension brings the same protection into ChatGPT, Gemini, Copilot, Claude and other chat sites:
 people type as usual, and the details are swapped for placeholders when they press Send. On 300 mixed reviews
 and complaints in US and UK formats, the product hides 96.0% of personal details, against 27.9% for rules
-alone.
+alone. It is deployed with Docker on one workstation, and the detection engine also comes as an installable
+component, so other apps can build it in or simply point their AI address at it.
 
 ## 01 Problem Statement
 
@@ -97,6 +98,7 @@ message. Any other chat site can be added with one tap. If the gateway cannot be
 | Company terms | None | Type a word or upload a spreadsheet |
 | ID formats | India and EU | Also US and UK |
 | Proof | Results page | A check report behind every answer |
+| Other apps | None | An installable engine, or a drop-in service with an OpenAI-compatible address |
 
 ### System Architecture & Flow
 

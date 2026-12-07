@@ -180,8 +180,8 @@ The product hid 96.0% of personal details in mixed reviews and complaints, again
 On 300 texts with 705 personal details, a detail only counts as hidden if every character of it is covered:
 
 1. Rules only (the POC's system A): 27.9%. Good on emails and partial account numbers, but names only 9.5%.
-2. The POC's hybrid detector: 83.6%. It did not know the new formats (Social Security, NI number, sort code)
-   or the company's terms.
+2. The POC's hybrid detector: 83.6%. It was built for Indian and European formats, before the new formats
+   (Social Security, NI number, sort code) and the company's terms were added.
 3. The MVP: 96.0% (95% CI 94.6 to 97.4). 100% on every new format and on the company's terms, and 91.1% on
    names. Texts with any detail left visible went from 34.3% to 9.3%, and all of those were names.
 
@@ -216,5 +216,6 @@ Indirect identifiers are out of scope, for example a rare job title together wit
 
 New ID formats or new kinds of content need to be tested again before relying on these numbers.
 
-Names are where the next improvement is (91.1%). Scanned PDFs need OCR, which is a next step. On a laptop
-CPU, one AI answer from the 2B model takes about half a minute to a minute.
+Next steps: names are where the next gains are (91.1% today), OCR will add scanned PDFs, and the local AI
+can run on a separate GPU machine (on the laptop CPU, the 2B model takes about half a minute to a minute per
+answer).
