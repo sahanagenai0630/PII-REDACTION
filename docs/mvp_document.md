@@ -18,8 +18,8 @@ data well enough to sit in front of an outside AI, and does it beat plain rules?
 synthetic letters in six languages, in wording it had never seen, it hid 93.1% of personal details against
 68.7% for rules, and cut the personal values that would reach the AI from 413 to 51 (88% fewer).
 
-At the R&D demo on 4 December, Hari asked for a product that a client would trust with any content, not
-only letters. The MVP turns the POC into that product, in three steps:
+The feedback at the R&D demo on 4 December was to build a product that a client would trust with any
+content, not only letters. The MVP turns the POC into that product, in three steps:
 
 | | Proof of concept (1 Dec) | First MVP (4 Dec) | MVP today (6 Dec) |
 |---|---|---|---|
@@ -30,9 +30,9 @@ only letters. The MVP turns the POC into that product, in three steps:
 | Checks | Final check before sending, review queue, audit | A trust report on every request | The same checks, with the answer first and the proof one tap away |
 | Browser | None | Right-click to hide selected text | Protect on Send in ChatGPT, Gemini, Copilot and Claude, and any other chat site after one tap; files and whole pages; one numbering per chat |
 
-Hari's points map to the MVP like this:
+The feedback maps to the MVP like this:
 
-| Hari's point | What the MVP does |
+| Feedback | What the MVP does |
 |---|---|
 | Any content, not only letters | Paste any text (review, complaint, email, chat, internal note) or drop a file |
 | Long documents, PDF, Word, Excel | Files are read page by page (PDF, Word, Excel, CSV, text), masked with one numbering across all pages, and downloadable as a masked Word file. Questions on long files use the pages closest to the question |
@@ -316,8 +316,8 @@ four placeholders came back with all four real details.
 ### 2.6 Deployment (completed)
 
 The Privacy Gateway is deployed with Docker Compose on one workstation (`docker-compose.yml`, guide in
-`docs/deployment.md`). The app (gateway and web app) and the AI model run as separate services, as Hari
-asked, so the model can also move to a separate GPU machine (`OLLAMA_URL`).
+`docs/deployment.md`). The app (gateway and web app) and the AI model run as separate services, as the
+feedback asked, so the model can also move to a separate GPU machine (`OLLAMA_URL`).
 
 - **Hardened by default:** the gateway and the local AI sit on an internal network with no route to the
   internet; only a small proxy publishes a port, on the machine's own address. Containers run as a

@@ -42,7 +42,7 @@ rules? On 1 December we ran it once on 392 sealed test letters in six languages 
 German, French and Spanish). The hybrid (rules plus the model) hid 93.1% of personal details, against 68.7%
 for rules, and the personal values that would reach the AI went down from 413 to 51.
 
-At the R&D demo on 4 December, Hari asked us to take it further: any content and not only letters, long
+The feedback at the R&D demo on 4 December was to take it further: any content and not only letters, long
 documents, sentiment, the company's own terms without code changes, a framework people can trust, examples
 from outside India, and a browser extension. The MVP is what we built from that feedback between 4 and 6
 December.
