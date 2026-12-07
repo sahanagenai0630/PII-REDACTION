@@ -1,4 +1,4 @@
-"""Letter-level bootstrap for scorer v2 (CLAUDE.md section 9, "Uncertainty").
+"""Letter-level bootstrap for scorer v2 (docs/project_brief.md section 9, "Uncertainty").
 
 How it works
 ------------
@@ -67,7 +67,7 @@ GROUPS: dict[str, frozenset[EntityType]] = {
     "name": frozenset({EntityType.NAME}),
     "address": frozenset({EntityType.ADDRESS}),
 }
-"""The pass-mark groups of CLAUDE.md section 9. Together they cover every MUST type exactly once."""
+"""The pass-mark groups of docs/project_brief.md section 9. Together they cover every MUST type exactly once."""
 
 _GROUP_OF: dict[EntityType, str] = {t: g for g, ts in GROUPS.items() for t in ts}
 

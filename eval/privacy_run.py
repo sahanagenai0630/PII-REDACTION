@@ -1,4 +1,4 @@
-"""Privacy run (CLAUDE.md 9): what would actually leave the network on the redacted path.
+"""Privacy run (docs/project_brief.md 9): what would actually leave the network on the redacted path.
 
     python -m eval.privacy_run --split dev [--systems A,B,C,D]
 

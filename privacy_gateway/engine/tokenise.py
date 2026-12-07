@@ -36,7 +36,7 @@ class Redaction:
 
 _LABELS = sorted(LABEL_TYPES, key=len, reverse=True)
 _LABEL_ALT = "|".join(_LABELS)
-# Tolerant forms (CLAUDE.md 4, restorer): [NAME_1], NAME_1, [name_1], [NAME 1], [ NAME_1 ], (NAME-1), {NAME_1}.
+# Tolerant forms (docs/project_brief.md 4, restorer): [NAME_1], NAME_1, [name_1], [NAME 1], [ NAME_1 ], (NAME-1), {NAME_1}.
 # Without brackets only the underscore form counts, so ordinary prose ("claim 1 of 2") is never touched.
 TOLERANT_RE = re.compile(
     rf"[\[\(\{{<]\s*({_LABEL_ALT})[ _\-]?(\d{{1,3}})\s*[\]\)\}}>]|(?<![A-Za-z0-9_])({_LABEL_ALT})_(\d{{1,3}})(?![0-9])",
@@ -67,7 +67,7 @@ def _reserved_numbers(text: str, spans: list[Span]) -> dict[str, set[int]]:
 
 @dataclass
 class Scope:
-    """Placeholder numbering shared by every letter in one prompt group (CLAUDE.md 4, tokeniser).
+    """Placeholder numbering shared by every letter in one prompt group (docs/project_brief.md 4, tokeniser).
 
     With a shared scope, [NAME_1] means one person across all the letters, so two letters in one
     prompt can never both have a different [NAME_1].

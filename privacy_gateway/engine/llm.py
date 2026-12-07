@@ -136,7 +136,7 @@ def _get(url: str) -> dict[str, Any] | None:
 
 
 # If the configured model is not pulled, use the closest installed Qwen3.5 (4b first, then 2b as the
-# CPU fallback named in CLAUDE.md 11). Never a model from another family without the user choosing it.
+# CPU fallback named in docs/project_brief.md 11). Never a model from another family without the user choosing it.
 OLLAMA_FALLBACKS = ("qwen3.5:4b", "qwen3.5:2b", "qwen3.5:9b", "qwen3.5:0.8b")
 
 
@@ -305,7 +305,7 @@ def complete(task: str, redacted_text: str, provider: str | None = None) -> tupl
 
 
 class BaselineRefused(RuntimeError):
-    """The unredacted baseline was asked for outside its rules (CLAUDE.md hard rule 6)."""
+    """The unredacted baseline was asked for outside its rules (docs/project_brief.md hard rule 6)."""
 
 
 BASELINE_CALLS = 0  # counted and reported on their own line, never as a leak

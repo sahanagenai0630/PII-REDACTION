@@ -22,6 +22,16 @@ slightly worse. So **recall** (how much personal data gets masked) is the main m
 floor that must not drop too low. Every number below is broken down by identifier type and language in
 the full reports.
 
+**Start here**
+
+| To see | Open |
+|---|---|
+| The product in 2.5 minutes | `docs/demo/privacy_gateway_product.mp4` |
+| The MVP story and results | [Case study](docs/mvp_case_study.pdf) · [Functional and technical document](docs/mvp_document.pdf) · [MVP report](docs/mvp_report_raw.pdf) · [Blog](docs/mvp_blog.pdf) |
+| The POC answer and final test results | [Project document](docs/project_document.md) · [Findings summary](docs/findings_summary.md) |
+| The engine as a component for other apps | [PACKAGE.md](PACKAGE.md) |
+| Running it | [Quick start](#quick-start) · [Deployment](docs/deployment.md) · [Browser extension](extension/README.md) |
+
 ---
 
 ## Contents
@@ -49,7 +59,7 @@ the full reports.
 After the POC demo, the feedback was: any kind of content, not only bank letters; sentiment analysis;
 PDF, Word and Excel files and long documents; a company's own private terms; examples from outside India;
 and a clear trust story (checks, grounding, guardrails, confidence, evals). The MVP adds this as a new
-layer (`mvp/`, API under `/v2`), and the UI is one product for both (plan: [docs/mvp_ux_plan.md](docs/mvp_ux_plan.md)). The POC systems, the sealed test split
+layer (`mvp/`, API under `/v2`), and the UI is one product for both. The POC systems, the sealed test split
 and the frozen pass marks are unchanged.
 
 | Feedback | What was built |
@@ -204,7 +214,7 @@ The cost shows in the last table: when the model gives a real ID the wrong type,
 its span, so on hyphenated, line-split and look-alike IDs the hybrid stays a few points below the model
 alone (without the check it reached 93.8%, 89.8% and 93.6%). Spelled-out phone numbers are a known miss.
 
-### Where it is weakest
+### Where the next gains are
 
 - **Hindi in Devanagari**: 9.6% of Hindi letters still have a detail not fully masked under C and D (all
   other languages: 0%). The model alone finds only 34% of Hindi names.
@@ -283,7 +293,7 @@ and Hinglish are always reported as separate rows.
 
 The gateway serves a React UI on <http://localhost:8000>. There is no header bar or sidebar: the logo sits
 quietly at the top left, and a floating dock at the bottom centre holds Protect, To check (with a count),
-Your words and Results, then How it works and Extension, and a status dot. Design notes: [docs/mvp_ux_plan.md](docs/mvp_ux_plan.md).
+Your words and Results, then How it works and Extension, and a status dot. The screens are described in [docs/mvp_document.md](docs/mvp_document.md).
 
 - **Protect.** One box: paste text or drop a file (PDF, Word, Excel, CSV, text). The personal details light
   up by themselves, with a line such as "6 personal details hidden: 2 names · 1 card · 1 phone". Then one tap
@@ -548,4 +558,9 @@ Built by Sahana Ganeshvel and Suraj Surve, reviewed by Prajakta and Siddhant (Ge
 | [`docs/dataset_card.md`](docs/dataset_card.md) | how the data was made, counts, known gaps |
 | [`docs/contracts.md`](docs/contracts.md) | span, entity, placeholder and API contracts |
 | [`LICENSES.md`](LICENSES.md) | licences of the models and key dependencies |
+| [`docs/mvp_case_study.pdf`](docs/mvp_case_study.pdf) | MVP case study (also Word) |
+| [`docs/mvp_document.pdf`](docs/mvp_document.pdf) | MVP functional and technical document (also Word) |
+| [`docs/mvp_report_raw.pdf`](docs/mvp_report_raw.pdf) | MVP report (also Word) |
+| [`docs/mvp_blog.pdf`](docs/mvp_blog.pdf) | blog post (also Word) |
+| [`PACKAGE.md`](PACKAGE.md) | the installable engine, its model packs and the drop-in service |
 | [`TRACKER.md`](TRACKER.md) | tasks, gates, decisions, changelog |

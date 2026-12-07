@@ -1,4 +1,4 @@
-"""Generated-data leak check (CLAUDE.md 8): validated IDs in a letter that are not in its gold labels.
+"""Generated-data leak check (docs/project_brief.md 8): validated IDs in a letter that are not in its gold labels.
 
     python -m eval.data_check --splits train,dev
 

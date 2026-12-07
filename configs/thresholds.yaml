@@ -1,4 +1,4 @@
-# Pass marks and thresholds for the POC (gate G2, CLAUDE.md sections 9 and 10).
+# Pass marks and thresholds for the POC (gate G2, docs/project_brief.md sections 9 and 10).
 #
 # status: proposed  ->  becomes "frozen" only when the leads sign off as the DPO persona and a human
 # marks G2 passed in TRACKER.md. After that nobody edits this file (hard rule 9), and the single

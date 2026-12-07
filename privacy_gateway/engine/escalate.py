@@ -1,4 +1,4 @@
-"""System D: hybrid (C) plus a local LLM double-check on the uncertain band (CLAUDE.md 4, escalation).
+"""System D: hybrid (C) plus a local LLM double-check on the uncertain band (docs/project_brief.md 4, escalation).
 
 Model spans with LOW <= score < HIGH go to a local Qwen3.5 model through Ollama, with about 200
 characters of context either side, thinking off, and a fixed JSON schema:

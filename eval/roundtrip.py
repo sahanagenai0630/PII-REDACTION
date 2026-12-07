@@ -1,4 +1,4 @@
-"""Round-trip utility study (CLAUDE.md 9, dev spec 6): does masking hurt what the AI produces?
+"""Round-trip utility study (docs/project_brief.md 9, dev spec 6): does masking hurt what the AI produces?
 
     python -m eval.roundtrip --split dev --system C [--n-intent 60] [--n-reply 30] [--seed 7]
 

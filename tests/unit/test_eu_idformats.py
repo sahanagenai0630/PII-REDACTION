@@ -1,5 +1,5 @@
-"""EU identifier generators and validators (CLAUDE.md 7.1). Every value is synthetic or an official
-illustration: the IBAN vectors are the ones in CLAUDE.md, the IdNr vectors are the illustrative
+"""EU identifier generators and validators (docs/project_brief.md 7.1). Every value is synthetic or an official
+illustration: the IBAN vectors are the ones in docs/project_brief.md, the IdNr vectors are the illustrative
 numbers in ELSTER's "Prüfung der Steuer- und Steueridentifikationsnummer" (Stand 02.09.2026, table 2-1),
 and the DNI/NIE vectors are the standard textbook examples."""
 

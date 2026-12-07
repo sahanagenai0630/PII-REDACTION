@@ -1,6 +1,6 @@
 import type { EntityType } from "./types";
 
-/** Placeholder labels (CLAUDE.md 6.2): internal types stay, only the token text is short. */
+/** Placeholder labels (docs/project_brief.md 6.2): internal types stay, only the token text is short. */
 const SHORT: Partial<Record<EntityType, string>> = {
   PHONE_IN: "PHONE",
   PHONE_EU: "PHONE",
@@ -96,7 +96,7 @@ export function friendlyType(type: EntityType): string {
   return FRIENDLY[type] ?? type.replace(/_/g, " ");
 }
 
-/** Same-value key used by the tokeniser (CLAUDE.md 4): IDs strip spaces and hyphens and
+/** Same-value key used by the tokeniser (docs/project_brief.md 4): IDs strip spaces and hyphens and
  * uppercase; names casefold and collapse spaces. */
 export function normaliseValue(type: EntityType, value: string): string {
   if (type === "NAME" || type === "ADDRESS") return value.toLowerCase().replace(/\s+/g, " ").trim();

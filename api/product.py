@@ -1,6 +1,6 @@
 """Product endpoints around the contract API: demo info, sample letters, dev results, review queue.
 
-These sit next to the shared contract endpoints (CLAUDE.md 6.3) and do not change them.
+These sit next to the shared contract endpoints (docs/project_brief.md 6.3) and do not change them.
 
 - GET  /demo/info      which LLM and model are live, which systems are built, who the caller is
 - GET  /demo/session   demo keys for the two demo roles; only with DEMO_MODE=true and only from localhost
@@ -11,7 +11,7 @@ These sit next to the shared contract endpoints (CLAUDE.md 6.3) and do not chang
 - GET  /review/stats   held / approved / rejected counts
 - POST /review/{id}    approve | reject | unmask | mark_missed, each written to the review audit
 
-The review audit keeps who, when, which action and which entity type. Never a value (CLAUDE.md 6.5).
+The review audit keeps who, when, which action and which entity type. Never a value (docs/project_brief.md 6.5).
 """
 
 from __future__ import annotations
@@ -66,7 +66,7 @@ async def _is_proxy(host: str) -> bool:
 
 @dataclass(frozen=True)
 class ReviewAuditRow:
-    """One row of review_audit (CLAUDE.md 6.5): never the value."""
+    """One row of review_audit (docs/project_brief.md 6.5): never the value."""
 
     request_id: str
     reviewer: str

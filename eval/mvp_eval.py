@@ -8,7 +8,7 @@
 Results go to docs/results/mvp/<name>.json; the /v2/evals endpoint and the UI read them from there.
 Data: datagen/mvp_reviews.py (300 synthetic texts, 20 templates) and datagen/mvp_docs.py. All synthetic.
 
-Definitions, as in the POC (CLAUDE.md section 9):
+Definitions, as in the POC (docs/project_brief.md section 9):
 - recall (leak view): share of gold characters covered by any predicted span, of any type, per gold span;
   a span counts as caught when fully covered
 - document leak rate: share of texts with at least one gold span not fully covered

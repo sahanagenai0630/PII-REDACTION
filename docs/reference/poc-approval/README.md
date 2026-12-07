@@ -1,1 +1,1 @@
-Put the files for poc-approval here. See CLAUDE.md section 0.
+Put the files for poc-approval here. See docs/project_brief.md section 0.

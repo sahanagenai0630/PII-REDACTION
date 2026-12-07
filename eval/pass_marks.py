@@ -1,11 +1,11 @@
-"""Pass marks as PROPOSED in CLAUDE.md section 9 (decision D3, waiting on the leads).
+"""Pass marks as PROPOSED in docs/project_brief.md section 9 (decision D3, waiting on the leads).
 
 They are frozen at G2 (tracker task P2-17), when configs/thresholds.yaml is committed and the
 leads sign them off as the DPO persona. Until then every report labels them "proposed".
 After G2 nobody edits them (hard rule 9).
 
 Which recall the marks apply to (strict span recall or character recall) is not fixed in
-CLAUDE.md, so the report checks both and says so. That choice belongs to the leads with D3.
+docs/project_brief.md, so the report checks both and says so. That choice belongs to the leads with D3.
 """
 
 from __future__ import annotations

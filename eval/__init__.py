@@ -1,1 +1,1 @@
-"""Evaluation: scorer, test-split guard and the nervaluate cross-check (CLAUDE.md section 9)."""
+"""Evaluation: scorer, test-split guard and the nervaluate cross-check (docs/project_brief.md section 9)."""

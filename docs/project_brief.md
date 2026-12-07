@@ -5,7 +5,7 @@ Copy of the team working brief as of 23 Nov 2026, shared with Suraj. The rules, 
 ---
 
 
-This file is the working brief for anyone (human or Claude) building this POC. Read it fully at the start of every session. The full plan with reasoning is in `docs/reference/poc-approval/POC_Plan_PII_Redaction.docx` (it is also our POC approval document). If this file and the plan disagree, this file wins, and you should flag the mismatch to the human.
+This is the working brief for everyone building this POC. Read it fully before starting work. The full plan with reasoning is in `docs/reference/poc-approval/POC_Plan_PII_Redaction.docx` (it is also our POC approval document). If this brief and the plan disagree, this brief wins; flag the mismatch to the leads.
 
 ### Who's who
 
@@ -50,7 +50,7 @@ leak 83.7% · 38.8% · 23.7%. Gates G1 to G3 still need a human to mark them in 
 The R&D team playbook is required reading. What it means for this repo:
 
 - **Phases.** Every task in `TRACKER.md` belongs to one of the playbook's eight phases: assignment, project understanding, planning, solution design, build, test, deploy, document and handover. Don't skip a phase's checkpoints (they are tracker tasks too).
-- **Before building:** the project must have been explained back to the leads with a sample input and its expected output (task P0-06), and the design agreed with the leads (P0-07). If either is still open when the human asks you to start building, remind them.
+- **Before building:** the project must have been explained back to the leads with a sample input and its expected output (task P0-06), and the design agreed with the leads (P0-07). If either is still open when building starts, raise it with the leads.
 - **Core workflow first.** Get one letter going end to end (redact → LLM → restore) before polishing any single part.
 - **Test and document while building**, not at the end. Every task's tests and doc updates are part of that task.
 - **Compare against something simpler.** System A (rules) is our simpler baseline, and every claim compares against it.
@@ -133,19 +133,19 @@ Restored: Dear Rajesh Kumar, we will call you on +91 98450 12763 today.
 7. **Gemini free tier only with synthetic data.** On the unpaid tier, Google may use prompts to improve its products and humans may read them. The proxy must refuse to start unless `SYNTHETIC_ONLY=true` is set in `.env`.
 8. **Restore is a privileged action.** Only callers with the `restore` role get real values back. Every restore writes an audit row.
 9. **Pass marks are frozen at G2.** After that, nobody edits them. Results are reported as they come out.
-10. **Don't change these rules or the shared contracts (section 6) on your own.** Propose the change to the human, and if they agree, record it in the decision log in `TRACKER.md`.
+10. **Don't change these rules or the shared contracts (section 6) on your own.** Propose the change to the project owner, and if they agree, record it in the decision log in `TRACKER.md`.
 
 ---
 
 ## 3. How to work in this repo (session routine)
 
-This project uses `TRACKER.md` as its single source of truth for tasks, gates and decisions. The humans rely on you to keep them informed through it.
+This project uses `TRACKER.md` as its single source of truth for tasks, gates and decisions. Everyone keeps it up to date.
 
 ### At the start of every session
-1. Run `git status` and check you are on the person's own branch (`sahana` or `suraj`), never `main`. If the tree is clean, run `git pull --rebase`. If it isn't clean, tell the human and don't pull.
+1. Run `git status` and check you are on the person's own branch (`sahana` or `suraj`), never `main`. If the tree is clean, run `git pull --rebase`. If it isn't clean, tell the project owner and don't pull.
 2. Work out who you're working with: `git config user.name`, or ask. Map it to `Sahana` or `Suraj`.
 3. Run `python scripts/status.py --me <Name>` (or `make status ME=<Name>` once the Makefile exists).
-4. Show the human a short **status brief** before doing anything else:
+4. Show the project owner a short **status brief** before doing anything else:
    - today's date, current phase, next gate and days left
    - their tasks that are overdue, due today, and due next
    - anything blocked or at risk, for either person
@@ -153,18 +153,18 @@ This project uses `TRACKER.md` as its single source of truth for tasks, gates an
 5. Suggest which task to pick up next and wait for a go-ahead, unless they've already told you what to do.
 
 ### While working
-- **Branches:** `main`, `sahana` and `suraj`. Each person works and commits on their own branch. Work reaches `main` only when it is finished and checked (its tracker row is `done`). Only the humans push and merge.
+- **Branches:** `main`, `sahana` and `suraj`. Each person works and commits on their own branch. Work reaches `main` only when it is finished and checked (its tracker row is `done`). Only the project owners push and merge.
 - Work on one tracker task at a time. Put its ID in commit messages: `P1-01: Verhoeff validator and generator`.
 - Before writing code for a task, read its **Done when** column. That's the acceptance test.
-- If you find a task will miss its due date, **tell the human straight away**, set the status to `at-risk` with a one-line reason, and suggest they tell their teammate.
-- If something blocks you (a missing decision, a dependency not done), set the status to `blocked`, write what's needed in the Notes column, and tell the human.
+- If you find a task will miss its due date, **tell the project owner straight away**, set the status to `at-risk` with a one-line reason, and suggest they tell their teammate.
+- If something blocks you (a missing decision, a dependency not done), set the status to `blocked`, write what's needed in the Notes column, and tell the project owner.
 - Only edit rows owned by the person you're working with. For the other person's tasks, add a note, never change their status.
 
 ### When a task is finished
 1. Check its **Done when** criterion is actually met, and that `make test` and `make lint` pass.
 2. Update the row: status `done`, plus a short note (a PR or commit, and the key number if there is one).
 3. Add one line to the **Changelog** at the bottom of `TRACKER.md`: `YYYY-MM-DD · Name · ID · what changed`.
-4. Re-run `scripts/status.py` and tell the human, in this format:
+4. Re-run `scripts/status.py` and tell the project owner, in this format:
 
 ```
 Done: P1-01 Indian ID library (24 Nov). 41 tests passing.
@@ -173,11 +173,11 @@ Heads-up: G1 (dataset frozen) is in 2 days. P1-06 (Suraj) is at-risk.
 ```
 
 ### At the end of every session
-Even if nothing finished, update the statuses of anything you touched, add a changelog line, and give the human a two-line summary of where things stand and what's next.
+Even if nothing finished, update the statuses of anything you touched, add a changelog line, and give the project owner a two-line summary of where things stand and what's next.
 
 ### Daily updates (playbook)
-- **Start of day:** run `python scripts/status.py --me <Name> --update sod`, tidy the draft with the human, and they send it to the leads.
-- **End of day:** first make sure today's changelog lines are in `TRACKER.md` with evidence (test counts, a metric, a commit). Then run `--update eod`. The draft covers work completed and evidence, status (on track, at risk or blocked), next steps, help or decisions needed, and scope or timeline changes. Don't invent evidence: if a line has none, leave it marked as missing for the human to fill in.
+- **Start of day:** run `python scripts/status.py --me <Name> --update sod`, tidy the draft with the project owner, and they send it to the leads.
+- **End of day:** first make sure today's changelog lines are in `TRACKER.md` with evidence (test counts, a metric, a commit). Then run `--update eod`. The draft covers work completed and evidence, status (on track, at risk or blocked), next steps, help or decisions needed, and scope or timeline changes. Don't invent evidence: if a line has none, leave it marked as missing for the project owner to fill in.
 
 ### Status values
 `todo` · `doing` · `blocked` · `at-risk` · `done` · `cut` (only with a decision log entry)
@@ -458,7 +458,7 @@ Gate status lives in `TRACKER.md`. Only a human can mark a gate `passed`. This t
 - **UI:** Node 20+, React, Vite, TypeScript, plain CSS modules. Build the highlighter ourselves, no annotation library.
 - **Config:** `.env` for non-secrets, and `.env.secrets` for keys (git-ignored). Commit a `.env.example`.
 - **Make targets** (create in P0-03): `setup`, `models`, `up`, `down`, `test`, `lint`, `data`, `eval SYSTEM= SPLIT=`, `report`, `demo`, `status ME=`.
-- **Commits:** `<TaskID>: <what>`. Small PRs. Never add `Co-Authored-By: Claude` or "Generated with Claude Code" lines to commit messages or PR descriptions (Sahana, 23 Nov). `CLAUDE.md`, `CLAUDE.local.md`, `KICKOFF.md` and `.claude/` are git-ignored and stay local. No secrets and no model weights in git. **Do commit** the frozen splits in `data/splits/` and the paraphrase cache in `data/paraphrase_cache.jsonl`. Gemini paraphrasing isn't deterministic, so these files *are* the dataset. A regenerated test split would not match the committed hash.
+- **Commits:** `<TaskID>: <what>`. Small PRs. No tool attribution lines in commit messages or PR descriptions (Sahana, 23 Nov). Personal working files are git-ignored and stay local. No secrets and no model weights in git. **Do commit** the frozen splits in `data/splits/` and the paraphrase cache in `data/paraphrase_cache.jsonl`. Gemini paraphrasing isn't deterministic, so these files *are* the dataset. A regenerated test split would not match the committed hash.
 
 ### Repository layout
 
@@ -487,10 +487,10 @@ The task's code is merged with tests, `make test` and `make lint` pass, its **Do
 
 ---
 
-## 12. When to stop and ask the human
+## 12. When to stop and ask the project owner
 
 - Anything that would touch the test split, change a hard rule, change a contract, or change the pass marks.
 - A dependency whose licence isn't Apache 2.0, MIT or BSD.
 - A model or library that doesn't behave as its card or docs say (report what you saw, don't work around it silently).
-- Any sign that real personal data has entered the repo. Stop, tell the human, and don't commit.
+- Any sign that real personal data has entered the repo. Stop, tell the project owner, and don't commit.
 - A task slipping by more than half a day.

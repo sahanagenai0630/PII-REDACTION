@@ -1,4 +1,4 @@
-"""Scorer v1 (CLAUDE.md section 9). Our own code is the source of truth for every number here.
+"""Scorer v1 (docs/project_brief.md section 9). Our own code is the source of truth for every number here.
 
 Definitions, exactly as implemented
 -----------------------------------
@@ -7,7 +7,7 @@ field from the dataset record, so Hindi and Hinglish are always separate rows. E
 carries `n` (gold entity count) and `low_confidence` (n < 50).
 
 Which spans are scored:
-- MUST types (CLAUDE.md 6.2) are scored and make up the overall micro numbers.
+- MUST types (docs/project_brief.md 6.2) are scored and make up the overall micro numbers.
 - NICE (stretch) types are scored the same way but reported in their own section, never in
   the must-mask overall.
 - NOT_MASKED types (ORG, LOCATION) are ignored, both gold and predicted.

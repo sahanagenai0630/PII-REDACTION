@@ -1,4 +1,4 @@
-"""Gateway API contract (CLAUDE.md section 6.3).
+"""Gateway API contract (docs/project_brief.md section 6.3).
 
 Request texts are hidden from repr(). Errors use ErrorResponse and must never
 echo the input text; the gateway turns validation errors into that shape.

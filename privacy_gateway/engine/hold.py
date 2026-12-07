@@ -1,6 +1,6 @@
 """Hold logic: decide whether a redacted letter waits for a human instead of going to the LLM.
 
-CLAUDE.md section 4 (hold logic) and hard rule 5 (fail closed). A letter is held when:
+docs/project_brief.md section 4 (hold logic) and hard rule 5 (fail closed). A letter is held when:
 
 - uncertain_band: a model span scored inside the uncertain band (low <= score < high);
 - leftover_scan: the *redacted* text still contains something risky outside the placeholders:
@@ -15,7 +15,7 @@ CLAUDE.md section 4 (hold logic) and hard rule 5 (fail closed). A letter is held
 
 Holding never changes the automatic recall numbers: the masking has already happened. Holding only
 decides whether the masked letter may leave the network without a human look. Results report the
-held share and the leak rate after review separately (CLAUDE.md 9, review layer).
+held share and the leak rate after review separately (docs/project_brief.md 9, review layer).
 """
 
 from __future__ import annotations

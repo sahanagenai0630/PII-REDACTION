@@ -1,7 +1,7 @@
 """Shared contracts: the one place every component imports its data shapes from.
 
 Changing anything here changes a frozen contract: it needs a decision log entry
-in TRACKER.md (CLAUDE.md hard rule 10).
+in TRACKER.md (docs/project_brief.md hard rule 10).
 """
 
 from privacy_gateway.contracts.api import (

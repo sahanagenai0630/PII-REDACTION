@@ -59,3 +59,6 @@ docs/reference/**/work/
 .vscode/
 # demo video build output (frames, voice clips); the finished video is in docs/demo/
 scripts/demo_video/out/
+
+# internal working notes, kept local
+docs/mvp_ux_plan.md

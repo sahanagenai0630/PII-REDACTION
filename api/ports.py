@@ -1,6 +1,6 @@
 """What the gateway needs from the services behind it.
 
-The gateway holds no model code (CLAUDE.md section 4). It talks to the
+The gateway holds no model code (docs/project_brief.md section 4). It talks to the
 `detector` service (detection, tokenising, vault, restore) and the `llm-proxy`
 service through these interfaces. Today both are stubs (api/stub.py); HTTP
 clients for the real services replace them once the pipeline exists.
@@ -39,7 +39,7 @@ class ProxyPort(Protocol):
 
 @dataclass(frozen=True)
 class RestoreAuditRow:
-    """One row of restore_audit (CLAUDE.md 6.5). Counts only, never values."""
+    """One row of restore_audit (docs/project_brief.md 6.5). Counts only, never values."""
 
     request_id: UUID
     caller: str

@@ -1,4 +1,4 @@
-"""Gateway API (CLAUDE.md section 6.3): /redact, /restore, /roundtrip, /health.
+"""Gateway API (docs/project_brief.md section 6.3): /redact, /restore, /roundtrip, /health.
 
 Run locally:
 

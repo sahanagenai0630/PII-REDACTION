@@ -6,7 +6,7 @@ Reads one prediction file per system ({pred-dir}/{SYSTEM}.jsonl, the format of e
 and writes report.md and report.json to --out. A system without a prediction file is shown
 as "not run". The test split goes through the same guard as everywhere else (hard rule 2).
 
-What the report contains, per CLAUDE.md section 9:
+What the report contains, per docs/project_brief.md section 9:
 - recall (strict, lenient, character) and precision (strict, lenient) by entity type x
   language x system, each with its 95% bootstrap interval over letters and n in every row;
   rows with fewer than 50 gold entities are marked as low confidence

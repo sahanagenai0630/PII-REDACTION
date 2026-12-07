@@ -1,1 +1,1 @@
-Put the files for org-poc-brief here. See CLAUDE.md section 0.
+Put the files for org-poc-brief here. See docs/project_brief.md section 0.

@@ -1,4 +1,4 @@
-"""Review layer: how many letters are held, and how many leaks a reviewer would catch (CLAUDE.md 9).
+"""Review layer: how many letters are held, and how many leaks a reviewer would catch (docs/project_brief.md 9).
 
     python -m eval.review_curve --split dev [--system C] [--pred-dir runs/dev]
 
@@ -29,9 +29,9 @@ from eval.score import load_predictions
 from privacy_gateway.engine.hold import decide
 from privacy_gateway.engine.tokenise import redact
 
-# (label, low, high); None disables the uncertain-band reason. CLAUDE.md 4 starts at 0.50-0.85.
+# (label, low, high); None disables the uncertain-band reason. docs/project_brief.md 4 starts at 0.50-0.85.
 SETTINGS: tuple[tuple[str, float | None, float | None], ...] = (
-    ("band 0.50-0.85 (CLAUDE.md start)", 0.50, 0.85),
+    ("band 0.50-0.85 (docs/project_brief.md start)", 0.50, 0.85),
     ("band 0.50-0.70 (default since 26 Nov)", 0.50, 0.70),
     ("band 0.35-0.60", 0.35, 0.60),
     ("band off", None, None),

@@ -1,4 +1,4 @@
-"""Test-split guard (CLAUDE.md hard rule 2).
+"""Test-split guard (docs/project_brief.md hard rule 2).
 
 The test split is sealed until gate G3. Every dataset loader in eval/ goes
 through this module. The test split is refused unless BOTH:
@@ -74,7 +74,7 @@ def _refuse(what: str, tracker_path: Path | None, env: Mapping[str, str] | None)
         status = gate_status("G2", tracker_path)
         reason = f"G2 status in TRACKER.md is {status!r}, not 'passed'"
     raise SealedSplitError(
-        f"{what}: the test split is sealed until G3 ({reason}). Tune and score on dev only (CLAUDE.md hard rule 2)."
+        f"{what}: the test split is sealed until G3 ({reason}). Tune and score on dev only (docs/project_brief.md hard rule 2)."
     )
 
 

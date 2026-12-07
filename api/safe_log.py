@@ -1,4 +1,4 @@
-"""safe_log: the only way request data reaches a log (CLAUDE.md hard rule 4).
+"""safe_log: the only way request data reaches a log (docs/project_brief.md hard rule 4).
 
 Logs carry request ids, entity types, placeholder names, counts and timings.
 Never the original text, never a matched value, never vault contents.

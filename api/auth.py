@@ -1,4 +1,4 @@
-"""Caller roles from the X-API-Key header (CLAUDE.md hard rule 8).
+"""Caller roles from the X-API-Key header (docs/project_brief.md hard rule 8).
 
 Keys come from GATEWAY_API_KEYS in .env.secrets (never committed), formatted as
 comma-separated `key:caller:role` entries, for example
