@@ -3,10 +3,10 @@ client-defined terms.
 
 Layers (each one is named in the trust report):
 
-    rules         POC check-digit and cue rules (pipeline/rules.py, unchanged)
-    model         POC GLiNER model (pipeline/model.py, unchanged)
+    rules         POC check-digit and cue rules (privacy_gateway/engine/rules.py), with the engine's US rules
+    model         POC GLiNER model (privacy_gateway/engine/model.py, unchanged)
     local_check   POC local-LLM second opinion (system D only)
-    global_rules  US/UK formats (idformats/global_ids.py) and partial numbers in more phrasings
+    global_rules  US/UK formats (privacy_gateway/idformats/global_ids.py) and partial numbers in more phrasings
     custom_terms  the client's own terms and patterns (mvp/terms.py)
     custom_model  the client's term descriptions given to the model as extra labels (zero-shot)
 
@@ -21,13 +21,13 @@ import re
 import time
 from dataclasses import dataclass, field
 
-from contracts.entities import MASKED, EntityType
-from contracts.span import Lang, Source, Span
-from idformats import global_ids
-from pipeline import model as model_det
-from pipeline.detect import raw_detect
-from pipeline.normalise import normalise
-from pipeline.rules import RawSpan
+from privacy_gateway.contracts.entities import MASKED, EntityType
+from privacy_gateway.contracts.span import Lang, Source, Span
+from privacy_gateway.idformats import global_ids
+from privacy_gateway.engine import model as model_det
+from privacy_gateway.engine.detect import raw_detect
+from privacy_gateway.engine.normalise import normalise
+from privacy_gateway.engine.rules import RawSpan
 from mvp.terms import TermStore
 
 B = r"(?<![A-Za-z0-9])"
@@ -289,6 +289,13 @@ def _poc_layer(r: RawSpan) -> str:
     return {"rule": "rules", "llm": "local_check"}.get(r.source, "model")
 
 
+# The engine's own US rules (privacy_gateway/engine/rules.py) and the MVP's global rules overlap on three
+# formats. The MVP keeps one name per format, so a value has the same type in the UI, the trust report and
+# the evaluation whichever rule found it (the placeholder label is the same either way). ITIN, EIN and US
+# passport numbers exist only in the engine and keep their own types.
+ENGINE_TO_MVP = {"US_SSN": "SSN", "US_ROUTING": "ROUTING_NO", "PHONE_US": "PHONE_INTL"}
+
+
 def detect_mvp(
     text: str,
     lang: str | None = None,
@@ -298,14 +305,14 @@ def detect_mvp(
     use_model: bool = True,
 ) -> MvpDetection:
     """Detect on normalised text; spans carry offsets into the ORIGINAL text."""
-    from pipeline.detect import guess_lang
+    from privacy_gateway.engine.detect import guess_lang
 
     t0 = time.perf_counter()
     lang = lang or guess_lang(text)
     norm = normalise(text)
     base_system = system if use_model else "A"
     base = [
-        MvpSpan(r.start, r.end, r.type, r.score, r.source, _poc_layer(r), r.validated)
+        MvpSpan(r.start, r.end, ENGINE_TO_MVP.get(r.type, r.type), r.score, r.source, _poc_layer(r), r.validated)
         for r in raw_detect(norm.text, base_system, lang)
     ]
     extra = global_rules(norm.text)

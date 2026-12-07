@@ -14,7 +14,7 @@ from api.mvp_router import build_mvp_router
 from api.stub import MemoryAudit, StubDetector, StubProxy
 from datagen.simple_pdf import simple_pdf
 from mvp.terms import TermStore
-from pipeline.vault import Vault
+from privacy_gateway.engine.vault import Vault
 
 OFFICER_KEY = "mvp-officer-key-0001"
 VIEWER_KEY = "mvp-viewer-key-00001"

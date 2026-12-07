@@ -10,16 +10,16 @@ from pathlib import Path
 
 import pytest
 
-from contracts.api import HoldReason
-from contracts.entities import EntityType
-from contracts.span import Lang, Source, Span
-from idformats import eu, india
-from pipeline import llm, rules
-from pipeline.detect import detect
-from pipeline.hold import decide, leftover_scan
-from pipeline.model import CHUNK_CHARS, _chunks
-from pipeline.normalise import normalise
-from pipeline.tokenise import Scope, redact, restore
+from privacy_gateway.contracts.api import HoldReason
+from privacy_gateway.contracts.entities import EntityType
+from privacy_gateway.contracts.span import Lang, Source, Span
+from privacy_gateway.idformats import eu, india
+from privacy_gateway.engine import llm, rules
+from privacy_gateway.engine.detect import detect
+from privacy_gateway.engine.hold import decide, leftover_scan
+from privacy_gateway.engine.model import CHUNK_CHARS, _chunks
+from privacy_gateway.engine.normalise import normalise
+from privacy_gateway.engine.tokenise import Scope, redact, restore
 
 ROOT = Path(__file__).resolve().parents[2]
 DEVANAGARI = str.maketrans("0123456789", "०१२३४५६७८९")

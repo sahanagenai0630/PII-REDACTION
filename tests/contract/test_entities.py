@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from contracts import (
+from privacy_gateway.contracts import (
     ENTITY_CLASS,
     LABEL_TYPES,
     MASKED,
@@ -13,7 +13,7 @@ from contracts import (
     parse_placeholder,
     placeholder,
 )
-from contracts.entities import POC_TYPES
+from privacy_gateway.contracts.entities import POC_TYPES
 
 
 def test_must_mask_set_matches_claude_md_6_2() -> None:
@@ -27,7 +27,8 @@ def test_must_mask_set_matches_claude_md_6_2() -> None:
 
 def test_stretch_and_unmasked_classes() -> None:
     nice = {t.value for t, c in ENTITY_CLASS.items() if c is EntityClass.NICE}
-    assert nice == {"GSTIN", "VOTER_ID", "PASSPORT_IN", "DL_IN", "VAT_ID"}
+    us = {"US_SSN", "US_ITIN", "US_EIN", "US_ROUTING", "US_PASSPORT", "PHONE_US"}  # masked, outside the scored set
+    assert nice == {"GSTIN", "VOTER_ID", "PASSPORT_IN", "DL_IN", "VAT_ID"} | us
     assert ENTITY_CLASS[EntityType.ORG] is EntityClass.NOT_MASKED
     assert ENTITY_CLASS[EntityType.LOCATION] is EntityClass.NOT_MASKED
 
@@ -50,16 +51,32 @@ def test_label_map(entity_type: str, label: str) -> None:
 
 
 def test_shared_label_lists_both_types() -> None:
-    # the POC contract: PHONE covers the Indian and EU phone types; the MVP adds PHONE_INTL outside POC scoring
+    # the POC contract: PHONE covers the Indian and EU phone types; the engine adds PHONE_US and the MVP
+    # PHONE_INTL, both outside the scored set
     assert set(LABEL_TYPES["PHONE"]) & POC_TYPES == {EntityType.PHONE_IN, EntityType.PHONE_EU}
-    assert set(LABEL_TYPES["PHONE"]) - POC_TYPES == {EntityType.PHONE_INTL}
+    assert set(LABEL_TYPES["PHONE"]) - POC_TYPES == {EntityType.PHONE_US, EntityType.PHONE_INTL}
 
 
 def test_mvp_types_are_outside_poc_scoring() -> None:
-    extended = {t for t in EntityType if t not in POC_TYPES}
+    extended = {t for t in EntityType if ENTITY_CLASS[t] is EntityClass.EXTENDED}
     assert {t.value for t in extended} == {"SSN", "ROUTING_NO", "UK_NINO", "SORT_CODE", "PHONE_INTL", "CUSTOM"}
-    assert all(ENTITY_CLASS[t] is EntityClass.EXTENDED for t in extended)
     assert not extended & MUST_MASK  # the POC's must-mask set (and its scoring) is unchanged
+    assert not extended & POC_TYPES
+
+
+def test_poc_types_are_the_sealed_set() -> None:
+    # the local-LLM check's prompt lists POC_TYPES: it must stay the list the sealed G3 run used
+    assert {t.value for t in POC_TYPES} == {
+        "NAME", "ADDRESS", "DOB", "PAN", "AADHAAR", "IFSC", "PHONE_IN", "UPI", "IBAN", "DE_TAXID", "FR_NIR",
+        "ES_DNI", "PHONE_EU", "CARD", "EMAIL", "ACCOUNT_NO", "POLICY_NO", "CLAIM_NO", "GSTIN", "VOTER_ID",
+        "PASSPORT_IN", "DL_IN", "VAT_ID", "ORG", "LOCATION",
+    }  # fmt: skip
+
+
+def test_us_and_mvp_types_share_placeholder_labels() -> None:
+    # the engine's US rules and the MVP's global rules may both find one value; it gets one placeholder
+    assert PLACEHOLDER_LABEL[EntityType.US_SSN] == PLACEHOLDER_LABEL[EntityType.SSN] == "SSN"
+    assert PLACEHOLDER_LABEL[EntityType.US_ROUTING] == PLACEHOLDER_LABEL[EntityType.ROUTING_NO] == "ROUTING"
 
 
 def test_placeholder_examples_from_the_brief() -> None:

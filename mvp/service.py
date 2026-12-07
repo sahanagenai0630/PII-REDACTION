@@ -20,17 +20,17 @@ from dataclasses import dataclass, field
 from typing import Any, Callable
 
 from api.safe_log import safe_log
-from contracts.api import RedactedSpan
-from contracts.entities import EntityType
-from contracts.span import Lang, Source, Span
+from privacy_gateway.contracts.api import RedactedSpan
+from privacy_gateway.contracts.entities import EntityType
+from privacy_gateway.contracts.span import Lang, Source, Span
 from mvp import guardrails, sentiment
 from mvp.detect import MvpDetection, detect_mvp
 from mvp.tasks import MAX_TOKENS, SYSTEM, MvpTask, build_prompt, offline_answer
 from mvp.terms import TermStore
 from mvp.trust import TrustReport, confidence_summary, layers_text
-from pipeline import llm
-from pipeline.hold import HOLD_HIGH, HOLD_LOW, decide, leftover_scan
-from pipeline.tokenise import Scope, redact, restore
+from privacy_gateway.engine import llm
+from privacy_gateway.engine.hold import HOLD_HIGH, HOLD_LOW, decide, leftover_scan
+from privacy_gateway.engine.tokenise import Scope, redact, restore
 
 PENDING_TTL = 24 * 3600
 

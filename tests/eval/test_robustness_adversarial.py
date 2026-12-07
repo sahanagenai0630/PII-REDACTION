@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from contracts.dataset import DatasetRecord
+from privacy_gateway.contracts.dataset import DatasetRecord
 from eval.robustness_adversarial import PERTURBATIONS, masked, perturb
 
 TEXT = "I am Rajesh Kumar, PAN AKRPK4821M, Aadhaar 3588 1399 8697."

@@ -6,7 +6,7 @@ import pytest
 
 from mvp import service as svc_mod
 from mvp.detect import MvpDetection
-from contracts.entities import EntityType
+from privacy_gateway.contracts.entities import EntityType
 from mvp.service import MvpService, ReviewEdits, apply_edits
 from mvp.tasks import MvpTask
 from tests.mvp.conftest import OFFICER, VIEWER

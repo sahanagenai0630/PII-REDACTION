@@ -157,6 +157,12 @@ We measured everything on a normal Windows laptop with an Intel CPU and no GPU, 
 runs on the CPU. The local AI is Qwen3.5 2B in Ollama. The app and the AI model are separate services, so
 the model can also run on a separate GPU machine. The detector needs no internet when it runs.
 
+The detection engine is also packaged on its own as an installable Python component, so other teams can
+build it into their apps, or run it as a small service with an OpenAI-compatible address that masks every
+message before forwarding it to the real AI and restores the answer. Its name model can run without PyTorch
+from an ONNX model pack, which found exactly the same details as the original on all 396 dev letters. The
+engine also recognises US taxpayer IDs (ITIN), employer IDs (EIN) and US passport numbers.
+
 Deployment is done with Docker Compose on one machine. The gateway and the local AI run on an internal
 network with no internet access, the containers run as a non-root user with a read-only file system, and
 only a small proxy is reachable, on the machine's own address. The smoke test passed 12 of 12 checks on the

@@ -1,4 +1,4 @@
-// Mirrors contracts/ (docs/contracts.md). Keep in step with the Python models.
+// Mirrors privacy_gateway/contracts/ (docs/contracts.md). Keep in step with the Python models.
 
 export type EntityType =
   | "NAME" | "ADDRESS" | "DOB"
@@ -7,6 +7,8 @@ export type EntityType =
   | "CARD" | "EMAIL" | "ACCOUNT_NO" | "POLICY_NO" | "CLAIM_NO"
   | "GSTIN" | "VOTER_ID" | "PASSPORT_IN" | "DL_IN" | "VAT_ID"
   | "ORG" | "LOCATION"
+  // the engine's US rules (masked, outside the scored set); the MVP shows SSN, routing and phone under its own names
+  | "US_SSN" | "US_ITIN" | "US_EIN" | "US_ROUTING" | "US_PASSPORT" | "PHONE_US"
   // MVP: global formats and the client's private terms (outside the POC's frozen scoring)
   | "SSN" | "ROUTING_NO" | "UK_NINO" | "SORT_CODE" | "PHONE_INTL" | "CUSTOM";
 

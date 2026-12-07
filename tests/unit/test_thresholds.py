@@ -6,8 +6,8 @@ import re
 from pathlib import Path
 
 from eval import pass_marks
-from pipeline import detect, escalate, hold
-from pipeline import model as model_det
+from privacy_gateway.engine import detect, escalate, hold
+from privacy_gateway.engine import model as model_det
 
 CFG = (Path(__file__).resolve().parents[2] / "configs" / "thresholds.yaml").read_text(encoding="utf-8")
 

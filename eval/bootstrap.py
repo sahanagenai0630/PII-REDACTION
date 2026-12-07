@@ -30,9 +30,9 @@ from typing import Any
 import numpy as np
 from numpy.typing import NDArray
 
-from contracts.dataset import DatasetRecord
-from contracts.entities import ENTITY_CLASS, EntityClass, EntityType
-from contracts.span import Span
+from privacy_gateway.contracts.dataset import DatasetRecord
+from privacy_gateway.contracts.entities import ENTITY_CLASS, EntityClass, EntityType
+from privacy_gateway.contracts.span import Span
 from eval.score import ALL, DocTally, Key, PredictionError, Tally, _check_preds, _score_doc
 
 RESAMPLES = 1000

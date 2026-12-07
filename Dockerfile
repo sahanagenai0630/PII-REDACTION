@@ -40,9 +40,7 @@ COPY --from=deps /opt/venv /opt/venv
 COPY --from=deps /opt/hf /opt/hf
 WORKDIR /app
 COPY api/ api/
-COPY pipeline/ pipeline/
-COPY contracts/ contracts/
-COPY idformats/ idformats/
+COPY privacy_gateway/ privacy_gateway/
 COPY app/__init__.py app/__init__.py
 COPY app/static/samples.json app/static/samples.json
 COPY docs/results/ docs/results/
@@ -63,7 +61,8 @@ ENV PATH=/opt/venv/bin:$PATH \
     DETECTOR_MODE=pipeline \
     PROXY_MODE=pipeline \
     SYNTHETIC_ONLY=true \
-    VAULT_PATH=/data/vault/vault.db \n    CUSTOM_TERMS_PATH=/data/runtime/custom_terms.yaml
+    VAULT_PATH=/data/vault/vault.db \
+    CUSTOM_TERMS_PATH=/data/runtime/custom_terms.yaml
 
 USER app
 EXPOSE 8000

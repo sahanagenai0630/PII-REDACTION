@@ -7,8 +7,8 @@ so no model is loaded.
 
 from __future__ import annotations
 
-from pipeline.detect import raw_detect
-from pipeline.rules import RawSpan
+from privacy_gateway.engine.detect import raw_detect
+from privacy_gateway.engine.rules import RawSpan
 
 
 def _model(text: str, value: str, etype: str, score: float = 0.9) -> RawSpan:
@@ -73,7 +73,7 @@ def test_name_does_not_swallow_an_overlapping_id():
 
 
 def test_id_shape_check_accepts_lookalike_digits_but_not_ticket_numbers():
-    from pipeline.detect import _has_id_shape
+    from privacy_gateway.engine.detect import _has_id_shape
 
     assert _has_id_shape("AADHAAR", "3588 l399 8697")  # OCR l for 1
     assert _has_id_shape("AADHAAR", "35881З99869О".replace("З", "3"))  # Cyrillic О for 0

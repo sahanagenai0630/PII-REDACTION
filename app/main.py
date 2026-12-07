@@ -25,12 +25,12 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from contracts.api import MAX_TEXT_CHARS
-from pipeline import llm
-from pipeline import model as model_det
-from pipeline.detect import detect, guess_lang
-from pipeline.tokenise import redact, restore
-from pipeline.vault import Vault
+from privacy_gateway.contracts.api import MAX_TEXT_CHARS
+from privacy_gateway.engine import llm
+from privacy_gateway.engine import model as model_det
+from privacy_gateway.engine.detect import detect, guess_lang
+from privacy_gateway.engine.tokenise import redact, restore
+from privacy_gateway.engine.vault import Vault
 
 ROOT = Path(__file__).resolve().parent.parent
 STATIC = Path(__file__).resolve().parent / "static"

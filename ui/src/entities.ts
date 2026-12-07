@@ -15,6 +15,12 @@ const SHORT: Partial<Record<EntityType, string>> = {
   SORT_CODE: "SORTCODE",
   PHONE_INTL: "PHONE",
   CUSTOM: "TERM",
+  US_SSN: "SSN",
+  US_ITIN: "ITIN",
+  US_EIN: "EIN",
+  US_ROUTING: "ROUTING",
+  US_PASSPORT: "PASSPORT",
+  PHONE_US: "PHONE",
 };
 
 export function labelFor(type: EntityType): string {
@@ -32,6 +38,7 @@ const CATEGORY: Record<EntityType, Category> = {
   PHONE_IN: "contact", PHONE_EU: "contact", EMAIL: "contact",
   SSN: "govid", UK_NINO: "govid", ROUTING_NO: "finance", SORT_CODE: "finance", PHONE_INTL: "contact",
   CUSTOM: "finance",
+  US_SSN: "govid", US_ITIN: "govid", US_EIN: "govid", US_PASSPORT: "govid", US_ROUTING: "finance", PHONE_US: "contact",
 };
 
 export function categoryOf(type: EntityType): Category {
@@ -77,6 +84,12 @@ const FRIENDLY: Partial<Record<EntityType, string>> = {
   SORT_CODE: "UK sort code",
   PHONE_INTL: "Phone (US / UK)",
   CUSTOM: "Private term",
+  US_SSN: "US Social Security no.",
+  US_ITIN: "US taxpayer ID (ITIN)",
+  US_EIN: "US employer ID (EIN)",
+  US_ROUTING: "US routing no.",
+  US_PASSPORT: "Passport (US)",
+  PHONE_US: "Phone (US)",
 };
 
 export function friendlyType(type: EntityType): string {

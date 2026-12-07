@@ -6,7 +6,7 @@ import random
 
 import pytest
 
-from idformats import global_ids as g
+from privacy_gateway.idformats import global_ids as g
 
 SEEDS = range(300)
 

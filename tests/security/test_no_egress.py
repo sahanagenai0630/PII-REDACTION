@@ -11,10 +11,10 @@ import socket
 
 import pytest
 
-from pipeline import llm
-from pipeline.detect import detect
-from pipeline.tokenise import redact, restore
-from pipeline.vault import Vault
+from privacy_gateway.engine import llm
+from privacy_gateway.engine.detect import detect
+from privacy_gateway.engine.tokenise import redact, restore
+from privacy_gateway.engine.vault import Vault
 
 LETTER = (
     "Dear Sir,\nI am Rajesh Kumar, PAN AKRPK4821M, Aadhaar 3588 1399 8697, IBAN DE89 3704 0044 0532 0130 00.\n"

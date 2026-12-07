@@ -1,6 +1,6 @@
 """Generators and validators for the EU identifiers in the project brief (CLAUDE.md section 7.1).
 
-Same conventions as idformats/india.py: `is_<type>_shape` says whether a string has the shape
+Same conventions as privacy_gateway/idformats/india.py: `is_<type>_shape` says whether a string has the shape
 (the rules detector masks distinctive shapes even when the check fails, hard rule 5),
 `validate_<type>` runs the full check, and `generate_<type>` makes a valid synthetic value.
 Pass a seeded `random.Random` to the generators so the dataset is reproducible. The generators

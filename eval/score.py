@@ -52,10 +52,10 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from contracts.api import System
-from contracts.dataset import DatasetRecord, Split
-from contracts.entities import ENTITY_CLASS, MASKED, EntityClass, EntityType
-from contracts.span import Span
+from privacy_gateway.contracts.api import System
+from privacy_gateway.contracts.dataset import DatasetRecord, Split
+from privacy_gateway.contracts.entities import ENTITY_CLASS, MASKED, EntityClass, EntityType
+from privacy_gateway.contracts.span import Span
 from eval.guard import (
     DatasetLoadError,
     assert_path_allowed,

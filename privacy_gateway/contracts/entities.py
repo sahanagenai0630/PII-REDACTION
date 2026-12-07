@@ -40,6 +40,13 @@ class EntityType(StrEnum):
     PASSPORT_IN = "PASSPORT_IN"
     DL_IN = "DL_IN"
     VAT_ID = "VAT_ID"
+    # United States (nice: masked, but added after the evaluation, so outside the scored must-mask set)
+    US_SSN = "US_SSN"
+    US_ITIN = "US_ITIN"
+    US_EIN = "US_EIN"
+    US_ROUTING = "US_ROUTING"
+    US_PASSPORT = "US_PASSPORT"
+    PHONE_US = "PHONE_US"
     # recorded, not masked
     ORG = "ORG"
     LOCATION = "LOCATION"
@@ -61,12 +68,21 @@ class EntityClass(StrEnum):
     EXTENDED = "extended"  # MVP types: masked, but outside the POC's frozen scoring
 
 
+_US = {
+    EntityType.US_SSN,
+    EntityType.US_ITIN,
+    EntityType.US_EIN,
+    EntityType.US_ROUTING,
+    EntityType.US_PASSPORT,
+    EntityType.PHONE_US,
+}
 _NICE = {
     EntityType.GSTIN,
     EntityType.VOTER_ID,
     EntityType.PASSPORT_IN,
     EntityType.DL_IN,
     EntityType.VAT_ID,
+    *_US,
 }
 _NOT_MASKED = {EntityType.ORG, EntityType.LOCATION}
 _EXTENDED = {
@@ -90,8 +106,9 @@ def _class(t: EntityType) -> EntityClass:
 
 
 ENTITY_CLASS: dict[EntityType, EntityClass] = {t: _class(t) for t in EntityType}
-POC_TYPES: frozenset[EntityType] = frozenset(t for t in EntityType if t not in _EXTENDED)
-"""The entity types of the sealed POC (systems A-D). The local-LLM check's prompt lists only these."""
+POC_TYPES: frozenset[EntityType] = frozenset(t for t in EntityType if t not in _EXTENDED | _US)
+"""The entity types of the sealed POC (systems A-D) as they were at the G3 run. The local-LLM check's prompt
+lists only these, so adding a type later (the MVP's types, the engine's US types) never changes that prompt."""
 
 MUST_MASK: frozenset[EntityType] = frozenset(t for t, c in ENTITY_CLASS.items() if c is EntityClass.MUST)
 MASKED: frozenset[EntityType] = frozenset(t for t, c in ENTITY_CLASS.items() if c is not EntityClass.NOT_MASKED)
@@ -105,6 +122,12 @@ _SHORT_LABELS = {
     EntityType.DE_TAXID: "TAXID",
     EntityType.FR_NIR: "NIR",
     EntityType.ES_DNI: "DNI",
+    EntityType.PHONE_US: "PHONE",
+    EntityType.US_SSN: "SSN",
+    EntityType.US_ITIN: "ITIN",
+    EntityType.US_EIN: "EIN",
+    EntityType.US_ROUTING: "ROUTING",
+    EntityType.US_PASSPORT: "PASSPORT",
     EntityType.ROUTING_NO: "ROUTING",
     EntityType.UK_NINO: "NINO",
     EntityType.SORT_CODE: "SORTCODE",
@@ -118,10 +141,10 @@ PLACEHOLDER_LABEL: dict[EntityType, str] = {t: _SHORT_LABELS.get(t, t.value) for
 LABEL_TYPES: dict[str, tuple[EntityType, ...]] = {}
 for _t, _label in PLACEHOLDER_LABEL.items():
     LABEL_TYPES[_label] = (*LABEL_TYPES.get(_label, ()), _t)
-"""Placeholder label -> the entity types that share it (PHONE -> PHONE_IN, PHONE_EU)."""
+"""Placeholder label -> the entity types that share it (PHONE -> PHONE_IN, PHONE_EU, PHONE_US)."""
 
 PLACEHOLDER_RE = re.compile(r"\[([A-Z]+(?:_[A-Z]+)*)_([1-9][0-9]*)\]")
-"""Canonical placeholder form only. The restorer's tolerant matching lives in pipeline/restore.py."""
+"""Canonical placeholder form only. The restorer's tolerant matching lives in privacy_gateway/engine/restore.py."""
 
 
 def placeholder(entity_type: EntityType, n: int) -> str:

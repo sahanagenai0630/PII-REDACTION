@@ -5,7 +5,7 @@ import uuid
 import pytest
 from pydantic import ValidationError
 
-from contracts import (
+from privacy_gateway.contracts import (
     ErrorResponse,
     HealthResponse,
     HoldReason,
@@ -17,7 +17,7 @@ from contracts import (
     RoundtripResponse,
     System,
 )
-from contracts.api import MAX_TEXT_CHARS
+from privacy_gateway.contracts.api import MAX_TEXT_CHARS
 
 
 def test_redact_request(letter: str) -> None:

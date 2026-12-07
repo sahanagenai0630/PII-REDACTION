@@ -1,31 +1,53 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+# The installable component. `pip install privacy-gateway` gives the rules detector, the placeholder
+# swap, the vault, the outgoing-prompt check and the LLM client: pure Python plus three small libraries.
+# The NER model is an extra, and its weights are a separate model pack (privacy_gateway/packs.py).
+# Everything else in this repository (api/, eval/, datagen/, ui/) is the POC around it and is not packaged.
 [project]
-name = "pii-redaction-poc"
+name = "privacy-gateway"
 version = "0.1.0"
-description = "Synthetic-data proof of concept for redacting PII before LLM calls"
+description = "Hide private details in text before it reaches an LLM, and put them back afterwards"
+readme = "PACKAGE.md"
 requires-python = ">=3.11,<3.13"
 dependencies = [
     "pydantic>=2.10,<3",
-    # gateway (api/, app/)
-    "fastapi>=0.115,<1",
-    "uvicorn>=0.32,<1",
-    "httpx>=0.28,<1",
-    # scorer (eval/); nervaluate is pinned exactly because its offsets and matching rules are version-specific
-    "numpy>=2.1,<3",
-    "nervaluate==1.2.1",
-    # data generator, vault, LLM adapter, NER model (datagen/, pipeline/)
-    "faker>=30,<40",
     "cryptography>=43,<47",
-    "google-genai>=1.0,<2",
+    "httpx>=0.28,<1",
+]
+
+[project.optional-dependencies]
+# names, addresses and dates of birth: a model pack on ONNX Runtime, no PyTorch
+ner = [
+    "numpy>=2.1,<3",
+    "onnxruntime>=1.20,<2",
+    "tokenizers>=0.20,<1",
+]
+# the original PyTorch checkpoint through the gliner package (what the evaluation ran on)
+torch = [
     "gliner>=0.2.16,<0.3",
     "torch>=2.4,<3",
     "transformers>=4.51,<5",
     "sentencepiece>=0.2,<1",
     "protobuf>=7,<8",
-    "pypdf>=5,<7",
-    "python-docx>=1.1,<2",
-    "openpyxl>=3.1,<4",
-    "python-multipart>=0.0.18,<1",
 ]
+
+# the HTTP service with an OpenAI-compatible endpoint (privacy_gateway/server.py)
+server = [
+    "fastapi>=0.115,<1",
+    "uvicorn>=0.32,<1",
+]
+
+[project.scripts]
+privacy-gateway = "privacy_gateway.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["privacy_gateway"]
+
+[tool.hatch.build.targets.sdist]
+include = ["privacy_gateway", "PACKAGE.md", "LICENSES.md"]
 
 [dependency-groups]
 dev = [
@@ -33,9 +55,34 @@ dev = [
     "ruff>=0.14,<1",
     "mypy>=1.13",
 ]
+# The POC around the component: gateway service (api/, app/), scorer (eval/), data generator (datagen/),
+# both model runtimes and the pack builder. Installed by default in this repository, never by pip.
+poc = [
+    "fastapi>=0.115,<1",
+    "uvicorn>=0.32,<1",
+    # nervaluate is pinned exactly because its offsets and matching rules are version-specific
+    "numpy>=2.1,<3",
+    "nervaluate==1.2.1",
+    "faker>=30,<40",
+    "google-genai>=1.0,<2",
+    "gliner>=0.2.16,<0.3",
+    "torch>=2.4,<3",
+    "transformers>=4.51,<5",
+    "sentencepiece>=0.2,<1",
+    "protobuf>=7,<8",
+    "onnxruntime>=1.20,<2",
+    "tokenizers>=0.20,<1",
+    "onnx>=1.17,<2",
+    # the MVP layer (mvp/): reading PDF, Word and Excel files, and file uploads to the gateway
+    "pypdf>=5,<7",
+    "python-docx>=1.1,<2",
+    "openpyxl>=3.1,<4",
+    "python-multipart>=0.0.18,<1",
+]
 
 [tool.uv]
-package = false
+package = true
+default-groups = ["dev", "poc"]
 
 [tool.uv.sources]
 torch = [{ index = "pytorch-cpu" }]

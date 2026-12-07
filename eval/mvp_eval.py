@@ -126,7 +126,7 @@ def run_detection(n: int) -> dict[str, Any]:
     from datagen.mvp_reviews import TEMPLATES, make_set
     from mvp.detect import detect_mvp
     from mvp.terms import TermStore
-    from pipeline.detect import detect
+    from privacy_gateway.engine.detect import detect
 
     records = make_set(n)
     store = TermStore(path=ROOT / "data" / "runtime" / "_eval_terms.yaml")  # the seed list, untouched
@@ -193,8 +193,8 @@ def run_guardrails() -> dict[str, Any]:
     from mvp.service import Caller, MvpService
     from mvp.tasks import MvpTask, build_prompt
     from mvp.terms import TermStore
-    from pipeline import llm
-    from pipeline.vault import Vault
+    from privacy_gateway.engine import llm
+    from privacy_gateway.engine.vault import Vault
 
     store = TermStore(path=ROOT / "data" / "runtime" / "_eval_terms.yaml")
     out: dict[str, Any] = {}
@@ -279,7 +279,7 @@ def run_longdocs(sizes: list[int]) -> dict[str, Any]:
     from mvp.documents import read_document
     from mvp.service import Caller, MvpService
     from mvp.terms import TermStore
-    from pipeline.vault import Vault
+    from privacy_gateway.engine.vault import Vault
 
     svc = MvpService(Vault(), TermStore(path=ROOT / "data" / "runtime" / "_eval_terms.yaml"))
     svc.mask_doc(read_document("w.txt", b"Warm-up: Rebecca Stone, 07700 900123."), Caller("eval", False))
@@ -319,8 +319,8 @@ def run_sentiment(n: int, provider: str | None) -> dict[str, Any]:
     from mvp.detect import detect_mvp
     from mvp.tasks import SYSTEM, MvpTask, build_prompt
     from mvp.terms import TermStore
-    from pipeline import llm
-    from pipeline.tokenise import redact, restore
+    from privacy_gateway.engine import llm
+    from privacy_gateway.engine.tokenise import redact, restore
 
     store = TermStore(path=ROOT / "data" / "runtime" / "_eval_terms.yaml")
     records = make_set(300)
@@ -451,7 +451,7 @@ def _ask_unguarded(text: str, provider: str | None) -> tuple[Any, bool, float]:
     """The baseline_unredacted arm: original SYNTHETIC text to the LOCAL model only (never Gemini here)."""
     from mvp import sentiment
     from mvp.tasks import SYSTEM, MvpTask, build_prompt
-    from pipeline import llm
+    from privacy_gateway.engine import llm
 
     if provider not in (None, "ollama"):
         raise RuntimeError("the unmasked comparison runs on the local model only")

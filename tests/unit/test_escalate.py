@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from pipeline import escalate as esc
-from pipeline.rules import RawSpan
+from privacy_gateway.engine import escalate as esc
+from privacy_gateway.engine.rules import RawSpan
 
 TEXT = "Dear Customer Care team, I am Asha Verma and my order was late."
 

@@ -24,7 +24,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from contracts.dataset import DatasetRecord, Split
+from privacy_gateway.contracts.dataset import DatasetRecord, Split
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_TRACKER = REPO_ROOT / "TRACKER.md"

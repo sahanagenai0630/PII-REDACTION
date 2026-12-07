@@ -33,9 +33,9 @@ Details: [README → Results](../README.md#results), [findings.md](findings.md),
 
 | Deliverable | Where |
 |---|---|
-| Working gateway: detect → redact → outbound check → LLM → restore, with roles, vault, hold and review | `api/`, `pipeline/` |
+| Working gateway: detect → redact → outbound check → LLM → restore, with roles, vault, hold and review | `api/`, `privacy_gateway/engine/` |
 | Product UI: Live redaction, Review queue, Results, How it works | `ui/` (React); served by the gateway |
-| Four detection systems: A rules, B model, C hybrid, D hybrid + local LLM check | `pipeline/rules.py`, `model.py`, `detect.py`, `escalate.py` |
+| Four detection systems: A rules, B model, C hybrid, D hybrid + local LLM check | `privacy_gateway/engine/rules.py`, `model.py`, `detect.py`, `escalate.py` |
 | Synthetic dataset: 2,000 letters, 6 languages, 18 identifier types, sealed test split | `data/splits/`, [dataset_card.md](dataset_card.md) |
 | Evaluation: recall by type and language with CIs, privacy run, review curves, robustness | `eval/`, `evaluation/`, `docs/results/` |
 | Security: threat model, encrypted vault, no-egress and vault tests | [security.md](security.md), `tests/security/` |

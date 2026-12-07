@@ -11,12 +11,12 @@ from __future__ import annotations
 import re
 import time
 
-from contracts.entities import MASKED, EntityType
-from contracts.span import Lang, Source, Span
-from pipeline import model as model_det
-from pipeline import rules
-from pipeline.normalise import normalise
-from pipeline.rules import RawSpan
+from privacy_gateway.contracts.entities import MASKED, EntityType
+from privacy_gateway.contracts.span import Lang, Source, Span
+from privacy_gateway.engine import model as model_det
+from privacy_gateway.engine import rules
+from privacy_gateway.engine.normalise import normalise
+from privacy_gateway.engine.rules import RawSpan
 
 CONTEXT_TYPES = {"NAME", "ADDRESS", "DOB"}
 SYSTEMS = ("A", "B", "C", "D")
@@ -221,8 +221,8 @@ def _is_noise_name(text: str) -> bool:
 
 
 def raw_detect(text: str, system: str, lang: str = "en", model_cache: list[RawSpan] | None = None) -> list[RawSpan]:
-    if system == "D":  # C, then the local LLM checks the uncertain band (pipeline/escalate.py)
-        from pipeline.escalate import escalate
+    if system == "D":  # C, then the local LLM checks the uncertain band (privacy_gateway/engine/escalate.py)
+        from privacy_gateway.engine.escalate import escalate
 
         return escalate(text, raw_detect(text, "C", lang, model_cache))
     if system == "A":

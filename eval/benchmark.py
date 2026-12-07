@@ -21,13 +21,13 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from contracts.span import Lang
+from privacy_gateway.contracts.span import Lang
 from eval.guard import SealedSplitError, load_split
-from pipeline import llm
-from pipeline import model as model_det
-from pipeline.detect import detect
-from pipeline.hold import decide
-from pipeline.tokenise import redact
+from privacy_gateway.engine import llm
+from privacy_gateway.engine import model as model_det
+from privacy_gateway.engine.detect import detect
+from privacy_gateway.engine.hold import decide
+from privacy_gateway.engine.tokenise import redact
 
 
 def peak_memory_mb() -> float | None:

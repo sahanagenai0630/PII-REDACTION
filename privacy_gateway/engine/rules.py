@@ -12,7 +12,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from idformats import eu, india, internal
+from privacy_gateway.idformats import eu, india, internal, us
 
 B = r"(?<![A-Za-z0-9])"  # left boundary
 E = r"(?![A-Za-z0-9])"  # right boundary
@@ -59,6 +59,11 @@ CUE_PHONE = _rx(
     r"phone|mobile|tel|call|contact|telefon|téléphone|teléfono|joindre|llam|erreichen|फ़ोन|मोबाइल|संपर्क|number", re.I
 )
 
+CUE_SSN = _rx(r"ssn|social[ -]security|soc\.? ?sec", re.I)
+CUE_ITIN = _rx(r"itin|taxpayer", re.I)
+CUE_EIN = _rx(r"\bf?ein\b|employer id|tax id|\btin\b", re.I)
+CUE_ROUTING = _rx(r"routing|\baba\b|\brtn\b", re.I)
+
 MONTHS = (
     r"jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?"
     r"|nov(?:ember)?|dec(?:ember)?|januar|februar|märz|mai|juni|juli|oktober|dezember|janvier|février|mars|avril|juin"
@@ -91,6 +96,16 @@ PHONE_EU_RE = _rx(
 DE_TAXID_RE = _rx(rf"{ND}\d{{2}} ?\d{{3}} ?\d{{3}} ?\d{{3}}{NDE}")
 FR_NIR_RE = _rx(rf"{ND}[12] ?\d{{2}} ?(?:0[1-9]|1[0-2]) ?(?:\d{{2}}|2[AB]) ?\d{{3}} ?\d{{3}} ?\d{{2}}{NDE}")
 ES_DNI_RE = _rx(rf"{B}[XYZ]?\d{{7,8}}[ -]?[A-Z]{E}")
+# United States. Nine digits as 3-2-4 (SSN, ITIN); "dashed" means both hyphens are written.
+US_SSN_RE = _rx(r"(?<![A-Za-z0-9])(?<![A-Za-z0-9]-)\d{3}([- ]?)\d{2}([- ]?)\d{4}(?![- ]?\d)")
+US_EIN_RE = _rx(rf"{B}\d{{2}}-\d{{7}}{NDE}")
+US_NINE_RE = _rx(rf"{B}\d{{9}}{NDE}")
+PHONE_US_RE = _rx(
+    rf"(?<![A-Za-z0-9+])(?:\+?1[ .-]?)?(?:\([2-9]\d{{2}}\)[ ]?|[2-9]\d{{2}}[ .-])[2-9]\d{{2}}[ .-]\d{{4}}{NDE}"
+)
+US_PASSPORT_CUE_RE = _rx(
+    r"(?i:passport)\s*(?i:no\.?|number|num|#)?\s*(?i:is)?\s*[:#]?\s*([A-Za-z]\d{8}|\d{9})(?![A-Za-z0-9])"
+)
 POLICY_RES = [re.compile(B + p.pattern + E) for p in internal.POLICY_PATTERNS]
 CLAIM_RES = [re.compile(B + p.pattern + E) for p in internal.CLAIM_PATTERNS]
 
@@ -346,6 +361,7 @@ def detect_ids(text: str, lang: str | None = None) -> list[RawSpan]:
         ok = eu.validate_es_dni(m.group())
         if ok or _cue_before(text, m.start(), CUE_DNI):
             add(RawSpan(m.start(), m.end(), "ES_DNI", 0.97 if ok else 0.75, validated=ok))
+    out.extend(s for s in detect_us_ids(text) if not after_account_cue(s.start, s.end))
     for rx in POLICY_RES:
         for m in rx.finditer(text):
             add(RawSpan(m.start(), m.end(), "POLICY_NO", 0.95, validated=True))
@@ -358,6 +374,41 @@ def detect_ids(text: str, lang: str | None = None) -> list[RawSpan]:
         add(RawSpan(m.start(1), m.end(1), "CLAIM_NO", 0.8))
     for m in ACCT_CUE_RE.finditer(text):
         add(RawSpan(m.start(1), m.end(1), "ACCOUNT_NO", 0.85))
+    return out
+
+
+def detect_us_ids(text: str) -> list[RawSpan]:
+    """United States identifiers (privacy_gateway/idformats/us.py). Not part of the scored evaluation.
+
+    A number written 123-45-6789 is masked as an SSN on its shape alone when it is in an issued range.
+    Without the hyphens, nine digits are too common (order and reference numbers), so a cue word is
+    needed; the leftover scan still holds a letter with an unexplained nine-digit run for a person.
+    """
+    out: list[RawSpan] = []
+    add = out.append
+    for m in US_SSN_RE.finditer(text):
+        dashed = m.group(1) == "-" and m.group(2) == "-"
+        ssn_cue = _cue_before(text, m.start(), CUE_SSN)
+        itin_cue = _cue_before(text, m.start(), CUE_ITIN)
+        if us.validate_itin(m.group()) and (dashed or itin_cue or ssn_cue):
+            add(RawSpan(m.start(), m.end(), "US_ITIN", 0.97, validated=True))
+        elif itin_cue and not ssn_cue:
+            add(RawSpan(m.start(), m.end(), "US_ITIN", 0.75, validated=False))
+        elif us.validate_ssn(m.group()) and (dashed or ssn_cue):
+            add(RawSpan(m.start(), m.end(), "US_SSN", 0.97 if dashed else 0.9, validated=True))
+        elif ssn_cue:  # never-issued range or mistyped, but the customer called it an SSN (fail closed)
+            add(RawSpan(m.start(), m.end(), "US_SSN", 0.75, validated=False))
+    for m in US_EIN_RE.finditer(text):
+        if _cue_before(text, m.start(), CUE_EIN):
+            add(RawSpan(m.start(), m.end(), "US_EIN", 0.85))
+    for m in US_NINE_RE.finditer(text):
+        if _cue_before(text, m.start(), CUE_ROUTING, 30):
+            ok = us.validate_routing(m.group())
+            add(RawSpan(m.start(), m.end(), "US_ROUTING", 0.95 if ok else 0.75, validated=ok))
+    for m in PHONE_US_RE.finditer(text):
+        add(RawSpan(m.start(), m.end(), "PHONE_US", 0.9, validated=us.validate_phone_us(m.group())))
+    for m in US_PASSPORT_CUE_RE.finditer(text):
+        add(RawSpan(m.start(1), m.end(1), "US_PASSPORT", 0.85))
     return out
 
 

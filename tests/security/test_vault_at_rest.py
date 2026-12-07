@@ -8,7 +8,7 @@ import stat
 import pytest
 from cryptography.exceptions import InvalidTag
 
-from pipeline.vault import SqliteVault, Vault, VaultConfigError, open_vault
+from privacy_gateway.engine.vault import SqliteVault, Vault, VaultConfigError, open_vault
 
 KEY = bytes(range(32))
 MAP = {"[PAN_1]": "AKRPK4821M", "[NAME_1]": "Rajesh Kumar", "[AADHAAR_1]": "3588 1399 8697"}

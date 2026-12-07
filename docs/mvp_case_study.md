@@ -191,7 +191,8 @@ carries placeholders only.
 | Layer | What we used |
 |---|---|
 | Gateway and API | Python 3.11, FastAPI, Pydantic v2 |
-| Detection | Rules with check digits (Verhoeff, Luhn, mod 97, ABA and others); GLiNER name-and-address model on CPU |
+| Detection | Rules with check digits (Verhoeff, Luhn, mod 97, ABA and others); GLiNER name-and-address model on CPU, on PyTorch or as a lighter ONNX model pack with the same results |
+| Packaged engine | The detection engine is one installable Python package (`privacy-gateway`) that other apps can embed, or run as a drop-in service with an OpenAI-compatible address |
 | Local AI | Qwen3.5 2B through Ollama, thinking off, fixed answer format |
 | Outside AI | Gemini through its OpenAI-compatible endpoint, with synthetic data only |
 | Vault | Placeholder map encrypted with AES-256-GCM, deleted after 24 hours |

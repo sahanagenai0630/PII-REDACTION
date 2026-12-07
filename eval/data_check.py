@@ -15,7 +15,7 @@ from collections import Counter
 from collections.abc import Sequence
 
 from eval.guard import SealedSplitError, load_split
-from pipeline import rules
+from privacy_gateway.engine import rules
 
 
 def check(splits: Sequence[str]) -> tuple[Counter[str], list[str], int]:

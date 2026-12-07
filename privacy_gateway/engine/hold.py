@@ -24,10 +24,10 @@ import os
 import re
 from dataclasses import dataclass
 
-from contracts.api import HoldReason
-from contracts.span import Lang, Source, Span
-from idformats import india
-from pipeline.tokenise import TOLERANT_RE
+from privacy_gateway.contracts.api import HoldReason
+from privacy_gateway.contracts.span import Lang, Source, Span
+from privacy_gateway.idformats import india
+from privacy_gateway.engine.tokenise import TOLERANT_RE
 
 HOLD_LOW = float(os.environ.get("HOLD_LOW", "0.50"))
 HOLD_HIGH = float(

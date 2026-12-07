@@ -33,8 +33,8 @@ from pathlib import Path
 
 import numpy as np
 
-from contracts.dataset import DatasetRecord
-from contracts.entities import EntityType
+from privacy_gateway.contracts.dataset import DatasetRecord
+from privacy_gateway.contracts.entities import EntityType
 from eval.guard import DEFAULT_SPLITS_DIR, assert_split_allowed, load_split
 
 VERDICTS = ("ok", "wrong_type", "wrong_span", "not_pii", "missing")

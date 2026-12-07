@@ -4,7 +4,7 @@ Changing anything here changes a frozen contract: it needs a decision log entry
 in TRACKER.md (CLAUDE.md hard rule 10).
 """
 
-from contracts.api import (
+from privacy_gateway.contracts.api import (
     ComponentStatus,
     ErrorDetail,
     ErrorResponse,
@@ -20,8 +20,8 @@ from contracts.api import (
     System,
     Task,
 )
-from contracts.dataset import DatasetRecord, DocType, GoldEntity, Meta, Split
-from contracts.entities import (
+from privacy_gateway.contracts.dataset import DatasetRecord, DocType, GoldEntity, Meta, Split
+from privacy_gateway.contracts.entities import (
     ENTITY_CLASS,
     LABEL_TYPES,
     MASKED,
@@ -32,7 +32,7 @@ from contracts.entities import (
     parse_placeholder,
     placeholder,
 )
-from contracts.span import Lang, Source, Span
+from privacy_gateway.contracts.span import Lang, Source, Span
 
 __all__ = [
     "ENTITY_CLASS",

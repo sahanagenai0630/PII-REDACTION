@@ -50,7 +50,7 @@ function kindOf(t: string): [string, string] {
   if (t === "EMAIL") return ["email", "emails"];
   if (t.startsWith("PHONE")) return ["phone", "phones"];
   if (t === "CARD") return ["card", "cards"];
-  if (["ACCOUNT_NO", "IBAN", "IFSC", "UPI", "ROUTING_NO", "SORT_CODE"].includes(t)) return ["bank detail", "bank details"];
+  if (["ACCOUNT_NO", "IBAN", "IFSC", "UPI", "ROUTING_NO", "US_ROUTING", "SORT_CODE"].includes(t)) return ["bank detail", "bank details"];
   if (t === "CUSTOM" || t.startsWith("TERM")) return ["company word", "company words"];
   return ["ID number", "ID numbers"];
 }

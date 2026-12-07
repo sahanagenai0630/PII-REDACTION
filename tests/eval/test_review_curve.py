@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from contracts.dataset import DatasetRecord
-from contracts.span import Lang, Source, Span
+from privacy_gateway.contracts.dataset import DatasetRecord
+from privacy_gateway.contracts.span import Lang, Source, Span
 from eval.review_curve import SETTINGS, curve
 
 

@@ -43,7 +43,7 @@ from api.deps import ApiError, CallerDep
 from api.safe_log import safe_log
 from mvp import batch as batch_mod
 from mvp.documents import DocumentError, pick_text_column, read_document, to_docx_bytes
-from contracts.entities import EntityType
+from privacy_gateway.contracts.entities import EntityType
 from mvp.service import REVIEW_TYPES, MvpService, ReviewEdits
 from mvp.service import Caller as SvcCaller
 from mvp.tasks import MvpTask

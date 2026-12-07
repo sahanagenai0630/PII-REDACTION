@@ -4,6 +4,7 @@ These sit next to the shared contract endpoints (CLAUDE.md 6.3) and do not chang
 
 - GET  /demo/info      which LLM and model are live, which systems are built, who the caller is
 - GET  /demo/session   demo keys for the two demo roles; only with DEMO_MODE=true and only from localhost
+                       (or from the edge proxy named by DEMO_SESSION_PROXY_HOST)
 - GET  /demo/samples   synthetic demo letters
 - GET  /demo/results   evaluation results: practice (dev) letters in full, plus the final test run (G3, 1 Dec)
 - GET  /review/queue   held letters waiting for a human (restore role: the reviewer sees the original)
@@ -18,6 +19,7 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import socket
 import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -31,13 +33,13 @@ from api.auth import Caller
 from api.deps import ApiError, CallerDep
 from api.pipeline_adapter import HeldLetter, PipelineDetector, PipelineProxy
 from api.safe_log import safe_log
-from contracts import Task
-from contracts.api import RedactedSpan
-from contracts.entities import MASKED, EntityType
-from contracts.span import Source, Span
-from pipeline import model as model_det
-from pipeline.hold import leftover_scan
-from pipeline.tokenise import redact, restore
+from privacy_gateway.contracts import Task
+from privacy_gateway.contracts.api import RedactedSpan
+from privacy_gateway.contracts.entities import MASKED, EntityType
+from privacy_gateway.contracts.span import Source, Span
+from privacy_gateway.engine import model as model_det
+from privacy_gateway.engine.hold import leftover_scan
+from privacy_gateway.engine.tokenise import redact, restore
 
 ROOT = Path(__file__).resolve().parent.parent
 SAMPLES = ROOT / "app" / "static" / "samples.json"
@@ -48,6 +50,18 @@ TEST_PRIVACY = ROOT / "docs" / "results" / "test" / "privacy_careful.json"
 LLM_INFO_TTL = 15.0  # seconds the live-LLM description is reused by /demo/info
 LLM_INFO_WAIT = 3.0  # longest a refresh may take before the last known description is used
 _LOCAL_HOSTS = {"127.0.0.1", "::1", "localhost", "testclient"}
+
+
+async def _is_proxy(host: str) -> bool:
+    """True if `host` is an address of DEMO_SESSION_PROXY_HOST (the edge proxy). Unset: nobody is the proxy."""
+    name = os.environ.get("DEMO_SESSION_PROXY_HOST", "").strip()
+    if not name or not host:
+        return False
+    try:
+        _, _, addrs = await asyncio.to_thread(socket.gethostbyname_ex, name)
+    except OSError:
+        return False
+    return host in addrs
 
 
 @dataclass(frozen=True)
@@ -130,9 +144,10 @@ def build_router(
     async def session(request: Request) -> dict[str, str]:
         host = request.client.host if request.client else ""
         # Behind the Docker proxy every request comes from the proxy's container address, never localhost.
-        # DEMO_SESSION_BEHIND_PROXY=true accepts that: the stack is published on the host's 127.0.0.1 only,
-        # and nginx itself refuses /demo/session to anything outside loopback and the Docker bridge range.
-        behind_proxy = os.environ.get("DEMO_SESSION_BEHIND_PROXY", "").lower() == "true"
+        # DEMO_SESSION_BEHIND_PROXY=true accepts that, but only from the proxy itself (DEMO_SESSION_PROXY_HOST,
+        # resolved on each call), so another container on the `core` network cannot fetch the keys directly.
+        # nginx in turn passes /demo/session only from the host's own loopback (deploy/nginx.conf).
+        behind_proxy = os.environ.get("DEMO_SESSION_BEHIND_PROXY", "").lower() == "true" and await _is_proxy(host)
         if os.environ.get("DEMO_MODE", "").lower() != "true" or (host not in _LOCAL_HOSTS and not behind_proxy):
             raise ApiError(404, "not_found", "request not accepted")
         return {

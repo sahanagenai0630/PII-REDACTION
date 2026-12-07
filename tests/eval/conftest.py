@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from contracts.dataset import DatasetRecord
-from contracts.span import Span
+from privacy_gateway.contracts.dataset import DatasetRecord
+from privacy_gateway.contracts.span import Span
 from tests.contract.conftest import LETTER, LETTER_ENTITIES
 
 __all__ = ["LETTER", "LETTER_ENTITIES", "VALUES", "make_record", "perfect_preds", "pred"]

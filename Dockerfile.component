@@ -1,0 +1,45 @@
+# syntax=docker/dockerfile:1
+# The Privacy Gateway component as a small service: the privacy-gateway package with the ONNX runtime
+# and the HTTP server. No PyTorch, no UI, no LLM. Synthetic data only until the project says otherwise.
+#
+# Two images from this file:
+#
+#   slim   no model inside; mount a model pack folder at /pack
+#     docker build -f Dockerfile.component --target slim -t privacy-gateway-component:slim .
+#     docker run --rm -p 127.0.0.1:8200:8000 -v "$PWD/models/packs/gliner-multi-pii-v1-fp16:/pack:ro" \
+#       -e PG_API_KEYS=... -e PG_UPSTREAM_URL=https://llm.example/v1 privacy-gateway-component:slim
+#
+#   full   the model pack baked in; nothing to mount
+#     docker build -f Dockerfile.component --target full -t privacy-gateway-component:full \
+#       --build-context pack=models/packs/gliner-multi-pii-v1-fp16 .
+#
+# Settings are environment variables: see privacy_gateway/server.py. The container needs no internet
+# of its own; it only calls PG_UPSTREAM_URL. It runs as a non-root user and works with --read-only.
+
+FROM python:3.11-slim-bookworm AS build
+COPY --from=ghcr.io/astral-sh/uv:0.11 /uv /bin/uv
+ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never UV_PROJECT_ENVIRONMENT=/opt/venv
+WORKDIR /src
+COPY pyproject.toml uv.lock PACKAGE.md LICENSES.md ./
+COPY privacy_gateway/ privacy_gateway/
+# locked versions; only the component and its two extras, none of the POC's dependencies
+RUN uv sync --locked --no-default-groups --extra ner --extra server --no-editable
+
+FROM python:3.11-slim-bookworm AS slim
+RUN groupadd --system --gid 10001 app && useradd --system --uid 10001 --gid app --home /home/app app \
+ && mkdir -p /pack /data && chown app:app /data
+COPY --from=build /opt/venv /opt/venv
+ENV PATH=/opt/venv/bin:$PATH \
+    PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PII_MODEL_BACKEND=onnx \
+    PII_MODEL_PACK=/pack
+USER app
+WORKDIR /home/app
+EXPOSE 8000
+HEALTHCHECK --interval=15s --timeout=5s --start-period=60s --retries=5 \
+  CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4).status == 200 else 1)"
+CMD ["privacy-gateway", "serve", "--host", "0.0.0.0", "--port", "8000"]
+
+FROM slim AS full
+COPY --from=pack manifest.json model.onnx tokenizer.json /pack/

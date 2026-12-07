@@ -29,10 +29,10 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from contracts.dataset import DatasetRecord
-from contracts.entities import ENTITY_CLASS, EntityClass
+from privacy_gateway.contracts.dataset import DatasetRecord
+from privacy_gateway.contracts.entities import ENTITY_CLASS, EntityClass
 from eval.guard import SealedSplitError, load_split
-from pipeline.detect import detect
+from privacy_gateway.engine.detect import detect
 
 Gold = tuple[int, int, str]  # start, end, type
 

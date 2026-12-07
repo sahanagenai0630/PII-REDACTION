@@ -8,9 +8,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from contracts.dataset import DatasetRecord
-from contracts.entities import ENTITY_CLASS, EntityClass, EntityType
-from contracts.span import Span
+from privacy_gateway.contracts.dataset import DatasetRecord
+from privacy_gateway.contracts.entities import ENTITY_CLASS, EntityClass, EntityType
+from privacy_gateway.contracts.span import Span
 from eval import report, score
 from eval.bootstrap import GROUPS, Bootstrap, group_key, resample_weights, tabulate
 from eval.score import ALL

@@ -20,10 +20,10 @@ from pathlib import Path
 
 from faker import Faker
 
-from contracts.dataset import DatasetRecord
+from privacy_gateway.contracts.dataset import DatasetRecord
 from datagen.templates import HONORIFICS, POOLS, WORD_NAMES_EU, WORD_NAMES_IN
 from datagen.templates_test import TEST_POOLS
-from idformats import eu, india, internal
+from privacy_gateway.idformats import eu, india, internal
 
 GENERATOR_VERSION = "1.0"
 LANGS = ["en", "hi", "hi-Latn", "de", "fr", "es"]

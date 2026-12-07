@@ -13,7 +13,7 @@ import json
 import random
 from pathlib import Path
 
-from idformats import global_ids as g
+from privacy_gateway.idformats import global_ids as g
 
 
 ROOT = Path(__file__).resolve().parent.parent

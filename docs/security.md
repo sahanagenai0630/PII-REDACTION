@@ -61,7 +61,7 @@ Everything left of the outbound check runs on one machine and never opens a conn
 The normaliser fully neutralises zero-width characters and foreign digits. The hybrid used to score well
 below the model alone on hyphenated, line-split and look-alike IDs: a rule matched part of the ID and won
 the merge, and model ID guesses below 0.6 were discarded although these IDs score 0.40-0.49. Two fixes
-are now combined in `pipeline/detect.py` (tests in `tests/unit/test_hybrid_merge.py`):
+are now combined in `privacy_gateway/engine/detect.py` (tests in `tests/unit/test_hybrid_merge.py`):
 - the merge keeps the union of overlapping ID spans, and model ID guesses are kept down to 0.35;
 - a model guess typed PAN, Aadhaar, card, IBAN or IFSC must have that ID's shape, ignoring spaces,
   hyphens and OCR or Cyrillic look-alike characters, which removes ticket and order numbers.

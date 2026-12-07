@@ -11,8 +11,8 @@ import pytest
 
 from mvp.service import Caller, MvpService
 from mvp.terms import TermStore
-from pipeline import llm
-from pipeline.vault import Vault
+from privacy_gateway.engine import llm
+from privacy_gateway.engine.vault import Vault
 
 
 @pytest.fixture(autouse=True)

@@ -20,8 +20,8 @@ from dataclasses import dataclass, field
 
 from mvp.detect import global_rules
 from mvp.terms import TermStore
-from pipeline import llm, rules
-from pipeline.tokenise import TOLERANT_RE, restore
+from privacy_gateway.engine import llm, rules
+from privacy_gateway.engine.tokenise import TOLERANT_RE, restore
 
 MAX_CHARS = 200_000
 

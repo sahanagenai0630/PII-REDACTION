@@ -16,7 +16,7 @@ import random
 import re
 from dataclasses import dataclass, field
 
-from idformats import global_ids as g
+from privacy_gateway.idformats import global_ids as g
 
 FIRST = [
     "Rebecca",

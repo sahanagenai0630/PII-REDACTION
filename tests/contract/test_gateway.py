@@ -13,7 +13,7 @@ from api.app import app_from_env, create_app
 from api.auth import KeyRing, Role
 from api.safe_log import scrub
 from api.stub import MemoryAudit, StubDetector, StubProxy
-from contracts import HealthResponse, RedactResponse, RestoreResponse, RoundtripResponse
+from privacy_gateway.contracts import HealthResponse, RedactResponse, RestoreResponse, RoundtripResponse
 
 RESTORE_KEY = "test-restore-key-0001"
 REDACT_KEY = "test-redact-key-00001"

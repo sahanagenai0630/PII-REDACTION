@@ -231,7 +231,9 @@ hold logic, egress guard and LLM clients.
 
 | Part | Where | What it does |
 |---|---|---|
-| Global ID formats | `idformats/global_ids.py` | Validators and generators for US SSN, ABA routing (checksum), UK National Insurance, sort code, US and UK phones (fiction ranges for generation) |
+| Packaged engine | `privacy_gateway/` (`PACKAGE.md`) | The detection engine as one installable component: rules, NER model, placeholders, vault, outgoing check and LLM client, with a small Python interface (`Gateway.redact`, `guard`, `restore`, `chat`, and `Conversation` for one numbering across several texts). The MVP and the POC gateway both run on it |
+| US identifiers in the engine | `privacy_gateway/idformats/us.py` | SSN, ITIN, EIN, ABA routing, US passport and US phone. The MVP shows SSN, routing and phone under its own names, so a value has one name whichever rule found it; ITIN, EIN and US passport are new coverage |
+| Global ID formats | `privacy_gateway/idformats/global_ids.py` | Validators and generators for US SSN, ABA routing (checksum), UK National Insurance, sort code, US and UK phones (fiction ranges for generation) |
 | Detection | `mvp/detect.py` | POC detection (system C or D) plus global rules, more partial-number phrasings, sign-off names, private terms (exact, pattern, and model-matched by description); union on overlap; offsets mapped back to the original text |
 | Private terms | `mvp/terms.py`, `configs/custom_terms.yaml` | Thread-safe store; the seed list is in git, the client's working copy is in `data/runtime/` (git-ignored); regular expressions are checked for nested quantifiers (no hangs) |
 | Sentiment | `mvp/sentiment.py` | Answer format (Pydantic model and JSON schema given to the model), parsing, grounding check, keyword baseline |
@@ -278,6 +280,11 @@ No new model. The MVP uses the POC's two models:
 - **Name and address finder:** `urchade/gliner_multi_pii-v1` (GLiNER, Apache 2.0), CPU, offline at run time.
   The MVP also passes each private-term description to it as an extra label, so it finds similar words
   without retraining.
+- **Model packs without PyTorch:** the same name model can also run on ONNX Runtime from a model pack
+  (`model.onnx`, `tokenizer.json` and a manifest with a SHA-256 for every file). On the dev split the full
+  and half-size packs found exactly the same spans as PyTorch on all 396 letters, and system C kept the
+  same results. Ordinary 8-bit compression lost most detections, so it is not offered. The engine uses a
+  pack when one is installed, and PyTorch otherwise, so the evaluated set-up is unchanged.
 - **Local AI:** Qwen3.5 through Ollama (2B installed on the demo laptop; 4B is the default when installed),
   thinking off, JSON schema enforced while generating for sentiment. Gemini is allowed only with
   `SYNTHETIC_ONLY=true`.
@@ -324,6 +331,14 @@ asked, so the model can also move to a separate GPU machine (`OLLAMA_URL`).
   the 256 KB limit everywhere else. The smoke test adds seven MVP checks: the routes are served, a US review is
   masked, one numbering per chat, a file is read and masked, files over 256 KB get through the proxy, the
   extension downloads, and the word list can be saved. All MVP checks pass against the exact set of files in the image.
+
+- **A drop-in service for other systems:** `Dockerfile.component` builds the engine on its own as an HTTP
+  service with an OpenAI-compatible endpoint (`/v1/chat/completions`). An existing app points its AI
+  address at the gateway: the gateway masks the messages, checks them, forwards them to the real AI
+  (`PG_UPSTREAM_URL`), and puts the details back into the answer. Images and files are refused, and held
+  requests are never sent.
+- **Service keys and the demo keys:** named service keys come from `.env.secrets`, and the demo keys are
+  handed only to the machine's own browser, through the proxy.
 
 ```sh
 make deploy-setup   # once: vault key, build the image, download the local AI model
@@ -479,7 +494,8 @@ python -m eval.mvp_eval sentiment --n 40  # needs Ollama; about a minute per tex
 1. The leads decide on D14 (scope, contract change, dependencies).
 2. A pilot on a client's own (consented, or synthetic-from-real-format) samples to measure real-traffic recall.
 3. Persistent stores for held requests, batches and the audit; a role for "terms admin" separate from restore.
-4. OCR for scanned PDFs; more countries' ID formats on request.
+4. OCR for scanned PDFs; more countries' ID formats on request; publishing the packaged engine and its
+   model packs inside the company, so other teams can add it to their own apps.
 5. Browser extension: a pilot team, with IT installing it through browser policy and setting the gateway
    address and key; attaching files inside the chat sites themselves (today a file goes through the popup).
 6. Names are where the next gains are (91% on these texts): fine-tune the NER model on more name styles,

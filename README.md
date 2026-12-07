@@ -256,17 +256,17 @@ real values are put back afterwards for people allowed to see them.
 
 | Step | What it does | Code |
 |---|---|---|
-| Normalise | Unicode NFKC, removes zero-width characters, turns digits from any script (Devanagari ७३९४, full-width) into 0-9, and keeps an exact offset map back to the original | `pipeline/normalise.py` |
-| **A · Rules** | Patterns plus checksums (Verhoeff, Luhn, IBAN mod-97, ISO 7064, NIR key, DNI mod-23) plus cue words in six languages. An ID that fails its checksum is still masked when its shape is distinctive or a cue word is near | `pipeline/rules.py` |
-| **B · Model** | [GLiNER multi-PII](https://huggingface.co/urchade/gliner_multi_pii-v1) (mDeBERTa-v3 backbone, about 300M parameters, Apache-2.0), CPU only, offline, long letters split into chunks | `pipeline/model.py` |
-| **C · Hybrid** | Rules for structured IDs, the model for names, addresses and dates of birth, merged by priority and length | `pipeline/detect.py` |
-| **D · Hybrid + LLM check** | C, then model spans scored 0.50-0.85 go to a local Qwen3.5 model (Ollama) with 200 characters of context, thinking off, a fixed JSON schema. It can only unmask. A timeout, invalid JSON or unknown type keeps the mask | `pipeline/escalate.py` |
-| Placeholders | `[NAME_1]`, `[PAN_1]`, `[ACCT_1]`, `[PHONE_1]` … The same value gets the same placeholder. Placeholder-like text already in the letter is never reused | `pipeline/tokenise.py` |
-| Vault | Placeholder map per request, AES-256-GCM encrypted and bound to its request id, 24 h expiry, never logged. `make demo` keeps it in an owner-only SQLite file (`data/vault/vault.db`, key in `.env.secrets`) so it survives restarts | `pipeline/vault.py` |
-| Hold | Holds a letter for a human if a model span is uncertain, something personal-looking is still visible after redaction, a Hinglish name was found with low confidence, or an ID-shaped number fails its checksum with no cue | `pipeline/hold.py` |
-| Outbound check | Re-scans the exact outgoing prompt; any identifier still visible blocks the call | `pipeline/llm.py` |
-| LLM | Local first: Ollama Qwen3.5, then llama.cpp, then an offline stub. Gemini only on request and only with `SYNTHETIC_ONLY=true` | `pipeline/llm.py` |
-| Restore | Puts values back for the restore role only, with an audit row. Accepts `[NAME_1]`, `NAME_1`, `[name 1]`, `[ NAME-1 ]`. Placeholders the model invented (`[DATE_1]`) or without a number (`[NAME]`) are flagged, never guessed | `pipeline/tokenise.py`, `api/` |
+| Normalise | Unicode NFKC, removes zero-width characters, turns digits from any script (Devanagari ७३९४, full-width) into 0-9, and keeps an exact offset map back to the original | `privacy_gateway/engine/normalise.py` |
+| **A · Rules** | Patterns plus checksums (Verhoeff, Luhn, IBAN mod-97, ISO 7064, NIR key, DNI mod-23) plus cue words in six languages. An ID that fails its checksum is still masked when its shape is distinctive or a cue word is near | `privacy_gateway/engine/rules.py` |
+| **B · Model** | [GLiNER multi-PII](https://huggingface.co/urchade/gliner_multi_pii-v1) (mDeBERTa-v3 backbone, about 300M parameters, Apache-2.0), CPU only, offline, long letters split into chunks | `privacy_gateway/engine/model.py` |
+| **C · Hybrid** | Rules for structured IDs, the model for names, addresses and dates of birth, merged by priority and length | `privacy_gateway/engine/detect.py` |
+| **D · Hybrid + LLM check** | C, then model spans scored 0.50-0.85 go to a local Qwen3.5 model (Ollama) with 200 characters of context, thinking off, a fixed JSON schema. It can only unmask. A timeout, invalid JSON or unknown type keeps the mask | `privacy_gateway/engine/escalate.py` |
+| Placeholders | `[NAME_1]`, `[PAN_1]`, `[ACCT_1]`, `[PHONE_1]` … The same value gets the same placeholder. Placeholder-like text already in the letter is never reused | `privacy_gateway/engine/tokenise.py` |
+| Vault | Placeholder map per request, AES-256-GCM encrypted and bound to its request id, 24 h expiry, never logged. `make demo` keeps it in an owner-only SQLite file (`data/vault/vault.db`, key in `.env.secrets`) so it survives restarts | `privacy_gateway/engine/vault.py` |
+| Hold | Holds a letter for a human if a model span is uncertain, something personal-looking is still visible after redaction, a Hinglish name was found with low confidence, or an ID-shaped number fails its checksum with no cue | `privacy_gateway/engine/hold.py` |
+| Outbound check | Re-scans the exact outgoing prompt; any identifier still visible blocks the call | `privacy_gateway/engine/llm.py` |
+| LLM | Local first: Ollama Qwen3.5, then llama.cpp, then an offline stub. Gemini only on request and only with `SYNTHETIC_ONLY=true` | `privacy_gateway/engine/llm.py` |
+| Restore | Puts values back for the restore role only, with an audit row. Accepts `[NAME_1]`, `NAME_1`, `[name 1]`, `[ NAME-1 ]`. Placeholders the model invented (`[DATE_1]`) or without a number (`[NAME]`) are flagged, never guessed | `privacy_gateway/engine/tokenise.py`, `api/` |
 | Gateway | Contract endpoints, roles, restore and review audit, one error format that never echoes the input, logging through an allow-list | `api/` |
 
 **Identifiers covered (18 types).** Name, address, date of birth. India: PAN, Aadhaar, IFSC, UPI ID,
@@ -479,11 +479,17 @@ and look-alike numbers. Test letters use their own sealed templates. Details and
 ## Repository layout
 
 ```
-api/            gateway: contract endpoints, roles, audit, safe logging, product and review endpoints
-pipeline/       normalise, rules (A), model (B), detect and merge (C), escalate (D), tokenise and restore,
-                vault, hold, LLM adapter with the outbound check
-idformats/      ID generators and validators: india.py, eu.py, internal.py (account, policy, claim)
-contracts/      shared Pydantic contracts: spans, entity types, placeholder labels, dataset records, API
+privacy_gateway/  the installable component (PACKAGE.md): `pip install privacy-gateway`
+  gateway.py      public surface: Gateway.redact / guard / restore / chat
+  engine/         normalise, rules (A), model (B), detect and merge (C), escalate (D), tokenise and restore,
+                  vault, hold, LLM adapter with the outbound check, onnx_ner (the model without PyTorch)
+  idformats/      ID generators and validators: india.py, eu.py, internal.py (account, policy, claim)
+  contracts/      shared Pydantic contracts: spans, entity types, placeholder labels, dataset records, API
+  packs.py        model packs: install, list, choose (the weights are not in the Python package)
+  llm_client.py   the answering LLM: any OpenAI-compatible endpoint
+  server.py       the component as an HTTP service with an OpenAI-compatible endpoint (Dockerfile.component)
+  cli.py          `privacy-gateway pack install|list|use`, `redact`, `doctor`, `serve`
+api/            gateway service: contract endpoints, roles, audit, safe logging, product and review endpoints
 datagen/        synthetic letter generator and templates (main and sealed test-only)
 evaluation/     run.py: scores the systems and saves predictions
 eval/           report, bootstrap, pass marks, review curve, privacy run, data check, label review, guard
@@ -492,8 +498,12 @@ app/            the earlier single-page demo (make demo-lite)
 data/splits/    train, dev and test JSONL (committed) and the test hash
 docs/           results, dataset card, contracts, findings, architecture, project brief
 tests/          unit, contract, gateway and evaluation tests
-scripts/        demo.py (start the product), status.py (tracker status)
+scripts/        demo.py (start the product), status.py (tracker status), build_model_pack.py (ONNX model
+                pack from the checkpoint), compare_model_packs.py (does a pack detect what PyTorch detects?)
 ```
+
+Until 6 Dec 2026 `engine/`, `idformats/` and `contracts/` were the top-level folders `pipeline/`,
+`idformats/` and `contracts/`. Older documents (TRACKER.md, the project brief) still use those names.
 
 ---
 
@@ -505,6 +515,10 @@ scripts/        demo.py (start the product), status.py (tracker status)
   them. The encrypted vault is a design choice, not a compliance claim.
 - **Indirect identifiers are out of scope.** A rare job title plus a small town can identify someone
   without any labelled detail.
+- **United States identifiers were added after the evaluation** (`privacy_gateway/idformats/us.py`, 7 Dec
+  2026): Social Security number, ITIN, EIN, routing number, passport and phone. They have unit tests but
+  no synthetic letters and no score. On the dev split they fire five times, each on an Indian phone number
+  that was already masked. The sealed test split was scored before they existed.
 - **Drift.** New ID formats or new letter types need re-testing before anyone relies on these numbers.
 - **Dev numbers are optimistic**, because the rules were written against the same templates. The sealed
   test split, scored once on 1 December, is the fair measure.

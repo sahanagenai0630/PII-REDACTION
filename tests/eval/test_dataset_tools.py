@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from contracts.dataset import DatasetRecord
+from privacy_gateway.contracts.dataset import DatasetRecord
 from eval import dataset_stats, label_review
 from eval.guard import SealedSplitError
 from tests.eval.conftest import LETTER_ENTITIES, VALUES, make_record
