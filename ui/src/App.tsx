@@ -3,7 +3,7 @@ import { api, hasSession, startSession, v2 } from "./api";
 import styles from "./App.module.css";
 import { Icon, type IconName } from "./components/Icon";
 import { About } from "./pages/About";
-import { Check } from "./pages/Check";
+import { Check, HOLD_EXAMPLE } from "./pages/Check";
 import { Extension } from "./pages/Extension";
 import { Protect } from "./pages/Protect";
 import { Results } from "./pages/Results";
@@ -48,6 +48,10 @@ export default function App() {
   const [info, setInfo] = useState<DemoInfo | null>(null);
   const [offline, setOffline] = useState(false);
   const [ready, setReady] = useState(false); // pages wait for the access key, so no request goes out without it
+  // "See an example" on To check: the example runs on the main page, then the page comes back here
+  const [guided, setGuided] = useState<string | null>(null);
+  const dock = useDock();
+  const backToCheck = useRef(false);
   const [canEdit, setCanEdit] = useState(false);
   const [held, setHeld] = useState(0);
   const misses = useRef(0);
@@ -130,7 +134,21 @@ export default function App() {
       </a>
 
       {/* a floating dock instead of a header or a sidebar */}
-      <nav className={styles.dock} aria-label="Sections">
+      <nav ref={dock.ref} className={`${styles.dock} ${dock.pos ? styles.dockMoved : ""}`} style={dock.style} aria-label="Sections">
+        <span
+          className={styles.grip}
+          role="button"
+          tabIndex={0}
+          aria-label="Move the menu (drag); double-click to put it back"
+          title="Drag to move · double-click to put it back"
+          onPointerDown={dock.onPointerDown}
+          onPointerMove={dock.onPointerMove}
+          onPointerUp={dock.onPointerUp}
+          onDoubleClick={dock.reset}
+          onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && dock.reset()}
+        >
+          <span />
+        </span>
         {[...TABS, ...MORE].map((t, i) => (
           <span key={t.id} className={styles.dockSlot}>
             {i === TABS.length && <span className={styles.divider} aria-hidden="true" />}
@@ -162,8 +180,28 @@ export default function App() {
               <span className={styles.spinner} /> Connecting…
             </div>
           )}
-          {ready && tab === "protect" && <Protect aiName={aiName} onHeld={() => void refresh()} onOpenCheck={() => go("check")} />}
-          {ready && tab === "check" && <Check onChanged={() => void refresh()} onTry={() => go("protect")} />}
+          {ready && tab === "protect" && <Protect
+              aiName={aiName}
+              guided={guided}
+              onGuidedStarted={() => setGuided(null)}
+              onHeld={() => {
+                void refresh();
+                if (backToCheck.current) {
+                  backToCheck.current = false;
+                  window.setTimeout(() => go("check"), 2600);
+                }
+              }}
+              onOpenCheck={() => go("check")}
+            />}
+          {ready && tab === "check" && <Check
+              onChanged={() => void refresh()}
+              onTry={() => go("protect")}
+              onExample={() => {
+                backToCheck.current = true;
+                setGuided(HOLD_EXAMPLE);
+                go("protect");
+              }}
+            />}
           {ready && tab === "words" && <Terms canEdit={canEdit} />}
           {ready && tab === "results" && <Results />}
           {ready && tab === "how" && <About onTry={() => go("protect")} />}
@@ -172,4 +210,67 @@ export default function App() {
       </div>
     </div>
   );
+}
+
+const DOCK_KEY = "pg.dockPosition";
+
+/** The floating dock can be dragged by its grip anywhere on the screen; the place is remembered in this
+ *  browser. A double-click on the grip puts it back at the bottom centre. Phones keep it along the bottom. */
+function useDock() {
+  const ref = useRef<HTMLElement>(null);
+  const grab = useRef<{ dx: number; dy: number } | null>(null);
+  const [pos, setPos] = useState<{ x: number; y: number } | null>(() => {
+    try {
+      const v = JSON.parse(localStorage.getItem(DOCK_KEY) ?? "null") as { x: number; y: number } | null;
+      return v && Number.isFinite(v.x) && Number.isFinite(v.y) ? v : null;
+    } catch {
+      return null;
+    }
+  });
+
+  const clamp = useCallback((x: number, y: number) => {
+    const r = ref.current?.getBoundingClientRect();
+    const w = r?.width ?? 0;
+    const h = r?.height ?? 0;
+    return {
+      x: Math.round(Math.min(Math.max(8, x), Math.max(8, window.innerWidth - w - 8))),
+      y: Math.round(Math.min(Math.max(8, y), Math.max(8, window.innerHeight - h - 8))),
+    };
+  }, []);
+
+  // keep it on screen when the window gets smaller
+  useEffect(() => {
+    const onResize = () => setPos((p) => (p ? clamp(p.x, p.y) : p));
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [clamp]);
+
+  const phone = () => window.matchMedia("(max-width: 520px)").matches;
+  return {
+    ref,
+    pos,
+    style: pos && !phone() ? { left: pos.x, top: pos.y, bottom: "auto", transform: "none" } : undefined,
+    onPointerDown(e: React.PointerEvent<HTMLElement>) {
+      const r = ref.current?.getBoundingClientRect();
+      if (!r || phone()) return;
+      e.preventDefault();
+      e.currentTarget.setPointerCapture(e.pointerId);
+      grab.current = { dx: e.clientX - r.left, dy: e.clientY - r.top };
+    },
+    onPointerMove(e: React.PointerEvent<HTMLElement>) {
+      if (grab.current) setPos(clamp(e.clientX - grab.current.dx, e.clientY - grab.current.dy));
+    },
+    onPointerUp() {
+      if (!grab.current) return;
+      grab.current = null;
+      setPos((p) => {
+        if (p) localStorage.setItem(DOCK_KEY, JSON.stringify(p));
+        return p;
+      });
+    },
+    reset() {
+      localStorage.removeItem(DOCK_KEY);
+      setPos(null);
+    },
+  };
 }

@@ -56,6 +56,44 @@
   animation: dockIn var(--t-slow) var(--ease-out) both;
 }
 
+/* after a drag: placed by left/top, so the entry animation must not move it sideways */
+.dockMoved {
+  animation-name: dockInPhone;
+}
+
+/* the grip: six dots on the left edge, the only part that drags */
+.grip {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  width: 16px;
+  margin: 0 2px 0 -2px;
+  border-radius: 8px;
+  color: var(--slate-400);
+  cursor: grab;
+  touch-action: none;
+  transition: color var(--t-fast) var(--ease-out), background var(--t-fast) var(--ease-out);
+}
+
+.grip:hover {
+  color: var(--slate-600);
+  background: rgb(11 27 41 / 5%);
+}
+
+.grip:active {
+  cursor: grabbing;
+}
+
+.grip:focus-visible {
+  outline: 2px solid var(--blue);
+}
+
+.grip span {
+  width: 6px;
+  height: 18px;
+  background: radial-gradient(circle, currentColor 1.3px, transparent 1.6px) 0 0 / 3px 6px;
+}
+
 .dockSlot {
   display: flex;
   align-items: center;
@@ -262,6 +300,9 @@
     font-size: 9.5px;
   }
   .divider {
+    display: none;
+  }
+  .grip {
     display: none;
   }
   .dot {

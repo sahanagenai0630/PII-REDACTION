@@ -15,6 +15,10 @@
   top: 16px;
 }
 
+.list[hidden] {
+  display: none;
+}
+
 .item {
   all: unset;
   box-sizing: border-box;

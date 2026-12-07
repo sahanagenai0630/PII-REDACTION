@@ -70,7 +70,19 @@ function typeSummary(types: string[]): string {
     .join(" · ");
 }
 
-export function Protect({ aiName, onHeld, onOpenCheck }: { aiName: string; onHeld: () => void; onOpenCheck: () => void }) {
+export function Protect({
+  aiName,
+  guided = null,
+  onGuidedStarted = () => undefined,
+  onHeld,
+  onOpenCheck,
+}: {
+  aiName: string;
+  guided?: string | null;
+  onGuidedStarted?: () => void;
+  onHeld: () => void;
+  onOpenCheck: () => void;
+}) {
   const [examples, setExamples] = useState<Example[]>([]);
   const [exampleId, setExampleId] = useState("");
   const [text, setText] = useState("");
@@ -96,6 +108,7 @@ export function Protect({ aiName, onHeld, onOpenCheck }: { aiName: string; onHel
   const areaRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
+  const autoRun = useRef(false); // the guided example from To check drafts a reply once its details are hidden
 
   useEffect(() => {
     Promise.all([v2.samples().catch(() => []), api.samples().catch(() => [])]).then(([mvp, letters]) => {
@@ -231,6 +244,25 @@ export function Protect({ aiName, onHeld, onOpenCheck }: { aiName: string; onHel
   const ready = doc ? true : Boolean(scan) && !scanning && text.trim().length > 0;
   const mayHold = !doc && (scan?.hold_reasons?.length ?? 0) > 0;
   const slim = folded && !doc && Boolean(scan) && Boolean(text.trim());
+
+  // "See an example" on To check: show the example here, hide its details, then draft a reply (it is held)
+  useEffect(() => {
+    if (!guided) return;
+    onGuidedStarted();
+    setDoc(null);
+    setDocFile(null);
+    setExampleId("");
+    setText(guided);
+    setSuggested("draft_email");
+    setEditing(false);
+    clearResult();
+    autoRun.current = true;
+  }, [guided]);
+  useEffect(() => {
+    if (!autoRun.current || !ready || running) return;
+    autoRun.current = false;
+    void run("draft_email");
+  }, [ready, running]);
 
   const spans = useMemo(() => (res?.spans ?? []) as RedactedSpan[], [res]);
   const types = useMemo(() => {

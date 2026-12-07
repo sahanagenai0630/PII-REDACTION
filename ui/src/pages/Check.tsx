@@ -32,7 +32,8 @@ const KINDS: { type: EntityType; label: string }[] = [
 ];
 
 /** A letter with an unclear reference number and no word saying what it is: the gateway holds it. */
-const EXAMPLE =
+/** The example for this page: an unclear long number, so it is held for a person. Run on the main page. */
+export const HOLD_EXAMPLE =
   "Dear Sir,\nMy reference is 4521 8890 1234 5 and the money has still not arrived.\nI am Rohan Mehta, you can reach me on +91 98201 44551.\nRegards,\nRohan Mehta";
 
 function ago(t: number): string {
@@ -48,11 +49,11 @@ interface Added {
   type: EntityType;
 }
 
-export function Check({ onChanged, onTry }: { onChanged: () => void; onTry: () => void }) {
+export function Check({ onChanged, onTry, onExample }: { onChanged: () => void; onTry: () => void; onExample: () => void }) {
   const [items, setItems] = useState<V2Held[] | null>(null);
   const [denied, setDenied] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
-  const [busy, setBusy] = useState<"" | "send" | "reject" | "example">("");
+  const [busy, setBusy] = useState<"" | "send" | "reject">("");
   const [error, setError] = useState("");
   const [done, setDone] = useState<{ id: string; res: V2Analysis; text: string; spans: RedactedSpan[] } | null>(null);
 
@@ -71,21 +72,6 @@ export function Check({ onChanged, onTry }: { onChanged: () => void; onTry: () =
   useEffect(() => {
     void load();
   }, [load]);
-
-  async function tryExample() {
-    setBusy("example");
-    setError("");
-    try {
-      await v2.analyse(EXAMPLE, "draft_email");
-      setDone(null);
-      await load();
-      onChanged();
-    } catch (e) {
-      setError(e instanceof GatewayError ? e.message : String(e));
-    } finally {
-      setBusy("");
-    }
-  }
 
   async function decide(item: V2Held, approve: boolean, added: Added[], shown: RedactedSpan[]) {
     setBusy(approve ? "send" : "reject");
@@ -145,8 +131,8 @@ export function Check({ onChanged, onTry }: { onChanged: () => void; onTry: () =
             title="Nothing is waiting"
             text="All clear for now."
             action={
-              <button type="button" className={`${ui.btn} ${ui.secondary}`} onClick={() => void tryExample()} disabled={Boolean(busy)}>
-                {busy === "example" ? <span className={`${flow.spinner} ${styles.darkSpin}`} /> : <Icon name="play" size={15} />}
+              <button type="button" className={`${ui.btn} ${ui.secondary}`} onClick={onExample} disabled={Boolean(busy)}>
+                <Icon name="play" size={15} />
                 See an example
               </button>
             }
