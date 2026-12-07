@@ -39,6 +39,14 @@ function pct(score: number | null): string {
 const SOURCE: Record<string, string> = { rule: "Rules", model: "AI model", llm: "Local check", gold: "Reviewer" };
 
 /** The original letter, each detected detail marked in its category colour. */
+/** Show the hover label below a highlight when there is no room above it inside its scrolling box. */
+function flipTip(el: HTMLElement) {
+  let box = el.parentElement;
+  while (box && box !== document.body && getComputedStyle(box).overflowY === "visible") box = box.parentElement;
+  const top = box && box !== document.body ? box.getBoundingClientRect().top : 0;
+  el.dataset.below = String(el.getBoundingClientRect().top - top < 80);
+}
+
 export function OriginalText({
   text,
   spans,
@@ -70,9 +78,15 @@ export function OriginalText({
               active === token ? styles.active : ""
             } ${s.validated === false ? styles.shapeOnly : ""}`}
             style={style}
-            onMouseEnter={() => onHover(token)}
+            onMouseEnter={(e) => {
+              flipTip(e.currentTarget);
+              onHover(token);
+            }}
             onMouseLeave={() => onHover(null)}
-            onFocus={() => onHover(token)}
+            onFocus={(e) => {
+              flipTip(e.currentTarget);
+              onHover(token);
+            }}
             onBlur={() => onHover(null)}
             onClick={onSpanClick ? () => onSpanClick(index) : undefined}
             aria-label={`${p.text}: ${label}`}

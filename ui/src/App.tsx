@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api, startSession, v2 } from "./api";
+import { api, hasSession, startSession, v2 } from "./api";
 import styles from "./App.module.css";
 import { Icon, type IconName } from "./components/Icon";
 import { About } from "./pages/About";
@@ -55,6 +55,14 @@ export default function App() {
   // Three missed polls in a row before saying "offline": while the local AI writes an answer on a busy
   // laptop, a status call can take more than 10 s.
   const refresh = useCallback(async () => {
+    // Without a key (the gateway was busy or restarting when the page opened), sign in again as the case
+    // officer, so the full role is the default whenever the demo runs locally.
+    if (!hasSession() && (await startSession())) {
+      void v2
+        .info()
+        .then((i) => setCanEdit(i.caller.can_restore))
+        .catch(() => undefined);
+    }
     try {
       setInfo(await api.info());
       misses.current = 0;

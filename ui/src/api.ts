@@ -45,7 +45,7 @@ export class GatewayError extends Error {
   }
 }
 
-async function call<T>(path: string, init: RequestInit = {}, timeoutMs = 15_000): Promise<T> {
+async function call<T>(path: string, init: RequestInit = {}, timeoutMs = 15_000, retried = false): Promise<T> {
   const headers = new Headers(init.headers);
   if (typeof init.body === "string") headers.set("Content-Type", "application/json"); // FormData sets its own
   if (officerKey) headers.set("X-API-Key", officerKey);
@@ -57,6 +57,12 @@ async function call<T>(path: string, init: RequestInit = {}, timeoutMs = 15_000)
     throw new GatewayError(0, timedOut ? "timeout" : "offline", timedOut ? "the gateway took too long" : "the gateway is not reachable");
   }
   const body = (await res.json().catch(() => ({}))) as T | ApiError;
+  // The demo key is made fresh each time the gateway starts. If it restarted while this page was open,
+  // fetch the new key once and repeat the request, so the page keeps the case officer's role.
+  if (res.status === 401 && officerKey && !retried && path !== "/demo/session") {
+    officerKey = undefined;
+    if (await startSession()) return call<T>(path, init, timeoutMs, true);
+  }
   if (!res.ok || (body && typeof body === "object" && "error" in body)) {
     const err = (body as ApiError).error ?? { code: "http_error", message: `status ${res.status}` };
     throw new GatewayError(res.status, err.code, err.message);
@@ -64,14 +70,23 @@ async function call<T>(path: string, init: RequestInit = {}, timeoutMs = 15_000)
   return body as T;
 }
 
+/** Sign in as the case officer. A busy gateway (the model loading, an AI answer running) gets three tries. */
 export async function startSession(): Promise<boolean> {
-  try {
-    const s = await call<{ officer: string; viewer: string }>("/demo/session", {}, 3000);
-    officerKey = s.officer || undefined;
-    return Boolean(officerKey);
-  } catch {
-    return false;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const s = await call<{ officer: string; viewer: string }>("/demo/session", {}, 8000);
+      officerKey = s.officer || undefined;
+      return Boolean(officerKey);
+    } catch (e) {
+      if (e instanceof GatewayError && e.status === 404) return false; // not a local demo: no demo keys here
+      await new Promise((r) => setTimeout(r, 1500));
+    }
   }
+  return false;
+}
+
+export function hasSession(): boolean {
+  return Boolean(officerKey);
 }
 
 export const api = {

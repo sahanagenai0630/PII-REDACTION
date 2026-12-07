@@ -137,6 +137,12 @@ button.mark {
   color: #9ec0ff;
 }
 
+.mark[data-below="true"] .tip {
+  bottom: auto;
+  top: calc(100% + 8px);
+  transform: translate(-50%, -4px);
+}
+
 .mark:hover .tip,
 .mark:focus-visible .tip {
   opacity: 1;
