@@ -39,7 +39,7 @@ export interface HealthResponse {
   proxy: ComponentStatus;
 }
 
-/** A detected span plus its placeholder (proposed 25 Nov, pending Suraj's agreement). */
+/** A detected span plus its placeholder. */
 export interface RedactedSpan extends Span {
   placeholder: string | null;
 }
