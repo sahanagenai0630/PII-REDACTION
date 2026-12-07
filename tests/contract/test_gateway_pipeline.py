@@ -12,7 +12,7 @@ from collections.abc import Iterator
 import pytest
 from fastapi.testclient import TestClient
 
-from pipeline import llm
+from privacy_gateway.engine import llm
 
 LETTER = (
     "Dear Sir,\nI am Rajesh Kumar, PAN AKRPK4821M, call me on +91 98450 12763.\n"
@@ -126,8 +126,14 @@ def test_demo_session_behind_the_docker_proxy(client: TestClient, monkeypatch: p
     monkeypatch.delenv("DEMO_SESSION_BEHIND_PROXY", raising=False)
     assert from_proxy.get("/demo/session").status_code == 404  # off by default: only localhost gets the keys
     monkeypatch.setenv("DEMO_SESSION_BEHIND_PROXY", "true")
+    monkeypatch.delenv("DEMO_SESSION_PROXY_HOST", raising=False)
+    assert from_proxy.get("/demo/session").status_code == 404  # no proxy named: nobody counts as the proxy
+    monkeypatch.setenv("DEMO_SESSION_PROXY_HOST", "172.18.0.4")
     keys = from_proxy.get("/demo/session").json()
     assert keys["officer"] and keys["viewer"]
+    # another container on the same internal network calling the gateway directly gets nothing
+    neighbour = TestClient(client.app, client=("172.18.0.9", 50000))
+    assert neighbour.get("/demo/session").status_code == 404
     monkeypatch.setenv("DEMO_MODE", "false")
     assert from_proxy.get("/demo/session").status_code == 404  # never outside demo mode
 

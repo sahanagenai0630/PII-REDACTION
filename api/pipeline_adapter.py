@@ -1,8 +1,8 @@
 """The real pipeline behind the gateway ports (api/ports.py).
 
-`PipelineDetector` runs Suraj's detection pipeline (pipeline/detect.py: systems A, B, C), the
+`PipelineDetector` runs Suraj's detection pipeline (privacy_gateway/engine/detect.py: systems A, B, C), the
 tokeniser, the in-memory AES-256-GCM vault and the hold logic. `PipelineProxy` calls the LLM
-adapter (pipeline/llm.py), which re-scans every outgoing prompt and blocks on any structured ID.
+adapter (privacy_gateway/engine/llm.py), which re-scans every outgoing prompt and blocks on any structured ID.
 
 The gateway still holds no model code of its own: it only talks to these two objects, exactly as it
 talked to the stubs. Model work runs in a worker thread so the event loop stays responsive.
@@ -22,15 +22,15 @@ from dataclasses import dataclass, field
 from uuid import UUID
 
 from api.ports import UnknownRequestError
-from contracts import ComponentStatus, RedactRequest, RedactResponse, RestoreResponse, Task
-from contracts.api import HoldReason, RedactedSpan, System
-from contracts.span import Lang
-from pipeline import llm
-from pipeline import model as model_det
-from pipeline.detect import detect, guess_lang
-from pipeline.hold import decide
-from pipeline.tokenise import Scope, redact, restore
-from pipeline.vault import SqliteVault, Vault, open_vault
+from privacy_gateway.contracts import ComponentStatus, RedactRequest, RedactResponse, RestoreResponse, Task
+from privacy_gateway.contracts.api import HoldReason, RedactedSpan, System
+from privacy_gateway.contracts.span import Lang
+from privacy_gateway.engine import llm
+from privacy_gateway.engine import model as model_det
+from privacy_gateway.engine.detect import detect, guess_lang
+from privacy_gateway.engine.hold import decide
+from privacy_gateway.engine.tokenise import Scope, redact, restore
+from privacy_gateway.engine.vault import SqliteVault, Vault, open_vault
 
 BUILT_SYSTEMS = frozenset({System.A, System.B, System.C, System.D})
 QUEUE_TTL_SECONDS = 24 * 3600

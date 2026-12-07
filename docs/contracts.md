@@ -1,6 +1,6 @@
 # Shared contracts
 
-The data shapes every part of the system agrees on. Code: `contracts/` (Pydantic v2). Tests: `tests/contract/`.
+The data shapes every part of the system agrees on. Code: `privacy_gateway/contracts/` (Pydantic v2). Tests: `tests/contract/`.
 Changing any of this needs both owners to agree and an entry in the decision log in `TRACKER.md`.
 
 ## 1. Span

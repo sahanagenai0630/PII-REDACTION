@@ -14,7 +14,7 @@ from enum import StrEnum
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from contracts.entities import EntityType
+from privacy_gateway.contracts.entities import EntityType
 
 
 class Lang(StrEnum):

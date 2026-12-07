@@ -47,6 +47,10 @@ services:
       OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3.5:4b}
       DEMO_MODE: "true"
       DEMO_SESSION_BEHIND_PROXY: "true"
+      DEMO_SESSION_PROXY_HOST: proxy  # /demo/session only through the proxy, never from another container on core
+      # Named service keys, `key:caller:role` (.env.secrets). The solutions portal's restore key is added there by
+      # solutions-portal/scripts/ensure-secrets.sh, so the portal never needs the demo keys.
+      GATEWAY_API_KEYS: ${GATEWAY_API_KEYS:-}
       LOG_LEVEL: INFO
     volumes:
       - vault:/data/vault

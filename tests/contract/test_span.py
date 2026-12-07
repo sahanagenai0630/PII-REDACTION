@@ -5,7 +5,7 @@ import json
 import pytest
 from pydantic import ValidationError
 
-from contracts import EntityType, Source, Span
+from privacy_gateway.contracts import EntityType, Source, Span
 from tests.contract.conftest import LETTER_ENTITIES
 
 

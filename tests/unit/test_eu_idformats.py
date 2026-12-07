@@ -9,7 +9,7 @@ import random
 
 import pytest
 
-from idformats.eu import (
+from privacy_gateway.idformats.eu import (
     ES_DNI_LETTERS,
     IBAN_LENGTHS,
     de_taxid_check_digit,

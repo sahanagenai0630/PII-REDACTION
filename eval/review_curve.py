@@ -21,13 +21,13 @@ from collections.abc import Sequence
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-from contracts.dataset import DatasetRecord
-from contracts.entities import ENTITY_CLASS, EntityClass
-from contracts.span import Span
+from privacy_gateway.contracts.dataset import DatasetRecord
+from privacy_gateway.contracts.entities import ENTITY_CLASS, EntityClass
+from privacy_gateway.contracts.span import Span
 from eval.guard import SealedSplitError, assert_split_allowed, load_split
 from eval.score import load_predictions
-from pipeline.hold import decide
-from pipeline.tokenise import redact
+from privacy_gateway.engine.hold import decide
+from privacy_gateway.engine.tokenise import redact
 
 # (label, low, high); None disables the uncertain-band reason. CLAUDE.md 4 starts at 0.50-0.85.
 SETTINGS: tuple[tuple[str, float | None, float | None], ...] = (

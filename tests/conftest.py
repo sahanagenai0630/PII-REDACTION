@@ -6,7 +6,7 @@ from collections.abc import Iterator
 
 import pytest
 
-from pipeline import llm
+from privacy_gateway.engine import llm
 
 
 @pytest.fixture(autouse=True)

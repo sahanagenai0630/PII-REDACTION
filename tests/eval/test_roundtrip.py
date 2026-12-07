@@ -6,10 +6,10 @@ import json
 
 import pytest
 
-from contracts.dataset import DatasetRecord
-from contracts.span import Lang, Source, Span
+from privacy_gateway.contracts.dataset import DatasetRecord
+from privacy_gateway.contracts.span import Lang, Source, Span
 from eval import roundtrip
-from pipeline import llm
+from privacy_gateway.engine import llm
 
 
 def _rec(doc_id: str, text: str, gold: list[tuple[str, str]], canary: bool = False) -> DatasetRecord:

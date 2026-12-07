@@ -21,9 +21,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from contracts.dataset import DatasetRecord, Split
-from contracts.entities import ENTITY_CLASS, EntityClass, EntityType
-from contracts.span import Lang
+from privacy_gateway.contracts.dataset import DatasetRecord, Split
+from privacy_gateway.contracts.entities import ENTITY_CLASS, EntityClass, EntityType
+from privacy_gateway.contracts.span import Lang
 from eval.guard import DEFAULT_SPLITS_DIR, assert_split_allowed, load_split
 
 LANG_ORDER = [lang.value for lang in Lang]

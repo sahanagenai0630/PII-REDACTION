@@ -11,8 +11,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from contracts.entities import MASKED, PLACEHOLDER_LABEL, PLACEHOLDER_RE
-from contracts.span import Lang, Span
+from privacy_gateway.contracts.entities import MASKED, PLACEHOLDER_LABEL, PLACEHOLDER_RE
+from privacy_gateway.contracts.span import Lang, Span
 
 MAX_TEXT_CHARS = 50_000
 

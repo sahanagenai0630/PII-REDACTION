@@ -29,10 +29,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from contracts.api import System
-from contracts.dataset import DatasetRecord, Split
-from contracts.entities import ENTITY_CLASS, EntityClass, EntityType
-from contracts.span import Lang, Span
+from privacy_gateway.contracts.api import System
+from privacy_gateway.contracts.dataset import DatasetRecord, Split
+from privacy_gateway.contracts.entities import ENTITY_CLASS, EntityClass, EntityType
+from privacy_gateway.contracts.span import Lang, Span
 from eval import pass_marks
 from eval.bootstrap import (
     CELL_METRICS,

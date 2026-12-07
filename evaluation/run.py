@@ -25,12 +25,12 @@ import time
 from collections import defaultdict
 from pathlib import Path
 
-from contracts.dataset import DatasetRecord
-from contracts.entities import MUST_MASK, EntityType
-from contracts.span import Source, Span
+from privacy_gateway.contracts.dataset import DatasetRecord
+from privacy_gateway.contracts.entities import MUST_MASK, EntityType
+from privacy_gateway.contracts.span import Source, Span
 from eval.guard import assert_path_allowed, assert_split_allowed
-from pipeline import model as model_det
-from pipeline.detect import SYSTEMS, raw_detect
+from privacy_gateway.engine import model as model_det
+from privacy_gateway.engine.detect import SYSTEMS, raw_detect
 
 MUST = {t.value for t in MUST_MASK}
 ROOT = Path(__file__).resolve().parent.parent
@@ -171,7 +171,7 @@ def aggregate(recs: list[DatasetRecord], doc_scores: list[dict], rng: random.Ran
 
 
 def run(split: str, limit: int | None = None, systems: tuple[str, ...] = SYSTEMS, examples: int = 25) -> dict:
-    from pipeline.normalise import normalise
+    from privacy_gateway.engine.normalise import normalise
 
     recs = load(split, limit)
     rng = random.Random(7)
@@ -234,7 +234,7 @@ def run(split: str, limit: int | None = None, systems: tuple[str, ...] = SYSTEMS
 
 
 def _contract_span(rec: DatasetRecord, r) -> dict:
-    """A detected span in the shared Span format (contracts/span.py), for eval.report."""
+    """A detected span in the shared Span format (privacy_gateway/contracts/span.py), for eval.report."""
     return Span(
         start=r.start,
         end=r.end,

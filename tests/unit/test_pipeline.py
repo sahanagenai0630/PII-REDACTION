@@ -6,14 +6,14 @@ import random
 
 import pytest
 
-from contracts.entities import EntityType
-from contracts.span import Lang, Source, Span
-from idformats import eu, internal
-from pipeline import llm, rules
-from pipeline.detect import raw_detect
-from pipeline.normalise import normalise
-from pipeline.tokenise import redact, restore
-from pipeline.vault import Vault
+from privacy_gateway.contracts.entities import EntityType
+from privacy_gateway.contracts.span import Lang, Source, Span
+from privacy_gateway.idformats import eu, internal
+from privacy_gateway.engine import llm, rules
+from privacy_gateway.engine.detect import raw_detect
+from privacy_gateway.engine.normalise import normalise
+from privacy_gateway.engine.tokenise import redact, restore
+from privacy_gateway.engine.vault import Vault
 
 
 @pytest.mark.parametrize("country", ["DE", "FR", "ES", "NL", "IT"])

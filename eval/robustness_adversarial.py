@@ -31,11 +31,11 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from contracts.dataset import DatasetRecord
+from privacy_gateway.contracts.dataset import DatasetRecord
 from eval.guard import load_split
-from pipeline import model as model_det
-from pipeline.detect import raw_detect
-from pipeline.normalise import normalise
+from privacy_gateway.engine import model as model_det
+from privacy_gateway.engine.detect import raw_detect
+from privacy_gateway.engine.normalise import normalise
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTEXT = {"NAME", "ADDRESS", "DOB"}

@@ -40,6 +40,13 @@ class EntityType(StrEnum):
     PASSPORT_IN = "PASSPORT_IN"
     DL_IN = "DL_IN"
     VAT_ID = "VAT_ID"
+    # United States (nice: masked, but added after the evaluation, so outside the scored must-mask set)
+    US_SSN = "US_SSN"
+    US_ITIN = "US_ITIN"
+    US_EIN = "US_EIN"
+    US_ROUTING = "US_ROUTING"
+    US_PASSPORT = "US_PASSPORT"
+    PHONE_US = "PHONE_US"
     # recorded, not masked
     ORG = "ORG"
     LOCATION = "LOCATION"
@@ -57,6 +64,12 @@ _NICE = {
     EntityType.PASSPORT_IN,
     EntityType.DL_IN,
     EntityType.VAT_ID,
+    EntityType.US_SSN,
+    EntityType.US_ITIN,
+    EntityType.US_EIN,
+    EntityType.US_ROUTING,
+    EntityType.US_PASSPORT,
+    EntityType.PHONE_US,
 }
 _NOT_MASKED = {EntityType.ORG, EntityType.LOCATION}
 
@@ -77,6 +90,12 @@ _SHORT_LABELS = {
     EntityType.DE_TAXID: "TAXID",
     EntityType.FR_NIR: "NIR",
     EntityType.ES_DNI: "DNI",
+    EntityType.PHONE_US: "PHONE",
+    EntityType.US_SSN: "SSN",
+    EntityType.US_ITIN: "ITIN",
+    EntityType.US_EIN: "EIN",
+    EntityType.US_ROUTING: "ROUTING",
+    EntityType.US_PASSPORT: "PASSPORT",
 }
 
 PLACEHOLDER_LABEL: dict[EntityType, str] = {t: _SHORT_LABELS.get(t, t.value) for t in EntityType if t in MASKED}
@@ -85,10 +104,10 @@ PLACEHOLDER_LABEL: dict[EntityType, str] = {t: _SHORT_LABELS.get(t, t.value) for
 LABEL_TYPES: dict[str, tuple[EntityType, ...]] = {}
 for _t, _label in PLACEHOLDER_LABEL.items():
     LABEL_TYPES[_label] = (*LABEL_TYPES.get(_label, ()), _t)
-"""Placeholder label -> the entity types that share it (PHONE -> PHONE_IN, PHONE_EU)."""
+"""Placeholder label -> the entity types that share it (PHONE -> PHONE_IN, PHONE_EU, PHONE_US)."""
 
 PLACEHOLDER_RE = re.compile(r"\[([A-Z]+(?:_[A-Z]+)*)_([1-9][0-9]*)\]")
-"""Canonical placeholder form only. The restorer's tolerant matching lives in pipeline/restore.py."""
+"""Canonical placeholder form only. The restorer's tolerant matching lives in privacy_gateway/engine/restore.py."""
 
 
 def placeholder(entity_type: EntityType, n: int) -> str:

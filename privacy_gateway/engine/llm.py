@@ -24,7 +24,7 @@ import time
 import httpx
 from typing import Any
 
-from pipeline import rules
+from privacy_gateway.engine import rules
 
 LLM_PROVIDER = os.environ.get("LLM_PROVIDER", "auto")
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://127.0.0.1:11434")
@@ -74,6 +74,12 @@ GUARD_TYPES = {
     "ES_DNI",
     "UPI",
     "IFSC",
+    "US_SSN",
+    "US_ITIN",
+    "US_EIN",
+    "US_ROUTING",
+    "US_PASSPORT",
+    "PHONE_US",
 }
 
 

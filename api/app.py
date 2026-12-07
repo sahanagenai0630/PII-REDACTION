@@ -36,7 +36,7 @@ from api.deps import ApiError, CallerDep
 from api.ports import AuditPort, DetectorPort, ProxyPort, RestoreAuditRow, UnknownRequestError
 from api.safe_log import safe_log
 from api.stub import MemoryAudit, StubDetector, StubProxy
-from contracts import (
+from privacy_gateway.contracts import (
     ComponentStatus,
     ErrorResponse,
     HealthResponse,
@@ -139,7 +139,7 @@ def create_app(
     async def _complete(request_id: Any, redacted_text: str, task: Any) -> str:
         """Call the proxy; map its refusals to the one error shape. Never retries with other text."""
         from api.pipeline_adapter import EgressBlockedError, LlmUnavailableError
-        from pipeline.llm import SyntheticOnlyRequired
+        from privacy_gateway.engine.llm import SyntheticOnlyRequired
 
         try:
             return await proxy.complete(request_id, redacted_text, task)
@@ -251,7 +251,7 @@ def app_from_env() -> FastAPI:
     app = create_app(detector=detector, proxy=proxy, audit=MemoryAudit(), keys=keys)
     app.include_router(build_router(detector, proxy))
     if os.environ.get("PII_SKIP_WARMUP") != "1":
-        from pipeline import model as model_det
+        from privacy_gateway.engine import model as model_det
 
         model_det.get_model()  # load the NER model once, before the first request
     ui = Path(__file__).resolve().parent.parent / "ui" / "dist"

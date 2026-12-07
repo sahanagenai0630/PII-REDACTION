@@ -5,7 +5,7 @@ import json
 import pytest
 from pydantic import ValidationError
 
-from contracts import DatasetRecord, Source
+from privacy_gateway.contracts import DatasetRecord, Source
 
 
 def test_record_parses_and_round_trips_as_jsonl(record_dict: dict) -> None:

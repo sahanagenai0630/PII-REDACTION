@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from contracts import (
+from privacy_gateway.contracts import (
     ENTITY_CLASS,
     LABEL_TYPES,
     MASKED,
@@ -26,7 +26,8 @@ def test_must_mask_set_matches_claude_md_6_2() -> None:
 
 def test_stretch_and_unmasked_classes() -> None:
     nice = {t.value for t, c in ENTITY_CLASS.items() if c is EntityClass.NICE}
-    assert nice == {"GSTIN", "VOTER_ID", "PASSPORT_IN", "DL_IN", "VAT_ID"}
+    us = {"US_SSN", "US_ITIN", "US_EIN", "US_ROUTING", "US_PASSPORT", "PHONE_US"}  # masked, outside the scored set
+    assert nice == {"GSTIN", "VOTER_ID", "PASSPORT_IN", "DL_IN", "VAT_ID"} | us
     assert ENTITY_CLASS[EntityType.ORG] is EntityClass.NOT_MASKED
     assert ENTITY_CLASS[EntityType.LOCATION] is EntityClass.NOT_MASKED
 
@@ -49,7 +50,7 @@ def test_label_map(entity_type: str, label: str) -> None:
 
 
 def test_shared_label_lists_both_types() -> None:
-    assert set(LABEL_TYPES["PHONE"]) == {EntityType.PHONE_IN, EntityType.PHONE_EU}
+    assert set(LABEL_TYPES["PHONE"]) == {EntityType.PHONE_IN, EntityType.PHONE_EU, EntityType.PHONE_US}
 
 
 def test_placeholder_examples_from_the_brief() -> None:

@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from typing import Protocol
 from uuid import UUID
 
-from contracts import ComponentStatus, RedactRequest, RedactResponse, RestoreResponse, Task
+from privacy_gateway.contracts import ComponentStatus, RedactRequest, RedactResponse, RestoreResponse, Task
 
 
 class UnknownRequestError(Exception):

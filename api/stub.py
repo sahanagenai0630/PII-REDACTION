@@ -19,7 +19,7 @@ from dataclasses import dataclass, field
 from uuid import UUID
 
 from api.ports import RestoreAuditRow, UnknownRequestError
-from contracts import (
+from privacy_gateway.contracts import (
     LABEL_TYPES,
     PLACEHOLDER_LABEL,
     ComponentStatus,

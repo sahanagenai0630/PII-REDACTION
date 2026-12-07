@@ -16,8 +16,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-from contracts.entities import LABEL_TYPES, placeholder
-from contracts.span import Span
+from privacy_gateway.contracts.entities import LABEL_TYPES, placeholder
+from privacy_gateway.contracts.span import Span
 
 
 def _canon(span: Span) -> str:

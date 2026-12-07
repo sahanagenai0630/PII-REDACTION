@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import random
 
-from contracts.dataset import DatasetRecord
-from contracts.span import Lang, Source, Span
+from privacy_gateway.contracts.dataset import DatasetRecord
+from privacy_gateway.contracts.span import Lang, Source, Span
 from eval.privacy_run import run_system
-from idformats import india
+from privacy_gateway.idformats import india
 
 
 def _rec(doc_id: str, text: str, gold: list[tuple[str, str]]) -> DatasetRecord:

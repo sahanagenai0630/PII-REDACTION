@@ -6,7 +6,7 @@ import random
 
 import pytest
 
-from contracts.dataset import DatasetRecord
+from privacy_gateway.contracts.dataset import DatasetRecord
 from eval import robustness as rb
 
 

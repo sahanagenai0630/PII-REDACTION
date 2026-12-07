@@ -13,7 +13,7 @@ test:
 lint:
 	uv run --locked ruff check .
 	uv run --locked ruff format --check .
-	uv run --locked mypy --strict contracts idformats api eval pipeline
+	uv run --locked mypy --strict privacy_gateway api eval
 
 status:
 	python scripts/status.py $(if $(ME),--me $(ME))

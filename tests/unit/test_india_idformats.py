@@ -4,7 +4,7 @@ import random
 
 import pytest
 
-from idformats.india import (
+from privacy_gateway.idformats.india import (
     generate_aadhaar,
     generate_card,
     generate_email,

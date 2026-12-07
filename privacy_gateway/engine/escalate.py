@@ -24,9 +24,9 @@ from dataclasses import dataclass, field
 
 import httpx
 
-from contracts.entities import EntityType
-from pipeline import llm
-from pipeline.rules import RawSpan
+from privacy_gateway.contracts.entities import EntityType
+from privacy_gateway.engine import llm
+from privacy_gateway.engine.rules import RawSpan
 
 LOW = float(os.environ.get("ESCALATE_LOW", "0.50"))
 HIGH = float(os.environ.get("ESCALATE_HIGH", "0.85"))
