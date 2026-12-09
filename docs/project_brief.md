@@ -478,7 +478,7 @@ scripts/        status.py and helpers
 docs/           plan, contracts, dataset card, project document, findings summary
 docs/reference/ brand guidelines, POC approval doc, model benchmark (read before writing submissions)
 docs/architecture/ arch.svg (editable source of the architecture diagram)
-LICENSES.md     licence of every model, dataset library and key dependency (P3-09)
+THIRD_PARTY_LICENSES.md  licence of every model, dataset library and key dependency (P3-09)
 TRACKER.md      tasks, gates, decisions, changelog
 ```
 

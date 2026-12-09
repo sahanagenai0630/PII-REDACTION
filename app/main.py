@@ -26,7 +26,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from privacy_gateway.contracts.api import MAX_TEXT_CHARS
-from privacy_gateway.engine import llm
+from api import llm_providers as llm
 from privacy_gateway.engine import model as model_det
 from privacy_gateway.engine.detect import detect, guess_lang
 from privacy_gateway.engine.tokenise import redact, restore

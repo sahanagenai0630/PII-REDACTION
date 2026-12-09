@@ -14,7 +14,8 @@ from privacy_gateway.contracts.api import HoldReason
 from privacy_gateway.contracts.entities import EntityType
 from privacy_gateway.contracts.span import Lang, Source, Span
 from privacy_gateway.idformats import eu, india
-from privacy_gateway.engine import llm, rules
+from api import llm_providers as llm
+from privacy_gateway.engine import rules
 from privacy_gateway.engine.detect import detect
 from privacy_gateway.engine.hold import decide, leftover_scan
 from privacy_gateway.engine.model import CHUNK_CHARS, _chunks

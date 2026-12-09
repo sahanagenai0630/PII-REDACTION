@@ -1,0 +1,53 @@
+# Privacy Gateway as a service next to your own application, from the full image: the model pack
+# is inside the image, so nothing is mounted at /pack. (Mounting a folder there would hide the pack.)
+#
+#   1. Build the image (no registry is named yet, so it is built locally), from the repository root:
+#        make component-full PACK=path/to/gliner-multi-pii-v1-fp16
+#   2. cp env.example .env, fill in the keys, chmod 600 .env
+#   3. docker compose -f deploy/component/docker-compose.full.yml up -d
+#
+# Everything else is the same as docker-compose.yml. What was tested is listed in
+# deploy/component/README.md.
+
+name: privacy-gateway-component
+
+services:
+  privacy-gateway:
+    image: ${PG_IMAGE:-privacy-gateway-component:full}
+    restart: unless-stopped
+    # keys and settings come from the env file, never from this file
+    env_file:
+      - path: .env
+        required: true
+    ports:
+      # this machine only. Put your own TLS-terminating proxy in front before opening it wider.
+      - "127.0.0.1:${PG_PORT:-8200}:8000"
+    volumes:
+      - type: volume
+        source: vault
+        target: /data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    # the fp16 pack used about 1.9 GB resident on the one machine it was measured on; 1 GiB was not enough
+    mem_limit: 3g
+    pids_limit: 256
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4).status == 200 else 1)"
+      interval: 15s
+      timeout: 5s
+      start_period: 120s
+      retries: 5
+
+volumes:
+  # holds the encrypted placeholder maps when .env sets PG_VAULT_PATH=/data/vault.db. Back it up with the key
+  # kept somewhere else: together they give the real values.
+  vault:

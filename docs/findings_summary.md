@@ -8,8 +8,9 @@ was scored once, at the end. The sealed result is the fair one, so it comes firs
 ## In short
 
 Banks want to use cloud AI on customer letters, but those letters are full of personal details. We built
-a filter that runs inside the bank's network. It hides every personal detail behind a placeholder before
-the AI sees the letter, then puts the details back into the AI's reply.
+a filter that runs inside the bank's network. It swaps the personal details it finds for placeholders before
+the AI sees the letter, then puts the details back into the AI's reply. It does not find all of them: the
+measured share is below.
 
 On 392 sealed letters in six languages, **the filter hid 93% of personal details, against 69% for simple
 rules.** Rules would have let over 400 details through to the AI; the filter let 51 through, in about 1 in

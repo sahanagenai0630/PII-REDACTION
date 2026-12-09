@@ -139,7 +139,7 @@ def create_app(
     async def _complete(request_id: Any, redacted_text: str, task: Any) -> str:
         """Call the proxy; map its refusals to the one error shape. Never retries with other text."""
         from api.pipeline_adapter import EgressBlockedError, LlmUnavailableError
-        from privacy_gateway.engine.llm import SyntheticOnlyRequired
+        from api.llm_providers import SyntheticOnlyRequired
 
         try:
             return await proxy.complete(request_id, redacted_text, task)

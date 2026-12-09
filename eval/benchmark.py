@@ -23,7 +23,7 @@ from typing import Any
 
 from privacy_gateway.contracts.span import Lang
 from eval.guard import SealedSplitError, load_split
-from privacy_gateway.engine import llm
+from api import llm_providers as llm
 from privacy_gateway.engine import model as model_det
 from privacy_gateway.engine.detect import detect
 from privacy_gateway.engine.hold import decide

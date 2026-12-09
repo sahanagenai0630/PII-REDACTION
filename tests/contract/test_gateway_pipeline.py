@@ -12,7 +12,7 @@ from collections.abc import Iterator
 import pytest
 from fastapi.testclient import TestClient
 
-from privacy_gateway.engine import llm
+from api import llm_providers as llm
 
 LETTER = (
     "Dear Sir,\nI am Rajesh Kumar, PAN AKRPK4821M, call me on +91 98450 12763.\n"

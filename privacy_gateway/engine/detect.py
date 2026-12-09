@@ -4,6 +4,12 @@ A  rules only
 B  model only (GLiNER)
 C  hybrid: rules for structured IDs, model for names/addresses/DOB, merged;
    model spans for IDs are kept where no rule fired (catches OCR-noisy IDs).
+D  C, then the optional local checker looks at the uncertain detections.
+
+Profiles. Every function here takes `profile`. "letters" (the default) is the evaluated behaviour and
+is not changed by anything below. "chat" is opt-in, for short chat and agent prompts: it drops a few
+model false alarms that only show up there ("you", "3 students", an "email" with no @) and stops a
+rule address from swallowing a whole one-sentence message. docs/component/chat-profile.md has the detail.
 """
 
 from __future__ import annotations
@@ -20,6 +26,15 @@ from privacy_gateway.engine.rules import RawSpan
 
 CONTEXT_TYPES = {"NAME", "ADDRESS", "DOB"}
 SYSTEMS = ("A", "B", "C", "D")
+PROFILES = ("letters", "chat")
+# Chat profile: a rule address this many times longer than the model's address is a sentence, not an address.
+CHAT_ADDRESS_MAX_RATIO = 2.5
+
+
+def _check_profile(profile: str) -> str:
+    if profile not in PROFILES:
+        raise ValueError(f"unknown profile {profile!r}: use one of {', '.join(PROFILES)}")
+    return profile
 
 
 def _priority(s: RawSpan, system: str) -> tuple[int, int]:
@@ -36,7 +51,35 @@ def _priority(s: RawSpan, system: str) -> tuple[int, int]:
     return (rank, length)
 
 
-def merge(spans: list[RawSpan], system: str) -> list[RawSpan]:
+def _chat_drop_wide_rule_addresses(spans: list[RawSpan]) -> list[RawSpan]:
+    """Chat profile, hybrid only: drop a rule address that is really a whole sentence.
+
+    The address rule reaches back from a postcode to the start of the sentence. In a letter that is the
+    address line. In a one-sentence chat message it is the whole message, name, phone and IBAN included,
+    and the merge below would then join everything into one ADDRESS placeholder. So when the model also
+    found an address there, the rule span is dropped if it contains another detected span of a different
+    type or is more than CHAT_ADDRESS_MAX_RATIO times as long as the model's address. The model span and
+    every other span stay, so nothing that was detected becomes visible except the words between them.
+    """
+    model_addr = [s for s in spans if s.source == "model" and s.type == "ADDRESS"]
+    if not model_addr:
+        return spans
+    out: list[RawSpan] = []
+    for s in spans:
+        if s.source == "rule" and s.type == "ADDRESS":
+            over = [m for m in model_addr if s.start < m.end and m.start < s.end]
+            if over:
+                holds_other = any(
+                    o.type != "ADDRESS" and s.start <= o.start and o.end <= s.end for o in spans if o is not s
+                )
+                too_long = any((s.end - s.start) > CHAT_ADDRESS_MAX_RATIO * (m.end - m.start) for m in over)
+                if holds_other or too_long:
+                    continue
+        out.append(s)
+    return out
+
+
+def merge(spans: list[RawSpan], system: str, *, profile: str = "letters") -> list[RawSpan]:
     """Greedy: highest priority first, then longest; drop anything overlapping a kept span.
 
     In system C an overlapping lower-priority span is not just dropped, it extends the kept span (union):
@@ -44,7 +87,12 @@ def merge(spans: list[RawSpan], system: str) -> list[RawSpan]:
     - structured IDs: a model ID overlapping a rule ID. A rule often matches only part of an ID that is
       written with extra hyphens, a line break or look-alike letters; dropping the model's longer span
       left the rest of the ID visible (eval/robustness.py). The kept span keeps the rule's type.
+
+    Under profile "chat" (system C only) over-wide rule addresses are dropped first; see
+    _chat_drop_wide_rule_addresses. Profile "letters" takes the path above unchanged.
     """
+    if _check_profile(profile) == "chat" and system == "C":
+        spans = _chat_drop_wide_rule_addresses(spans)
     kept: list[RawSpan] = []
     for s in sorted(spans, key=lambda x: _priority(x, system), reverse=True):
         clash = [k for k in kept if s.start < k.end and k.start < s.end]
@@ -220,13 +268,49 @@ def _is_noise_name(text: str) -> bool:
     return t in NOT_A_NAME or all(w.strip(",.") in NOT_A_NAME for w in t.split())
 
 
-def raw_detect(text: str, system: str, lang: str = "en", model_cache: list[RawSpan] | None = None) -> list[RawSpan]:
+# Chat profile: words the model tags as a person in prompts that name no one ("explain this to users").
+CHAT_NOT_A_NAME = {
+    "you",
+    "user",
+    "users",
+    "team",
+    "students",
+    "people",
+    "developer",
+    "customer",
+    "email",
+    "address",
+}
+_NUMBER = r"(?:\d+|two|three|four|five|six|seven|eight|nine|ten|twenty|fifty|hundred)"
+# "3 students", "ten developers": a count and one lower-case noun, never a person's name.
+_CHAT_COUNT_NOUN = re.compile(rf"{_NUMBER}\s+[a-z]+")
+
+
+def _is_chat_noise_name(text: str) -> bool:
+    t = " ".join(text.split())
+    words = t.lower().strip(".,!?:;").split()
+    if words and words[0] in ("the", "a", "an", "my", "our", "your"):
+        words = words[1:]
+    if len(words) == 1 and words[0] in CHAT_NOT_A_NAME:
+        return True
+    return _CHAT_COUNT_NOUN.fullmatch(t.strip(".,!?:;")) is not None
+
+
+def raw_detect(
+    text: str,
+    system: str,
+    lang: str = "en",
+    model_cache: list[RawSpan] | None = None,
+    *,
+    profile: str = "letters",
+) -> list[RawSpan]:
+    chat = _check_profile(profile) == "chat"
     if system == "D":  # C, then the local LLM checks the uncertain band (privacy_gateway/engine/escalate.py)
         from privacy_gateway.engine.escalate import escalate
 
-        return escalate(text, raw_detect(text, "C", lang, model_cache))
+        return escalate(text, raw_detect(text, "C", lang, model_cache, profile=profile))
     if system == "A":
-        return merge(rules.detect(text, lang), "A")
+        return merge(rules.detect(text, lang), "A", profile=profile)
     model_spans = model_cache if model_cache is not None else model_det.detect(text, lang)
     model_spans = [RawSpan(s.start, s.end, s.type, s.score, s.source, s.validated) for s in model_spans]
     if system == "B":
@@ -237,6 +321,12 @@ def raw_detect(text: str, system: str, lang: str = "en", model_cache: list[RawSp
         frag = text[s.start : s.end]
         if s.type == "NAME" and _is_noise_name(frag):
             continue
+        if chat:
+            # An email or UPI handle always has an "@"; the rules find every one that does.
+            if s.type in ("EMAIL", "UPI") and "@" not in frag:
+                continue
+            if s.type == "NAME" and _is_chat_noise_name(frag):
+                continue
         if s.type not in CONTEXT_TYPES and s.type not in ("EMAIL", "UPI"):
             if not any(c.isdigit() for c in frag) or s.score < MODEL_ID_MIN_SCORE:
                 continue
@@ -246,19 +336,45 @@ def raw_detect(text: str, system: str, lang: str = "en", model_cache: list[RawSp
                 continue
         kept.append(s)
     model_spans = kept
-    return merge(rule_spans + model_spans, "C")
+    return merge(rule_spans + model_spans, "C", profile=profile)
 
 
-def detect(text: str, system: str = "C", lang: str = "en") -> tuple[list[Span], float]:
-    """Detect on normalised text; return contract Spans with offsets into the ORIGINAL text, and ms taken."""
+def _join_overlaps(mapped: list[tuple[int, int, RawSpan]], system: str) -> list[tuple[int, int, RawSpan]]:
+    """Join spans that overlap once they are mapped back to the original text.
+
+    Spans never overlap in the normalised text. They can in the original: one original character can
+    become several normalised ones (a ligature, a fraction), and two neighbouring spans that split inside
+    it both map back to that character. Overlapping spans cannot be replaced by placeholders, so they are
+    joined: the range is the union and the type is that of the higher-priority span.
+    """
+    ordered = sorted(mapped, key=lambda x: (x[0], x[1]))
+    if all(nxt[0] >= cur[1] for cur, nxt in zip(ordered, ordered[1:], strict=False)):
+        return mapped  # the usual case: nothing overlaps, nothing changes (not even the order)
+    rank_system = "C" if system == "D" else system
+    out: list[tuple[int, int, RawSpan]] = []
+    for s, e, r in ordered:
+        if out and s < out[-1][1]:
+            ps, pe, pr = out[-1]
+            best = r if _priority(r, rank_system) > _priority(pr, rank_system) else pr
+            out[-1] = (ps, max(pe, e), best)
+            continue
+        out.append((s, e, r))
+    return out
+
+
+def detect(text: str, system: str = "C", lang: str = "en", *, profile: str = "letters") -> tuple[list[Span], float]:
+    """Detect on normalised text; return contract Spans with offsets into the ORIGINAL text, and ms taken.
+
+    `profile` is "letters" (default, the evaluated behaviour) or "chat" (opt-in, see the module text).
+    """
+    _check_profile(profile)
     t0 = time.perf_counter()
     norm = normalise(text)
-    raw = raw_detect(norm.text, system, lang)
+    raw = raw_detect(norm.text, system, lang, profile=profile)
+    masked = {t.value for t in MASKED}
+    mapped = [(*norm.span(r.start, r.end), r) for r in raw if r.type in masked]
     spans: list[Span] = []
-    for r in raw:
-        if r.type not in {t.value for t in MASKED}:
-            continue
-        s, e = norm.span(r.start, r.end)
+    for s, e, r in _join_overlaps(mapped, system):
         spans.append(
             Span(
                 start=s,
@@ -288,3 +404,49 @@ def guess_lang(text: str) -> str:
     }
     best = max(scores, key=lambda k: scores[k])
     return best if scores[best] > 0 else "en"
+
+
+_CHAT_LANG_WORDS: dict[str, frozenset[str]] = {
+    "de": frozenset(
+        "ich und mit bitte meine mein sehr geehrte grüße nicht ist der das für eine einen wie kann danke "
+        "heiße lautet wohne erreichen".split()
+    ),
+    "fr": frozenset(
+        "je et mon ma madame monsieur merci cordialement le les est une bonjour vous des suis mes au "
+        "appelle habite numéro joindre".split()
+    ),
+    "es": frozenset(
+        "mi y por favor el cuenta estimado estimada atentamente gracias hola una para los llamo soy "
+        "vivo número teléfono puede".split()
+    ),
+    "hi-Latn": frozenset(
+        "mera meri hai hain ko ke ka ki karein kar nahi naam mujhe kya aap kripya karo dijiye".split()
+    ),
+}
+_CHAT_EN_WORDS = frozenset(
+    "the my and please dear regards is a an to of in for you with this that write about what how can "
+    "i me it on are do does should would could will be have has not from at as or if when which who "
+    "explain give make show tell find list fix help summarise summarize translate".split()
+)
+_LETTERS_ONLY = re.compile(r"[^\W\d_]+")
+
+
+def guess_lang_chat(text: str) -> str:
+    """Language guess for short chat and agent prompts (profile "chat").
+
+    guess_lang matches fragments such as " y " or " hai", which is good enough for a full letter but
+    calls an English one-liner Spanish or Hinglish on a single accidental hit; a Hinglish guess then holds
+    the prompt for a missing name. Here whole words are matched, a language other than English needs at
+    least two different words of its list and more of them than English has, so English wins ties.
+    Devanagari script still means "hi".
+    """
+    if any("ऀ" <= c <= "ॿ" for c in text):
+        return "hi"
+    words = set(_LETTERS_ONLY.findall(text.lower()))
+    english = len(words & _CHAT_EN_WORDS)
+    best, best_hits = "en", 0
+    for lang, vocab in _CHAT_LANG_WORDS.items():
+        hits = len(words & vocab)
+        if hits > best_hits:
+            best, best_hits = lang, hits
+    return best if best_hits >= 2 and best_hits > english else "en"

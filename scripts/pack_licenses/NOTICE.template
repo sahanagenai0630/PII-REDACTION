@@ -1,0 +1,28 @@
+Privacy Gateway model pack {name} {version} ({precision})
+
+What is in this pack
+  model.onnx       the weights of the model {source_model}
+                   (https://huggingface.co/{source_model}), revision {revision},
+                   converted to ONNX. Precision: {precision} ({precision_note}).
+                   The weights were not trained or fine-tuned again: they are the source model's
+                   weights in another file format.
+  tokenizer.json   the tokenizer exported with that model. It is the tokenizer of the backbone,
+                   {backbone} (https://huggingface.co/{backbone}).
+
+Licences
+  LICENSE            Apache License, Version 2.0. The source model's model card declares
+                     "license: apache-2.0".
+  LICENSE.backbone   MIT License, Copyright (c) Microsoft Corporation. The source model is built on
+                     {backbone}, which Microsoft publishes under the MIT licence.
+
+Where the licence texts were copied from (byte for byte, not retyped)
+  LICENSE            the file gliner-0.2.30.dist-info/licenses/LICENSE of the gliner 0.2.30 Python
+                     distribution (the GLiNER library; the unmodified Apache-2.0 text).
+                     SHA-256 c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
+  LICENSE.backbone   the file onnxruntime/LICENSE of the onnxruntime 1.32.0 Python distribution
+                     (MIT License, Copyright (c) Microsoft Corporation: the same licence and the same
+                     copyright holder as the backbone). It was not taken from the backbone's own
+                     repository, https://github.com/microsoft/DeBERTa.
+                     SHA-256 2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c
+
+These three files are not listed in manifest.json and are not covered by its SHA-256 values.

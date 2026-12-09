@@ -1,0 +1,138 @@
+# Privacy Gateway as a service in Kubernetes. UNTESTED: this file was written by hand and checked
+# only for YAML syntax. It was never applied to a cluster and never dry-run. Review it before use.
+#
+# Before applying:
+#   - Build the full image (model pack inside) and push it to a registry your cluster can pull from,
+#     then replace the image name below. No public registry is named yet.
+#       make component-full
+#   - Create the Secret the Deployment reads. It is not in this file on purpose: a key written here
+#     would be a key printed in a repository. Until the Secret exists the pod does not start.
+#       python3 -c "import secrets; print(secrets.token_urlsafe(32), end='')" > pg_api_keys
+#       # put the answering LLM's key in the file upstream_key (no line break at the end), then
+#       kubectl create secret generic privacy-gateway \
+#         --from-file=PG_API_KEYS=pg_api_keys --from-file=PG_UPSTREAM_API_KEY=upstream_key
+#       rm pg_api_keys upstream_key
+#     For a file vault add --from-file=PG_VAULT_KEY=<file with 64 hex characters>. Or create the
+#     Secret from your own secret store, with the same three names.
+#
+# One replica only. The placeholder maps live in the pod's memory, or in a SQLite file when
+# PG_VAULT_PATH is set. Neither is shared between pods: with two replicas a /v1/restore call can
+# reach a pod that never saw the request and gets 404. The SQLite vault is not a shared vault.
+# /v1/chat/completions masks and restores inside one request, so it does not have this problem,
+# but this file still keeps one replica so that every endpoint behaves the same.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: privacy-gateway
+  labels:
+    app.kubernetes.io/name: privacy-gateway
+spec:
+  replicas: 1
+  # never two pods at once: stop the old one first, so a file vault is opened by one process only
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: privacy-gateway
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: privacy-gateway
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: privacy-gateway
+          image: registry.example/privacy-gateway-component:full
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8000
+          env:
+            - name: PG_UPSTREAM_URL
+              value: https://llm.example/v1
+            - name: PG_DETECTOR
+              value: hybrid
+            - name: PG_MAX_TEXT_CHARS
+              value: "50000"
+            - name: PG_MAX_CONCURRENCY
+              value: "4"
+            - name: PG_HOLD_PROFILE
+              value: letters
+            # File vault: uncomment together with the volume, and add PG_VAULT_KEY to the Secret.
+            # - name: PG_VAULT_PATH
+            #   value: /data/vault.db
+          envFrom:
+            - secretRef:
+                name: privacy-gateway
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: "1"
+              # about 1.9 GB resident with the fp16 pack on the one machine it was measured on
+              memory: 2Gi
+            limits:
+              memory: 3Gi
+          # Loading the model took about 11 s on the one machine it was measured on. The budget
+          # here is 120 s (24 tries, 5 s apart) before the pod is restarted.
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 5
+            failureThreshold: 24
+            timeoutSeconds: 4
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 4
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 20
+            timeoutSeconds: 4
+            failureThreshold: 3
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            # - name: vault
+            #   mountPath: /data
+      volumes:
+        - name: tmp
+          emptyDir:
+            medium: Memory
+            sizeLimit: 64Mi
+        # - name: vault
+        #   persistentVolumeClaim:
+        #     claimName: privacy-gateway-vault   # ReadWriteOnce; create the claim yourself
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: privacy-gateway
+  labels:
+    app.kubernetes.io/name: privacy-gateway
+spec:
+  # inside the cluster only. Callers use http://privacy-gateway:8000/v1 with one of PG_API_KEYS.
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: privacy-gateway
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http

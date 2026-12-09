@@ -37,7 +37,7 @@ from privacy_gateway.contracts.entities import ENTITY_CLASS, EntityClass
 from privacy_gateway.contracts.span import Span
 from eval.guard import SealedSplitError, load_split
 from eval.score import load_predictions
-from privacy_gateway.engine import llm
+from api import llm_providers as llm
 from privacy_gateway.engine.hold import decide
 from privacy_gateway.engine.tokenise import TOLERANT_RE, redact, restore
 

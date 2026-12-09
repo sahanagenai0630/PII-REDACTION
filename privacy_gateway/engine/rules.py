@@ -10,6 +10,8 @@ so they are expected to be the weak spot of this system.
 from __future__ import annotations
 
 import re
+from bisect import bisect_left, bisect_right
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from privacy_gateway.idformats import eu, india, internal, us
@@ -103,8 +105,14 @@ US_NINE_RE = _rx(rf"{B}\d{{9}}{NDE}")
 PHONE_US_RE = _rx(
     rf"(?<![A-Za-z0-9+])(?:\+?1[ .-]?)?(?:\([2-9]\d{{2}}\)[ ]?|[2-9]\d{{2}}[ .-])[2-9]\d{{2}}[ .-]\d{{4}}{NDE}"
 )
+# In the four cue patterns below (passport, card tail, policy, claim) every run of whitespace has exactly
+# one owner: an optional part takes the whitespace AFTER it, never the whitespace before. Written the
+# other way round (\s*(?:no)?\s*(?:is)?\s*[:#]?\s*) the same spaces could be shared out between four \s*
+# in every possible way, and "passport" followed by a few hundred spaces took seconds to reject. The
+# matches are the same; tests/unit/test_rules_equivalence.py compares old and new on the dev and train
+# letters and on generated strings, and tests/unit/test_rules_timing.py times them.
 US_PASSPORT_CUE_RE = _rx(
-    r"(?i:passport)\s*(?i:no\.?|number|num|#)?\s*(?i:is)?\s*[:#]?\s*([A-Za-z]\d{8}|\d{9})(?![A-Za-z0-9])"
+    r"(?i:passport)\s*(?:(?i:no\.?|number|num|#)\s*)?(?:(?i:is)\s*)?(?:[:#]\s*)?([A-Za-z]\d{8}|\d{9})(?![A-Za-z0-9])"
 )
 POLICY_RES = [re.compile(B + p.pattern + E) for p in internal.POLICY_PATTERNS]
 CLAIM_RES = [re.compile(B + p.pattern + E) for p in internal.CLAIM_PATTERNS]
@@ -117,14 +125,14 @@ ACCT_CUE_RE = _rx(
     re.I,
 )
 CARD_TAIL_RE = _rx(
-    r"(?:card|karte|carte|tarjeta|कार्ड)\s*(?:no\.?)?\s*(?:ending(?:\s+in)?|mit\s+(?:der\s+)?endung|se\s+terminant\s+par|terminada\s+en|xx+|\*+)\s*(\d{4})(?!\d)",
+    r"(?:card|karte|carte|tarjeta|कार्ड)\s*(?:no\.?\s*)?(?:ending(?:\s+in)?|mit\s+(?:der\s+)?endung|se\s+terminant\s+par|terminada\s+en|xx+|\*+)\s*(\d{4})(?!\d)",
     re.I,
 )
 POLICY_CUE_RE = _rx(
-    r"(?i:policy|police|polizze|versicherungsnummer|póliza|poliza|contrat|पॉलिसी)\s*(?i:no\.?|number|nr\.?|n°|n\.º|संख्या)?\s*[:#]?\s*([A-Z][A-Z0-9/-]{5,}\d)"
+    r"(?i:policy|police|polizze|versicherungsnummer|póliza|poliza|contrat|पॉलिसी)\s*(?:(?i:no\.?|number|nr\.?|n°|n\.º|संख्या)\s*)?(?:[:#]\s*)?([A-Z][A-Z0-9/-]{5,}\d)"
 )
 CLAIM_CUE_RE = _rx(
-    r"(?i:claim|schaden(?:nummer)?|sinistre|siniestro|dossier|दावा)\s*(?i:no\.?|number|nr\.?|n°|संख्या|reference|lautet|est|es)?\s*[:#]?\s*([A-Z]{2,3}[A-Z0-9-]{4,}\d)"
+    r"(?i:claim|schaden(?:nummer)?|sinistre|siniestro|dossier|दावा)\s*(?:(?i:no\.?|number|nr\.?|n°|संख्या|reference|lautet|est|es)\s*)?(?:[:#]\s*)?([A-Z]{2,3}[A-Z0-9-]{4,}\d)"
 )
 
 # ------------------------------------------------------------------ names
@@ -182,6 +190,110 @@ STREET_RE = re.compile(
     r"avenida|paseo|pasaje|plaza|camino|ronda|vía|travesía|callejón|c\.|marg|road|nagar|lane|colony|मार्ग|नगर|कॉलोनी|मकान)",
     re.I,
 )
+
+
+# The character classes of EMAIL_RE and UPI_RE, for the linear scans below.
+_EMAIL_LOCAL = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.!#$%&'*+/=?^_`{|}~-")
+_EMAIL_DOMAIN_RE = re.compile(r"[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+")
+_UPI_LOCAL = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._-")
+_UPI_HANDLE_RE = re.compile(r"[A-Za-z]{2,}(?![A-Za-z0-9@-]|\.[A-Za-z0-9])")
+_ASCII_ALNUM = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789")
+
+
+def iter_emails(text: str) -> Iterator[tuple[int, int]]:
+    """(start, end) of every match EMAIL_RE.finditer(text) would give, in one pass over the text.
+
+    EMAIL_RE alone re-reads a long run of letters with no usable "@" once for every start position
+    (20,000 letters: seconds). Here the "@" signs are visited in order: the local part is the run of
+    allowed characters right before the "@" (no further left than the end of the previous match, as
+    finditer does), and the domain is matched once after it. An "@" whose domain does not match cannot be
+    part of any match, because the local part cannot contain "@".
+    """
+    pos = 0
+    at = text.find("@")
+    while at >= 0:
+        start = at
+        while start > pos and text[start - 1] in _EMAIL_LOCAL:
+            start -= 1
+        m = _EMAIL_DOMAIN_RE.match(text, at + 1) if start < at else None
+        if m:
+            yield start, m.end()
+            pos = m.end()
+        at = text.find("@", max(at + 1, pos))
+
+
+def iter_upis(text: str) -> Iterator[tuple[int, int]]:
+    """(start, end) of every match UPI_RE.finditer(text) would give, in one pass over the text.
+
+    Same idea as iter_emails. The match starts at the first place in the run before the "@" that is not
+    glued to a letter or digit on its left (UPI_RE's left boundary) and still leaves two characters
+    before the "@".
+    """
+    pos = 0
+    at = text.find("@")
+    while at >= 0:
+        run = at
+        while run > pos and text[run - 1] in _UPI_LOCAL:
+            run -= 1
+        start = run
+        while start <= at - 2 and start > 0 and text[start - 1] in _ASCII_ALNUM:
+            start += 1
+        m = _UPI_HANDLE_RE.match(text, at + 1) if start <= at - 2 else None
+        if m:
+            yield start, m.end()
+            pos = m.end()
+        at = text.find("@", max(at + 1, pos))
+
+
+def inside_or_around(spans: list[tuple[int, int]], starts: list[int], start: int, end: int) -> bool:
+    """True when [start, end) lies inside one of `spans` or contains one.
+
+    `spans` must be in text order and not overlap (what finditer gives), and `starts` their first
+    elements. Two binary searches instead of a walk over every span for every candidate number.
+    """
+    i = bisect_right(starts, start) - 1  # the last span starting at or before `start`
+    if i >= 0 and end <= spans[i][1]:
+        return True
+    j = bisect_left(starts, start)  # the first span starting at or after `start`: it ends earliest
+    return j < len(spans) and spans[j][1] <= end
+
+
+def third_line_after(text: str, pos: int) -> tuple[int, str] | None:
+    """(offset, line) of the third line counted from `pos` (the rest of the line at `pos` is the first).
+
+    None when fewer than two line breaks follow. Three finds: the earlier code split the whole rest of
+    the text once per closing word.
+    """
+    first_nl = text.find("\n", pos)
+    second_nl = text.find("\n", first_nl + 1) if first_nl >= 0 else -1
+    if second_nl < 0:
+        return None
+    off = second_nl + 1
+    third_nl = text.find("\n", off)
+    return off, text[off : len(text) if third_nl < 0 else third_nl]
+
+
+SENTENCE_END_RE = re.compile(r"\.(?:\s|$)|\n| kar dijiye| कर दें")
+
+
+def cue_sentence_ends(text: str) -> list[tuple[int, int]]:
+    """For every address cue: (where the cue ends, where its sentence ends).
+
+    The sentence end is the first full stop, line break or closing phrase after the cue, or 100
+    characters on when there is none. It is searched once and reused while it still lies ahead: the
+    first end at or after an earlier position is also the first one at or after any later position
+    before it. Searching the rest of the text again for every cue word was quadratic in a text with many
+    cues and no full stop.
+    """
+    out: list[tuple[int, int]] = []
+    end_m: re.Match[str] | None = None
+    searched = False
+    for cm in ADDRESS_CUE_RE.finditer(text):
+        if not searched or (end_m is not None and end_m.start() < cm.end()):
+            end_m = SENTENCE_END_RE.search(text, cm.end())
+            searched = True
+        out.append((cm.end(), end_m.start() if end_m else cm.end() + min(100, len(text) - cm.end())))
+    return out
 
 
 def _strip_span(text: str, s: int, e: int) -> tuple[int, int]:
@@ -244,10 +356,9 @@ def detect_addresses(text: str) -> list[RawSpan]:
             out.append(RawSpan(s, e, "ADDRESS", 0.7))
     # signature block: a street-like line right after the signature name
     for m in CLOSING_RE.finditer(text):
-        lines = text[m.end() :].split("\n")
-        if len(lines) >= 3:
-            off = m.end() + len(lines[0]) + 1 + len(lines[1]) + 1
-            cand = lines[2]
+        third = third_line_after(text, m.end())
+        if third is not None:
+            off, cand = third
             if (
                 cand.strip()
                 and "@" not in cand
@@ -259,10 +370,8 @@ def detect_addresses(text: str) -> list[RawSpan]:
                 s, e = _strip_span(text, off, off + len(cand))
                 out.append(RawSpan(s, e, "ADDRESS", 0.6))
     # cue without postcode: "my new address is X." (to sentence end)
-    for cm in ADDRESS_CUE_RE.finditer(text):
-        end_m = re.search(r"\.(?:\s|$)|\n| kar dijiye| कर दें", text[cm.end() :])
-        e = cm.end() + (end_m.start() if end_m else min(100, len(text) - cm.end()))
-        s, e = _strip_span(text, cm.end(), e)
+    for cue_end, e in cue_sentence_ends(text):
+        s, e = _strip_span(text, cue_end, e)
         if s < e and STREET_RE.search(text[s:e]) and e - s < 140:
             out.append(RawSpan(s, e, "ADDRESS", 0.6))
     return out
@@ -284,16 +393,17 @@ def detect_ids(text: str, lang: str | None = None) -> list[RawSpan]:
     # The ACCOUNT_NO span then covers the WHOLE matched number, so "98450 12763" never leaves half
     # unmasked (the cue pattern alone only captures the first block of digits).
     acct_digits = [m.span(1) for m in ACCT_CUE_RE.finditer(text)]
+    acct_starts = [a for a, _ in acct_digits]
 
     def after_account_cue(start: int, end: int) -> bool:
-        return any(a <= start and end <= b or (start <= a and b <= end) for a, b in acct_digits)
+        return inside_or_around(acct_digits, acct_starts, start, end)
 
-    for m in EMAIL_RE.finditer(text):
-        add(RawSpan(m.start(), m.end(), "EMAIL", 0.99, validated=india.validate_email(m.group())))
-    for m in UPI_RE.finditer(text):
-        ok = india.validate_upi(m.group())
-        if ok or re.search(r"upi", text[max(0, m.start() - 30) : m.start()], re.I):
-            add(RawSpan(m.start(), m.end(), "UPI", 0.97 if ok else 0.8, validated=ok))
+    for s, e in iter_emails(text):
+        add(RawSpan(s, e, "EMAIL", 0.99, validated=india.validate_email(text[s:e])))
+    for s, e in iter_upis(text):
+        ok = india.validate_upi(text[s:e])
+        if ok or re.search(r"upi", text[max(0, s - 30) : s], re.I):
+            add(RawSpan(s, e, "UPI", 0.97 if ok else 0.8, validated=ok))
     for m in PAN_RE.finditer(text):
         v = m.group()
         digits = sum(c.isdigit() for c in v[5:9])

@@ -128,6 +128,12 @@ def test_chat_sends_only_placeholders_and_restores_the_reply() -> None:
     assert wire.count("[EMAIL_1]") == 2  # one numbering for the whole conversation
     assert reply.text == "Noted. We will write to priya.nair@example.com and call +91 98765 43210."
     assert messages[1]["content"][0]["text"] == LETTER  # type: ignore[index]  # caller's messages untouched
+    # Changed on purpose: chat forgets the map once the reply is restored; keep_map=True keeps it.
+    gw = Gateway("rules")
+    with pytest.raises(UnknownRequest):
+        gw.restore(gw.chat(messages, llm).request_id, "[EMAIL_1]")
+    kept = gw.chat(messages, llm, keep_map=True)
+    assert gw.restore(kept.request_id, "[EMAIL_1]").text == "priya.nair@example.com"
 
 
 def test_chat_refuses_what_it_cannot_check() -> None:
@@ -144,6 +150,8 @@ def test_chat_does_not_send_a_held_text() -> None:
         gw.chat(risky, lambda m: pytest.fail("the LLM was called"))
     assert "leftover_scan" in e.value.reasons
     assert gw.chat(risky, lambda m: "ok", allow_held=True).text == "ok"
+    # Changed on purpose: a held chat no longer leaves its placeholder map behind, and Held carries no id.
+    assert e.value.request_id == "" and len(gw.vault) == 0  # type: ignore[arg-type]
 
 
 # ---------------------------------------------------------------- the LLM client
@@ -203,7 +211,10 @@ def test_install_from_an_archive_ignores_everything_but_the_pack_files(home: Pat
 
 def test_a_tampered_pack_is_not_installed(home: Path) -> None:
     src = _pack_folder(home)
-    (src / "model.onnx").write_bytes(b"something else")
+    # Same length as the original, so the size check passes and the SHA-256 check is what refuses it
+    # (the pack reader now also rejects a file of the wrong size, with a different message).
+    size = (src / "model.onnx").stat().st_size
+    (src / "model.onnx").write_bytes(b"x" * size)
     with pytest.raises(ModelPackError, match="does not match"):
         packs.install(src)
     assert packs.installed() == {}
@@ -247,6 +258,13 @@ def test_importing_the_package_loads_no_model_library() -> None:
     out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=120)
     assert out.stdout.strip() == "[]", out.stdout + out.stderr[-500:]
     assert privacy_gateway.__version__ == "0.1.0"
+
+
+def test_the_public_names_are_exported() -> None:
+    for name in ("Event", "Policy", "RestoreIncomplete", "UnsupportedMessage", "VaultStore", "HoldReason"):
+        assert name in privacy_gateway.__all__ and hasattr(privacy_gateway, name)
+    assert issubclass(privacy_gateway.VaultConfigError, RuntimeError)
+    assert isinstance(Gateway("rules").vault, privacy_gateway.VaultStore)
 
 
 def test_system_prompts_get_the_rules_only_unless_asked(monkeypatch: pytest.MonkeyPatch) -> None:

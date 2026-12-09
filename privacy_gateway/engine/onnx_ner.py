@@ -18,6 +18,7 @@ overlap removal. tests/unit/test_onnx_ner.py holds the two against each other.
 
 from __future__ import annotations
 
+import os
 import re
 from pathlib import Path
 from typing import Any
@@ -27,6 +28,12 @@ import numpy as np
 from privacy_gateway.engine.pack_format import MANIFEST, ModelPackError, read_manifest, sha256_file
 
 __all__ = ["MANIFEST", "ModelPackError", "OnnxNer", "read_manifest", "sha256_file"]
+
+# The onnxruntime binary contains a usage-telemetry client (its endpoint is in the shared library). This
+# component must make no network connection of its own, so telemetry is switched off before onnxruntime
+# is first imported (it is only imported inside OnnxNer.__init__, below). setdefault: an operator who
+# sets the variable keeps their value. scripts/check_no_egress.sh watches the sockets to confirm.
+os.environ.setdefault("ORT_DISABLE_TELEMETRY", "1")
 
 _WORDS = re.compile(r"\w+(?:[-_]\w+)*|\S")  # gliner's WhitespaceTokenSplitter
 
@@ -38,19 +45,34 @@ class OnnxNer:
         import onnxruntime as ort  # type: ignore[import-untyped]
         from tokenizers import Tokenizer  # type: ignore[import-untyped]
 
+        disable = getattr(ort, "disable_telemetry_events", None)
+        if callable(disable):
+            disable()  # belt and braces with ORT_DISABLE_TELEMETRY above
+
         pack = Path(pack_dir)
         self.manifest = read_manifest(pack, verify=verify)
-        m = self.manifest["model"]
-        self.max_len = int(m["max_len"])
-        self.max_width = int(m["max_width"])
-        self.ent_token = str(m["ent_token"])
-        self.sep_token = str(m["sep_token"])
-        max_tokens = m.get("max_subword_tokens")  # None: no cut, as the source tokenizer has no limit
+        m = self.manifest.get("model")
+        try:
+            if not isinstance(m, dict):
+                raise KeyError("model")
+            self.max_len = int(m["max_len"])
+            self.max_width = int(m["max_width"])
+            self.ent_token = str(m["ent_token"])
+            self.sep_token = str(m["sep_token"])
+            max_tokens = m.get("max_subword_tokens")  # None: no cut, as the source tokenizer has no limit
+            max_tokens = int(max_tokens) if max_tokens else None
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ModelPackError(
+                f"model pack {pack} has a missing or invalid model setting in its manifest ({exc}): "
+                "max_len, max_width, ent_token and sep_token are required"
+            ) from None
+        if self.max_len < 1 or self.max_width < 1:
+            raise ModelPackError(f"model pack {pack} has a model setting below 1 in its manifest")
 
         self.tokenizer = Tokenizer.from_file(str(pack / "tokenizer.json"))
         self.tokenizer.no_padding()
         if max_tokens:
-            self.tokenizer.enable_truncation(max_length=int(max_tokens))
+            self.tokenizer.enable_truncation(max_length=max_tokens)
         else:
             self.tokenizer.no_truncation()
 
@@ -100,7 +122,14 @@ class OnnxNer:
         if not flat_ner:
             raise NotImplementedError("only flat NER is implemented")
         labels = list(dict.fromkeys(labels))
-        split = self.split_words(text)[: self.max_len]
+        split = self.split_words(text)
+        if len(split) > self.max_len:
+            # Never cut silently: the words past the window would not be looked at, and whatever personal
+            # detail they hold would pass as "nothing found". The caller splits (engine/model.py: _window).
+            raise ValueError(
+                f"text has {len(split)} words, more than this model reads at once ({self.max_len}): "
+                "split it before calling predict_entities"
+            )
         if not split or not labels:
             return []
         probs = self._scores([w for w, _, _ in split], labels)

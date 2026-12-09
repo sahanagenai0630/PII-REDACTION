@@ -6,7 +6,7 @@ from collections.abc import Iterator
 
 import pytest
 
-from privacy_gateway.engine import llm
+from api import llm_providers as llm
 
 
 @pytest.fixture(autouse=True)

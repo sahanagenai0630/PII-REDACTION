@@ -51,5 +51,5 @@ def test_excerpt_marks_the_candidate_with_context() -> None:
 
 
 def test_judge_fails_closed_when_ollama_is_missing(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(esc.llm, "ollama_model", lambda: None)
+    monkeypatch.setattr(esc, "ollama_model", lambda: None)
     assert esc.ollama_judge("x <<<y>>> z") is None

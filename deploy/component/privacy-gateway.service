@@ -1,0 +1,64 @@
+# Privacy Gateway as a systemd service on one Linux host, installed from the wheel.
+#
+# Once, as root (paths can be changed; keep them in line with this file):
+#   useradd --system --home-dir /var/lib/privacy-gateway --shell /usr/sbin/nologin privacy-gateway
+#   python3 -m venv /opt/privacy-gateway/venv
+#   /opt/privacy-gateway/venv/bin/pip install "privacy_gateway-<version>-py3-none-any.whl[ner,server]"
+#   install -d -m 0755 /opt/privacy-gateway/pack      # unpack the model pack here, owned by root
+#   install -d -m 0750 /etc/privacy-gateway
+#   install -m 0600 env.example /etc/privacy-gateway/env    # then fill it in
+#   install -m 0644 privacy-gateway.service /etc/systemd/system/
+#   systemctl daemon-reload && systemctl enable --now privacy-gateway
+#
+# In /etc/privacy-gateway/env set PG_MODEL_PACK=/opt/privacy-gateway/pack and, for a file vault,
+# PG_VAULT_PATH=/var/lib/privacy-gateway/vault.db with PG_VAULT_KEY.
+#
+# What was checked is listed in deploy/component/README.md. The unit was not started on a host.
+
+[Unit]
+Description=Privacy Gateway service (masks private details before text reaches an LLM)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=exec
+User=privacy-gateway
+Group=privacy-gateway
+# systemd reads this file as root before it drops to the service user, so it can stay mode 0600 root
+EnvironmentFile=/etc/privacy-gateway/env
+Environment=PYTHONUNBUFFERED=1 ORT_DISABLE_TELEMETRY=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
+# this machine only; put your own TLS-terminating proxy in front before opening it wider
+ExecStart=/opt/privacy-gateway/venv/bin/privacy-gateway serve --host 127.0.0.1 --port 8000
+Restart=on-failure
+RestartSec=5
+# loading the model took about 11 s on the one machine it was measured on
+TimeoutStartSec=120
+
+# /var/lib/privacy-gateway, owned by the service user: the only place the service can write
+StateDirectory=privacy-gateway
+StateDirectoryMode=0700
+WorkingDirectory=/var/lib/privacy-gateway
+
+# about 1.9 GB resident with the fp16 pack on the one machine it was measured on
+MemoryMax=3G
+TasksMax=256
+
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+LockPersonality=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+# the service listens on TCP and calls the upstream LLM; it needs no other socket family
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

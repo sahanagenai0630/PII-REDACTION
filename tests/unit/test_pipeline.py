@@ -9,7 +9,8 @@ import pytest
 from privacy_gateway.contracts.entities import EntityType
 from privacy_gateway.contracts.span import Lang, Source, Span
 from privacy_gateway.idformats import eu, internal
-from privacy_gateway.engine import llm, rules
+from api import llm_providers as llm
+from privacy_gateway.engine import rules
 from privacy_gateway.engine.detect import raw_detect
 from privacy_gateway.engine.normalise import normalise
 from privacy_gateway.engine.tokenise import redact, restore

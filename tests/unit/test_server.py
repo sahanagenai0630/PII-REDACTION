@@ -79,8 +79,11 @@ def test_the_callers_key_is_required_and_health_is_open() -> None:
     )
     assert client.post("/v1/restore", headers={"Authorization": "Bearer wrong"}, json={}).status_code == 401
     assert up.requests == []
+    # Changed on purpose: without a key /health says only whether the service is up. How it is set
+    # up (detector, pack, vault) is shown to callers that hold a key.
     health = client.get("/health")
-    assert health.status_code == 200 and health.json()["detector"] == "rules"
+    assert health.status_code == 200 and health.json() == {"status": "ok"}
+    assert client.get("/health", headers=KEY).json()["detector"] == "rules"
 
 
 def test_it_will_not_start_without_keys_unless_told_to() -> None:
@@ -114,11 +117,17 @@ def test_a_held_request_is_not_sent_unless_allowed() -> None:
 
 def test_an_id_in_a_tool_definition_blocks_the_request() -> None:
     client, up = make()
-    tools = [{"type": "function", "function": {"name": "lookup", "description": "e.g. card 4539 1488 0343 6467"}}]
+    # Changed on purpose, twice. An ID in any string of a tool definition (a description, a default,
+    # an enum value) is now masked like one in a system message: tests/unit/test_server_fixes.py.
+    # What cannot be masked without changing the schema is a number, so an ID written as a number
+    # still blocks the request, and the error names the field.
+    schema = {"type": "object", "properties": {"card": {"type": "integer", "default": 4539148803436467}}}
+    tools = [{"type": "function", "function": {"name": "lookup", "parameters": schema}}]
     r = chat(client, [{"role": "user", "content": "hello"}], tools=tools)
     assert (
         r.status_code == 422 and r.json()["error"]["code"] == "egress_blocked" and "CARD" in r.json()["error"]["types"]
     )
+    assert r.json()["error"]["field"] == "tools"
     assert up.requests == []
 
 

@@ -1,0 +1,626 @@
+openapi: 3.0.3
+info:
+  title: Privacy Gateway HTTP service
+  version: 0.1.0
+  description: >
+    The Privacy Gateway component as a small HTTP service. It masks private details in a
+    chat-completions request, checks the result, forwards it to the LLM the operator configured,
+    and puts the real values back into the reply. It ships no LLM.
+    Written by hand to match privacy_gateway/server.py; the running service does not serve this
+    file or interactive docs. All example values are made up. See http-api.md for the prose reference.
+servers:
+  - url: http://127.0.0.1:8000
+    description: Default address of `privacy-gateway serve`
+security:
+  - callerKey: []
+tags:
+  - name: chat
+    description: The OpenAI-compatible path
+  - name: steps
+    description: Masking, checking and restoring as separate calls
+  - name: service
+    description: Health
+
+paths:
+  /v1/chat/completions:
+    post:
+      tags: [chat]
+      operationId: chatCompletions
+      summary: Mask a chat request, check it, forward it, restore the reply
+      description: >
+        Every message is rebuilt from fields the gateway can mask or check. Only the listed top-level
+        fields are forwarded. `user`, `metadata`, `store`, `safety_identifier` and `prompt_cache_key`
+        are dropped. Any other field gives 400 `unsupported_parameter` unless the operator lists it
+        in PG_FORWARD_FIELDS. With `stream: true` the restored reply is sent as one
+        `chat.completion.chunk` event followed by `data: [DONE]`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChatRequest'
+            example:
+              model: any-model
+              messages:
+                - role: user
+                  content: Please write to meera.iyer@example.com about card 4539 1488 0343 6467.
+      responses:
+        '200':
+          description: The LLM's reply with the real values put back
+          headers:
+            x-privacy-gateway-request-id:
+              description: An id for this request. Its placeholder map is already deleted unless PG_KEEP_MAPS=true.
+              schema: {type: string}
+            x-privacy-gateway-masked:
+              description: How many private details were masked, repeats included.
+              schema: {type: integer}
+            x-privacy-gateway-unrestored:
+              description: How many distinct placeholders in the reply could not be put back.
+              schema: {type: integer}
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+            X-Content-Type-Options:
+              $ref: '#/components/headers/NoSniff'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatReply'
+            text/event-stream:
+              schema:
+                type: string
+                description: 'One `data:` line holding a chat.completion.chunk, then `data: [DONE]`.'
+        '400':
+          description: '`bad_request`, `unsupported_content` or `unsupported_parameter`'
+          content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+        '401': {$ref: '#/components/responses/InvalidKey'}
+        '413': {$ref: '#/components/responses/TooLarge'}
+        '422':
+          description: '`held` or `egress_blocked`. Nothing was sent to the LLM.'
+          content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+        '429':
+          description: '`busy` (the gateway) or `upstream_rate_limited` (the LLM answered 429)'
+          headers:
+            Retry-After: {$ref: '#/components/headers/RetryAfter'}
+          content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+        '500': {$ref: '#/components/responses/InternalError'}
+        '502':
+          description: '`upstream_error` or `upstream_unreachable`'
+          content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+        '503':
+          description: '`no_upstream`, `upstream_unavailable` (the LLM answered 503) or `vault_full`'
+          headers:
+            Retry-After: {$ref: '#/components/headers/RetryAfter'}
+          content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+
+  /v1/models:
+    get:
+      tags: [chat]
+      operationId: listModels
+      summary: The model the operator fixed, or the upstream's list reduced to ids
+      responses:
+        '200':
+          description: Model list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelList'
+        '401': {$ref: '#/components/responses/InvalidKey'}
+        '429':
+          description: '`upstream_rate_limited`'
+          headers:
+            Retry-After: {$ref: '#/components/headers/RetryAfter'}
+          content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+        '500': {$ref: '#/components/responses/InternalError'}
+        '502':
+          description: '`upstream_error` or `upstream_unreachable`'
+          content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+        '503':
+          description: '`no_upstream` or `upstream_unavailable`'
+          content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+
+  /v1/redact:
+    post:
+      tags: [steps]
+      operationId: redact
+      summary: Mask one text and keep its placeholder map
+      description: >
+        A held text is returned with `held: true`, not refused. Check the flag before sending the
+        text anywhere. The map is kept until it is forgotten or expires.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text]
+              properties:
+                text: {type: string, minLength: 1}
+                lang: {type: string, enum: [en, hi, hi-Latn, de, fr, es]}
+            example: {text: Write to meera.iyer@example.com.}
+      responses:
+        '200':
+          description: The masked text
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Redacted'
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/InvalidKey'}
+        '413': {$ref: '#/components/responses/TooLarge'}
+        '429': {$ref: '#/components/responses/Busy'}
+        '500': {$ref: '#/components/responses/InternalError'}
+        '503': {$ref: '#/components/responses/VaultFull'}
+
+  /v1/restore:
+    post:
+      tags: [steps]
+      operationId: restore
+      summary: Put real values back into text that carries placeholders
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [request_id, text]
+              properties:
+                request_id: {type: string, minLength: 1}
+                text: {type: string, minLength: 1}
+      responses:
+        '200':
+          description: The restored text
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Restored'
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/InvalidKey'}
+        '404': {$ref: '#/components/responses/UnknownRequest'}
+        '413': {$ref: '#/components/responses/TooLarge'}
+        '500': {$ref: '#/components/responses/InternalError'}
+
+  /v1/guard:
+    post:
+      tags: [steps]
+      operationId: guard
+      summary: Check that no ID is visible in a text
+      description: Finds IDs such as card numbers, national IDs, emails and phone numbers. It does not find names.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text]
+              properties:
+                text: {type: string, minLength: 1}
+      responses:
+        '200':
+          description: No ID is visible
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: {type: boolean, enum: [true]}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/InvalidKey'}
+        '413': {$ref: '#/components/responses/TooLarge'}
+        '422':
+          description: '`egress_blocked`: an ID is visible. `types` names the ID types.'
+          content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+        '429': {$ref: '#/components/responses/Busy'}
+        '500': {$ref: '#/components/responses/InternalError'}
+
+  /v1/forget:
+    post:
+      tags: [steps]
+      operationId: forget
+      summary: Delete a placeholder map now
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [request_id]
+              properties:
+                request_id: {type: string, minLength: 1}
+      responses:
+        '200': {$ref: '#/components/responses/Forgotten'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/InvalidKey'}
+        '404': {$ref: '#/components/responses/UnknownRequest'}
+        '413': {$ref: '#/components/responses/TooLarge'}
+        '500': {$ref: '#/components/responses/InternalError'}
+
+  /v1/requests/{request_id}:
+    delete:
+      tags: [steps]
+      operationId: forgetByPath
+      summary: Delete a placeholder map now (same as POST /v1/forget)
+      parameters:
+        - name: request_id
+          in: path
+          required: true
+          schema: {type: string}
+      responses:
+        '200': {$ref: '#/components/responses/Forgotten'}
+        '401': {$ref: '#/components/responses/InvalidKey'}
+        '404': {$ref: '#/components/responses/UnknownRequest'}
+        '500': {$ref: '#/components/responses/InternalError'}
+
+  /v1/embeddings:
+    get: &unsupported
+      tags: [chat]
+      summary: Not implemented
+      description: Returns 404 `unsupported_endpoint`. Nothing is passed through to the LLM.
+      responses:
+        '401': {$ref: '#/components/responses/InvalidKey'}
+        '404':
+          description: '`unsupported_endpoint`'
+          content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+    post: *unsupported
+  /v1/completions:
+    get: *unsupported
+    post: *unsupported
+  /v1/responses:
+    get: *unsupported
+    post: *unsupported
+
+  /health:
+    get:
+      tags: [service]
+      operationId: health
+      summary: Whether the service is ready
+      description: >
+        Without a key only `status` is returned. With a valid key (or with PG_NO_AUTH=true) the
+        other fields are added.
+      security:
+        - {}
+        - callerKey: []
+      responses:
+        '200':
+          description: Ready
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        '503':
+          description: The model is not loaded yet (`status` is `loading`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+
+components:
+  securitySchemes:
+    callerKey:
+      type: http
+      scheme: bearer
+      description: One of the keys in PG_API_KEYS. A placeholder map can only be used with the key that made it.
+
+  headers:
+    CacheControl:
+      description: Always `no-store`, on every response.
+      schema: {type: string, enum: [no-store]}
+    NoSniff:
+      description: Always `nosniff`, on every response.
+      schema: {type: string, enum: [nosniff]}
+    RetryAfter:
+      description: Seconds to wait. From the LLM it is passed on only when it is a number up to 86400.
+      schema: {type: integer}
+
+  responses:
+    BadRequest:
+      description: '`bad_request`'
+      content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+    InvalidKey:
+      description: '`invalid_api_key`: missing or wrong caller key'
+      headers:
+        WWW-Authenticate:
+          schema: {type: string, enum: [Bearer]}
+      content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+    UnknownRequest:
+      description: '`unknown_request`: no placeholder map for this request id and this key'
+      content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+    TooLarge:
+      description: '`too_large`: the body is over PG_MAX_BODY_BYTES or the text is over PG_MAX_TEXT_CHARS'
+      content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+    Busy:
+      description: '`busy`: the request could not start within 10 seconds'
+      headers:
+        Retry-After: {$ref: '#/components/headers/RetryAfter'}
+      content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+    VaultFull:
+      description: '`vault_full`: too many placeholder maps are being kept'
+      headers:
+        Retry-After: {$ref: '#/components/headers/RetryAfter'}
+      content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+    InternalError:
+      description: '`internal_error`: an unexpected error in the gateway'
+      content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+    Forgotten:
+      description: The map was deleted
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              forgotten: {type: boolean, enum: [true]}
+
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      description: >
+        The shape of every error, including 404 `not_found` for an unknown path, 405
+        `method_not_allowed` for a wrong method and `http_error` for any other status raised by the
+        web framework. The message is written by the gateway and never repeats request or reply text.
+      properties:
+        error:
+          type: object
+          required: [message, type, code]
+          properties:
+            message: {type: string}
+            type: {type: string, enum: [privacy_gateway_error]}
+            code:
+              type: string
+              enum:
+                - bad_request
+                - unsupported_content
+                - unsupported_parameter
+                - invalid_api_key
+                - not_found
+                - unknown_request
+                - unsupported_endpoint
+                - method_not_allowed
+                - too_large
+                - held
+                - egress_blocked
+                - busy
+                - upstream_rate_limited
+                - internal_error
+                - upstream_error
+                - upstream_unreachable
+                - no_upstream
+                - upstream_unavailable
+                - vault_full
+                - http_error
+            param:
+              type: string
+              description: The top-level request field at fault (`bad_request`, `unsupported_parameter`).
+            limit:
+              type: integer
+              description: The limit that was passed (`too_large`).
+            unit:
+              type: string
+              enum: [bytes, characters]
+              description: What `limit` counts (`too_large`).
+            reasons:
+              type: array
+              items: {type: string}
+              description: Hold reason names (`held`), never values.
+            leftovers:
+              type: array
+              items: {type: string}
+              description: Kinds found by the leftover scan (`held`), never values.
+            hint:
+              type: string
+              description: What the caller can do (`held`).
+            request_id:
+              type: string
+              description: Present on `held` only when a map was kept (PG_KEEP_MAPS=true).
+            types:
+              type: array
+              items: {type: string}
+              description: ID types still visible (`egress_blocked`).
+            field:
+              type: string
+              description: The top-level chat field that holds the ID (`egress_blocked` on chat requests).
+            upstream_status:
+              type: integer
+              description: The LLM's HTTP status (`upstream_error`, `upstream_rate_limited`, `upstream_unavailable`).
+
+    ChatRequest:
+      type: object
+      required: [messages]
+      description: >
+        Properties not listed here are refused with 400 `unsupported_parameter`, unless the operator
+        lists them in PG_FORWARD_FIELDS.
+      properties:
+        messages:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/Message'
+        stream:
+          type: boolean
+          description: Accepted. The LLM is always called without streaming; the reply is sent as one event.
+        stream_options:
+          type: object
+          description: Accepted and not forwarded.
+        model: {type: string, maxLength: 256, description: Replaced by PG_UPSTREAM_MODEL when that is set.}
+        temperature: {type: number}
+        top_p: {type: number}
+        n: {type: integer}
+        max_tokens: {type: integer}
+        max_completion_tokens: {type: integer}
+        stop:
+          oneOf:
+            - type: string
+            - type: array
+              items: {type: string}
+        seed: {type: integer}
+        tools:
+          type: array
+          items: {type: object}
+          description: Forwarded. IDs in `description` strings are masked; an ID anywhere else blocks the request.
+        tool_choice:
+          oneOf:
+            - {type: string, pattern: '^[A-Za-z_]{1,32}$'}
+            - {type: object}
+        response_format:
+          type: object
+          description: Forwarded. IDs in `description` strings are masked.
+        presence_penalty: {type: number}
+        frequency_penalty: {type: number}
+        logprobs: {type: boolean}
+        top_logprobs: {type: integer}
+        logit_bias:
+          type: object
+          additionalProperties: {type: number}
+        parallel_tool_calls: {type: boolean}
+        reasoning_effort: {type: string, pattern: '^[A-Za-z_]{1,32}$'}
+        user: {description: Dropped. Not forwarded to the LLM.}
+        metadata: {description: Dropped. Not forwarded to the LLM.}
+        store: {description: Dropped. Not forwarded to the LLM.}
+        safety_identifier: {description: Dropped. Not forwarded to the LLM.}
+        prompt_cache_key: {description: Dropped. Not forwarded to the LLM.}
+
+    Message:
+      type: object
+      required: [role]
+      additionalProperties: false
+      description: Any other field, and any content part that is not text, is refused with 400 `unsupported_content`.
+      properties:
+        role: {type: string}
+        content:
+          nullable: true
+          oneOf:
+            - type: string
+            - type: array
+              items:
+                type: object
+                required: [type, text]
+                properties:
+                  type: {type: string, enum: [text]}
+                  text: {type: string}
+        name: {type: string, pattern: '^[A-Za-z0-9_.:-]{1,128}$'}
+        tool_call_id: {type: string, pattern: '^[A-Za-z0-9_.:-]{1,128}$'}
+        tool_calls:
+          type: array
+          nullable: true
+          items:
+            type: object
+            required: [function]
+            properties:
+              id: {type: string, pattern: '^[A-Za-z0-9_.:-]{1,128}$'}
+              type: {type: string, enum: [function]}
+              function:
+                $ref: '#/components/schemas/FunctionCall'
+        function_call:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/FunctionCall'
+        refusal: {type: string, nullable: true}
+        reasoning_content: {type: string, nullable: true}
+
+    FunctionCall:
+      type: object
+      required: [name]
+      properties:
+        name: {type: string, pattern: '^[A-Za-z0-9_.:-]{1,128}$'}
+        arguments:
+          type: string
+          description: JSON in a string. An object is refused.
+
+    ChatReply:
+      type: object
+      description: >
+        The LLM's chat completion. `content`, `reasoning_content`, `reasoning`, `refusal` and
+        tool-call arguments have the real values put back; every other field is as the LLM sent it.
+      required: [choices]
+      properties:
+        choices:
+          type: array
+          items:
+            type: object
+            required: [message]
+            properties:
+              index: {type: integer}
+              finish_reason: {type: string, nullable: true}
+              message: {type: object}
+      additionalProperties: true
+
+    ModelList:
+      type: object
+      properties:
+        object: {type: string, enum: [list]}
+        data:
+          type: array
+          items:
+            type: object
+            properties:
+              id: {type: string}
+              object: {type: string, enum: [model]}
+              created: {type: integer}
+              owned_by: {type: string}
+
+    Redacted:
+      type: object
+      properties:
+        text: {type: string, description: The masked text.}
+        request_id: {type: string}
+        held: {type: boolean}
+        hold_reasons:
+          type: array
+          items: {type: string}
+        leftovers:
+          type: array
+          items: {type: string}
+        lang: {type: string}
+        spans:
+          type: array
+          description: Offsets into the text that was sent. Never the values.
+          items:
+            type: object
+            properties:
+              start: {type: integer}
+              end: {type: integer}
+              type: {type: string}
+              placeholder: {type: string}
+              source: {type: string}
+
+    Restored:
+      type: object
+      properties:
+        text: {type: string}
+        restored:
+          type: array
+          items: {type: string}
+        unrestored:
+          type: array
+          items: {type: string}
+          description: In this request's map, absent from the text.
+        invented:
+          type: array
+          items: {type: string}
+          description: Placeholder-shaped, not in the map. Left as written.
+        ambiguous:
+          type: array
+          items: {type: string}
+          description: Placeholders without a number.
+        leftover:
+          type: array
+          items: {type: string}
+          description: Half-written placeholders, such as "[NAME_".
+        complete:
+          type: boolean
+          description: True when invented, ambiguous and leftover are all empty.
+
+    Health:
+      type: object
+      required: [status]
+      properties:
+        status: {type: string, enum: [ok, loading]}
+        version: {type: string}
+        detector: {type: string, enum: [hybrid, rules]}
+        model_loaded: {type: boolean}
+        pack: {type: string, nullable: true}
+        vault: {type: string, enum: [memory, file]}
+        hold_profile: {type: string, enum: [letters, chat]}
+        upstream_configured: {type: boolean}
+        checker:
+          type: string
+          description: '`off`, or the checker state: `ready`, `refused_remote`, `unreachable`, `no_model`.'

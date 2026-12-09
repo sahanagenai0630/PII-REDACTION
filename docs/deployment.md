@@ -1,7 +1,24 @@
 # Deployment: Docker on one machine
 
 How to run the Privacy Gateway as a set of containers, test it, operate it and remove it.
-Synthetic data only. For running from source without Docker, see the README's Quick start.
+Synthetic data only. For running from source without Docker, see the Quick start in
+[`docs/poc/README.md`](poc/README.md).
+
+This page is about the original proof-of-concept stack (proxy, gateway with the product UI, local LLM).
+To run only the packaged component, see the next section.
+
+## Run the component
+
+The packaged component is a much smaller deployment: one service, no UI and no LLM inside.
+
+- How to build and run its container images (slim, with a model pack mounted at `/pack`, or full, with
+  the pack inside): [`docs/component/container.md`](component/container.md).
+- Ready-made files for docker compose, Kubernetes (untested) and systemd, with an example env file:
+  [`deploy/component/`](../deploy/component/README.md).
+- Every setting: [`docs/component/configuration.md`](component/configuration.md).
+
+Linux only: the component and this stack were built and run on Linux x86-64. Windows is untested, and
+so is macOS.
 
 ## What runs
 

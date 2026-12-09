@@ -81,3 +81,26 @@ LLM_GGUF ?= models/qwen3-1.7b-instruct-q4_k_m.gguf
 
 llm:  ## make llm LLAMA_SERVER=/path/to/llama-server LLM_GGUF=/path/to/model.gguf
 	"$(LLAMA_SERVER)" -m "$(LLM_GGUF)" --host 127.0.0.1 --port 8081 -c 4096 --reasoning off --alias qwen3-1.7b
+
+# ---- The component as a product (docs/component/container.md) -------------
+.PHONY: wheel component-slim component-full audit check-egress
+
+PG_VERSION = $(shell sed -n 's/^version = "\(.*\)"/\1/p' pyproject.toml | head -n 1)
+PACK ?= models/packs/gliner-multi-pii-v1-fp16
+
+wheel:  ## build the wheel and the source archive into dist/
+	uv build
+
+component-slim:  ## the service image without a model; mount a model pack at /pack
+	docker build -f Dockerfile.component --target slim --build-arg VERSION=$(PG_VERSION) -t privacy-gateway-component:slim .
+
+component-full:  ## the service image with the model pack inside: make component-full PACK=path/to/pack
+	docker build -f Dockerfile.component --target full --build-arg VERSION=$(PG_VERSION) --build-context pack=$(PACK) -t privacy-gateway-component:full .
+
+audit:  ## known vulnerabilities in what the component installs (wheel + ner + server extras), from uv.lock
+	@mkdir -p outputs
+	uv export --locked --no-default-groups --extra ner --extra server --no-emit-project --no-hashes -q -o outputs/component-requirements.txt
+	uvx pip-audit -r outputs/component-requirements.txt --no-deps --disable-pip
+
+check-egress:  ## the detector makes no network call of its own; fails (77) when the check cannot run
+	bash scripts/check_no_egress.sh --require

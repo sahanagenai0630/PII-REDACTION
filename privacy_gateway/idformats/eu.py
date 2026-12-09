@@ -1,4 +1,4 @@
-"""Generators and validators for the EU identifiers in the project brief (CLAUDE.md section 7.1).
+"""Generators and validators for the EU identifiers in the project brief (docs/project_brief.md).
 
 Same conventions as privacy_gateway/idformats/india.py: `is_<type>_shape` says whether a string has the shape
 (the rules detector masks distinctive shapes even when the check fails, hard rule 5),
@@ -12,7 +12,7 @@ lower case.
 
 Sources for the checks:
 - IBAN: ISO 13616 mod-97 (move the first four characters to the end, letters to numbers,
-  remainder 1). Lengths per country from CLAUDE.md 7.1 plus BE, AT, PT, IE and LU (ISO 13616
+  remainder 1). Lengths per country from the project brief plus BE, AT, PT, IE and LU (ISO 13616
   registry). Generated BBANs are random digits: valid IBANs, but not nationally valid accounts.
 - DE_TAXID (steuerliche Identifikationsnummer, IdNr): ELSTER "Prüfung der Steuer- und
   Steueridentifikationsnummer", Stand 02.09.2026, section 2.2 and the check-digit box on page 8

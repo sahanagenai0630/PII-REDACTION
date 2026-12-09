@@ -2,7 +2,7 @@
 
 `PipelineDetector` runs Suraj's detection pipeline (privacy_gateway/engine/detect.py: systems A, B, C), the
 tokeniser, the in-memory AES-256-GCM vault and the hold logic. `PipelineProxy` calls the LLM
-adapter (privacy_gateway/engine/llm.py), which re-scans every outgoing prompt and blocks on any structured ID.
+adapter (api/llm_providers.py), which re-scans every outgoing prompt and blocks on any structured ID.
 
 The gateway still holds no model code of its own: it only talks to these two objects, exactly as it
 talked to the stubs. Model work runs in a worker thread so the event loop stays responsive.
@@ -25,7 +25,7 @@ from api.ports import UnknownRequestError
 from privacy_gateway.contracts import ComponentStatus, RedactRequest, RedactResponse, RestoreResponse, Task
 from privacy_gateway.contracts.api import HoldReason, RedactedSpan, System
 from privacy_gateway.contracts.span import Lang
-from privacy_gateway.engine import llm
+from api import llm_providers as llm
 from privacy_gateway.engine import model as model_det
 from privacy_gateway.engine.detect import detect, guess_lang
 from privacy_gateway.engine.hold import decide

@@ -1,4 +1,4 @@
-"""Dataset record contract (CLAUDE.md section 6.4): one letter per JSONL line."""
+"""Dataset record contract (docs/contracts.md): one letter per JSONL line."""
 
 from __future__ import annotations
 

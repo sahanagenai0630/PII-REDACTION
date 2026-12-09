@@ -56,6 +56,7 @@ ENV PATH=/opt/venv/bin:$PATH \
     PROXY_MODE=pipeline \
     SYNTHETIC_ONLY=true \
     VAULT_PATH=/data/vault/vault.db
+ENV ORT_DISABLE_TELEMETRY=1
 
 USER app
 EXPOSE 8000

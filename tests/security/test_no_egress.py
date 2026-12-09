@@ -11,7 +11,7 @@ import socket
 
 import pytest
 
-from privacy_gateway.engine import llm
+from api import llm_providers as llm
 from privacy_gateway.engine.detect import detect
 from privacy_gateway.engine.tokenise import redact, restore
 from privacy_gateway.engine.vault import Vault

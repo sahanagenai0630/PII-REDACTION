@@ -22,12 +22,12 @@ external LLM, and does it beat plain rules?
   masks 93.1% of personal details (rules: 68.7%), but about 1 in 10 letters (37 of 392) would still have
   reached the LLM with a value showing: mostly Hindi names and partial account or card numbers in new
   phrasings. It misses the pass marks for checksum IDs (98.8%) and names (90.7%); everything else passes.
-  Details: README → Final test result.
+  Details: [POC README → Final test result](poc/README.md#final-test-result).
 - **With the safety net, nothing leaked on dev:** C plus the outbound check plus the human-review hold sent
   **0 personal values** out across 396 dev letters. The cost is reviewer time: about 43% of letters are held.
 - **Not ready for real data yet.** Hindi in Devanagari is the weak spot, and all numbers are synthetic.
 
-Details: [README → Results](../README.md#results), [findings.md](findings.md), [security.md](security.md).
+Details: [POC README → Results](poc/README.md#results), [findings.md](findings.md), [security.md](security.md).
 
 ## 2. What is delivered
 
@@ -40,7 +40,7 @@ Details: [README → Results](../README.md#results), [findings.md](findings.md),
 | Evaluation: recall by type and language with CIs, privacy run, review curves, robustness | `eval/`, `evaluation/`, `docs/results/` |
 | Security: threat model, encrypted vault, no-egress and vault tests | [security.md](security.md), `tests/security/` |
 | Docker deployment: proxy, gateway, local LLM; core services without internet; smoke test | `Dockerfile`, `docker-compose.yml`, `deploy/`, [deployment.md](deployment.md) |
-| Docs: README, findings, dataset card, contracts, explain-back, architecture, licences | `README.md`, `docs/`, `LICENSES.md` |
+| Docs: README, findings, dataset card, contracts, explain-back, architecture, licences | `README.md`, `docs/`, `THIRD_PARTY_LICENSES.md` |
 | Tests | 368 Python tests (`make test`), 5 UI tests (`cd ui && npm test`), deployment smoke test (`make deploy-test`, 12 checks) |
 
 ## 3. How to run it
@@ -52,7 +52,7 @@ Two ways, both on one machine:
 | **Docker (recommended for the handover demo)** | `make deploy-setup` once, then `make deploy`, open <http://localhost:8000>, `make deploy-test` | Docker with Compose and buildx, about 17 GB disk; internet only for setup. Tested 30 Nov: 12 of 12 smoke checks passed |
 | From source | `make setup && make model`, `ollama pull qwen3.5:4b`, then `make demo` | Python 3.11/3.12, uv, Node 20+, Ollama |
 
-Full steps: [deployment.md](deployment.md) (Docker) and the README's Quick start (source).
+Full steps: [deployment.md](deployment.md) (Docker) and the POC README's [Quick start](poc/README.md#quick-start) (source).
 
 ## 4. Reproducing the results (for the lead who checks)
 

@@ -84,3 +84,15 @@ def test_id_shape_check_accepts_lookalike_digits_but_not_ticket_numbers():
     assert not _has_id_shape("PAN", "SR12345678")  # ticket number labelled PAN by the model
     assert not _has_id_shape("AADHAAR", "SR1234567890")  # letters that are not digit look-alikes
     assert not _has_id_shape("CARD", "OD446809914267")  # order number labelled CARD by the model
+
+
+def test_the_default_profile_is_letters_and_gives_the_same_spans():
+    text = "Please call 98450 12763-55 today, PAN AKRPK4821M, for the users."
+    cache = [_model(text, "98450 12763-55", "ACCOUNT_NO"), _model(text, "users", "NAME", 0.9)]
+
+    def run(**kw):
+        spans = raw_detect(text, "C", "en", model_cache=[RawSpan(**vars(s)) for s in cache], **kw)
+        return [(s.start, s.end, s.type, s.score, s.source, s.validated) for s in spans]
+
+    assert run() == run(profile="letters")
+    assert run() != run(profile="chat")  # "users" is only dropped under the opt-in profile

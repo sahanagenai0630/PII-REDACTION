@@ -14,7 +14,17 @@ loses most detections, including when only the feed-forward layers are quantised
 
 Needs the dev machine's full environment (torch, gliner, onnx, onnxruntime) once; the pack it writes
 needs only numpy, onnxruntime and tokenizers to run. Output: models/packs/<name>-<precision>/ with
-model.onnx, tokenizer.json and manifest.json (settings plus a SHA-256 per file). models/ is not in git.
+model.onnx, tokenizer.json and manifest.json (settings plus a SHA-256 per file), and the licence files
+LICENSE (Apache-2.0, the source model), LICENSE.backbone (MIT, the backbone) and NOTICE (what the pack
+is and where the licence texts came from). models/ is not in git.
+
+Add the licence files to a pack that was built before they existed. Needs nothing but the standard
+library, and does not touch model.onnx, tokenizer.json or manifest.json:
+
+    python scripts/build_model_pack.py --add-licenses models/packs/gliner-multi-pii-v1-fp16
+
+The licence texts live in scripts/pack_licenses/ and are copied byte for byte from upstream files
+(see scripts/pack_licenses/README.md); their SHA-256 is checked before they are written.
 """
 
 from __future__ import annotations
@@ -25,14 +35,57 @@ import json
 import shutil
 import sys
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from privacy_gateway.engine.onnx_ner import MANIFEST, sha256_file  # noqa: E402
+from privacy_gateway.engine.pack_format import MANIFEST, read_manifest, sha256_file  # noqa: E402
 
 SOURCE = "urchade/gliner_multi_pii-v1"
 NAME = "gliner-multi-pii-v1"
+BACKBONE = "microsoft/mdeberta-v3-base"
+
+LICENSE_DIR = Path(__file__).resolve().parent / "pack_licenses"
+# pack file -> (file in scripts/pack_licenses, its SHA-256). A changed licence text stops the build.
+LICENSE_SHA256 = {
+    "LICENSE": ("Apache-2.0.txt", "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"),
+    "LICENSE.backbone": ("MIT-Microsoft.txt", "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c"),
+}
+PRECISION_NOTES = {
+    "fp32": "the exported network unchanged",
+    "fp16": "weights stored as 16-bit floats and widened to 32-bit when the model loads",
+    "compact": "fp16, with the vocabulary table stored as 8-bit integers",
+}
+
+
+def write_licenses(pack: Path, manifest: dict[str, Any]) -> list[str]:
+    """Write LICENSE, LICENSE.backbone and NOTICE into a pack folder; returns the names written.
+
+    Only these three files are written. They are not in the manifest, so the manifest digest and the
+    hashes of model.onnx and tokenizer.json stay what they were.
+    """
+    for target, (source, digest) in LICENSE_SHA256.items():
+        if sha256_file(LICENSE_DIR / source) != digest:
+            raise SystemExit(f"scripts/pack_licenses/{source} is not the upstream text it was copied from")
+        shutil.copyfile(LICENSE_DIR / source, pack / target)
+    source_info = manifest.get("source") or {}
+    precision = str(manifest.get("precision", "fp32"))
+    notice = (
+        (LICENSE_DIR / "NOTICE.template")
+        .read_text(encoding="utf-8")
+        .format(
+            name=manifest["name"],
+            version=manifest["version"],
+            precision=precision,
+            precision_note=PRECISION_NOTES.get(precision, "see manifest.json"),
+            source_model=source_info.get("model") or SOURCE,
+            revision=source_info.get("revision") or "not recorded",
+            backbone=source_info.get("backbone") or BACKBONE,
+        )
+    )
+    (pack / "NOTICE").write_text(notice, encoding="utf-8")
+    return [*LICENSE_SHA256, "NOTICE"]
 
 
 def export(export_dir: Path) -> str | None:
@@ -96,7 +149,19 @@ def main() -> None:
     ap.add_argument("--archive", action="store_true", help="also write models/packs/<pack id>.tar.gz to hand out")
     ap.add_argument("--version", default="1.0.0")
     ap.add_argument("--revision", default=None, help="source model revision, when --reuse-export is used")
+    ap.add_argument(
+        "--add-licenses",
+        type=Path,
+        metavar="PACK_FOLDER",
+        help="only add LICENSE, LICENSE.backbone and NOTICE to this existing pack; nothing else is changed",
+    )
     args = ap.parse_args()
+
+    if args.add_licenses is not None:
+        existing = read_manifest(args.add_licenses, verify=False, identity=True, pin=False)
+        for written in write_licenses(args.add_licenses, existing):
+            print(f"wrote {args.add_licenses / written}")
+        return
 
     revision = args.revision
     if not (args.reuse_export and (args.export_dir / "model.onnx").is_file()):
@@ -117,7 +182,7 @@ def main() -> None:
     shrink(args.export_dir / "model.onnx", pack / "model.onnx", args.precision)
     shutil.copyfile(args.export_dir / "tokenizer.json", pack / "tokenizer.json")
 
-    manifest = {
+    manifest: dict[str, Any] = {
         "format": "privacy-gateway-model-pack/1",
         "name": NAME,
         "version": args.version,
@@ -144,6 +209,7 @@ def main() -> None:
         },
     }
     (pack / MANIFEST).write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    write_licenses(pack, manifest)
     total = sum(v["bytes"] for v in manifest["files"].values())
     print(f"{pack.relative_to(ROOT)}  {total / 1e6:.0f} MB")
     if args.archive:

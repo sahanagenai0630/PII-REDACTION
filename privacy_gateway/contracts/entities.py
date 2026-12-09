@@ -1,6 +1,6 @@
 """Entity types, their masking class, and the placeholder label map.
 
-Source of truth for CLAUDE.md section 6.2. Entity types are used everywhere
+Source of truth for the entity list in docs/contracts.md. Entity types are used everywhere
 internally (spans, gold labels, scoring, vault). Only the placeholder text
 shown to the external LLM uses the short label, e.g. PHONE_IN -> [PHONE_1].
 """

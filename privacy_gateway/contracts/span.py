@@ -1,4 +1,4 @@
-"""The Span contract (CLAUDE.md section 6.1).
+"""The Span contract (docs/contracts.md).
 
 Offsets are Python string indices (code points) into the ORIGINAL text, end
 exclusive. The UI must slice with Array.from(text), never text.slice.

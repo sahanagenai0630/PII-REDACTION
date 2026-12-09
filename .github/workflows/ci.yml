@@ -4,17 +4,126 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
+  # The whole repository on the Python the evaluation ran on: component, POC, lint and types.
   python:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
         with:
           enable-cache: true
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.11"
       - run: uv sync --locked --all-groups
       - run: make test
       - run: make lint
+
+  # The component alone on the newer Pythons: locked versions, no POC group, so no PyTorch, no Faker
+  # and no LLM provider package. tests/contract and tests/eval belong to the POC and stay in the job
+  # above. Tests that need a model pack skip themselves, because CI has none.
+  component:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13", "3.14"]
+    env:
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+      ORT_DISABLE_TELEMETRY: "1"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          enable-cache: true
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: >
+          uv sync --locked --no-default-groups --group dev
+          --extra ner --extra server --extra langchain
+          --python ${{ matrix.python-version }}
+      # the one deselected test runs the POC's data generator, which needs Faker from the POC group
+      - name: Component tests
+        run: >
+          uv run --no-sync python -m pytest -q -p no:cacheprovider
+          tests/unit tests/security tests/packaging
+          --deselect tests/unit/test_edge_cases.py::test_generator_refuses_to_overwrite_the_test_split
+
+  # What a customer receives: build the wheel, install it with plain pip into a clean environment
+  # (no lock file, no repository on the path) and use it.
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - run: uv build
+      - name: Install the wheel with pip
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install "$(ls dist/*.whl)[server]"
+      - name: Use it outside the repository
+        working-directory: ${{ runner.temp }}
+        run: |
+          venv/bin/privacy-gateway --version
+          out="$(echo 'Refund to IBAN DE89 3704 0044 0532 0130 00, write to mira.falk@example.com.' | venv/bin/privacy-gateway redact --rules)"
+          echo "$out"
+          echo "$out" | grep -q '\[IBAN_1\]'
+          echo "$out" | grep -q '\[EMAIL_1\]'
+          ! echo "$out" | grep -q 'mira.falk'
+      - name: Packaging tests
+        run: |
+          "$RUNNER_TEMP/venv/bin/pip" install "pytest>=8.3,<9"
+          "$RUNNER_TEMP/venv/bin/python" -m pytest -q -p no:cacheprovider tests/packaging
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  # The slim service image: build it, start it without a model (rules detector) under the same
+  # restrictions the documentation recommends, and ask /health.
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Build the slim image
+        run: docker build -f Dockerfile.component --target slim --build-arg VERSION=ci -t privacy-gateway-component:ci .
+      - name: No setuid or setgid files
+        run: test -z "$(docker run --rm --entrypoint find privacy-gateway-component:ci / -xdev -type f -perm /6000)"
+      - name: Start in rules mode and check /health
+        run: |
+          docker run -d --name pg-smoke --read-only --cap-drop ALL --security-opt no-new-privileges \
+            --tmpfs /tmp --memory 3g -p 127.0.0.1:8210:8000 \
+            -e PG_DETECTOR=rules -e PG_NO_AUTH=true privacy-gateway-component:ci
+          for i in $(seq 1 30); do
+            code="$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8210/health || true)"
+            [ "$code" = "200" ] && break
+            sleep 2
+          done
+          docker logs pg-smoke
+          [ "$code" = "200" ]
+      - name: Remove the container
+        if: always()
+        run: docker rm -f pg-smoke || true
+
+  # Known vulnerabilities in exactly what the component installs: the wheel with the ner and server
+  # extras, at the locked versions. The POC group is not audited here.
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+      - run: make audit

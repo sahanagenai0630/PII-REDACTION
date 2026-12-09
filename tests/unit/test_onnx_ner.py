@@ -102,3 +102,23 @@ def test_detects_a_made_up_person_without_loading_pytorch() -> None:
     assert ("person", "Eleanor Whitfield") in found
     assert any(label == "phone number" for label, _ in found)
     assert all(0.35 < e["score"] <= 1.0 for e in result["ents"])
+
+
+def test_a_pack_without_its_model_settings_is_refused_when_loaded(tmp_path: Path) -> None:
+    pytest.importorskip("onnxruntime")
+    pytest.importorskip("tokenizers")
+    with pytest.raises(ModelPackError, match="model setting"):
+        OnnxNer(_fake_pack(tmp_path))  # "model": {} has no max_len, max_width, ent_token, sep_token
+
+
+def test_more_words_than_the_window_is_an_error_not_a_silent_cut() -> None:
+    ner = OnnxNer.__new__(OnnxNer)  # the check runs before the model is touched, so no pack is needed
+    ner.max_len = 4
+    with pytest.raises(ValueError, match="5 words"):
+        ner.predict_entities("one two three four five", ["person"], threshold=0.35)
+
+
+def test_importing_the_module_switches_onnxruntime_telemetry_off() -> None:
+    import os
+
+    assert os.environ.get("ORT_DISABLE_TELEMETRY")  # set by the import above unless the operator set it

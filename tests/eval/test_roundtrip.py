@@ -9,7 +9,7 @@ import pytest
 from privacy_gateway.contracts.dataset import DatasetRecord
 from privacy_gateway.contracts.span import Lang, Source, Span
 from eval import roundtrip
-from privacy_gateway.engine import llm
+from api import llm_providers as llm
 
 
 def _rec(doc_id: str, text: str, gold: list[tuple[str, str]], canary: bool = False) -> DatasetRecord:

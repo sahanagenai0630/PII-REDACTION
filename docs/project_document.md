@@ -159,7 +159,7 @@ editable source is `docs/architecture/arch.svg`.
 - **Local AI:** Qwen3.5, run through Ollama on the same machine.
 - **Security:** AES-256 encryption for stored values, and a check on every outgoing prompt.
 - **Deployment:** Docker, with the AI parts on a network that has no internet access.
-- **Licences:** both models are Apache-2.0. Every dependency's licence is listed in `LICENSES.md`.
+- **Licences:** both models are Apache-2.0. Every dependency's licence is listed in `THIRD_PARTY_LICENSES.md`.
 
 All our measurements ran on one laptop (Intel Core i7, 8 threads, no graphics card).
 
@@ -371,8 +371,8 @@ make deploy           # then open http://localhost:8000
 make deploy-test      # 12 quick checks that everything works
 ```
 
-Running from source, reproducing the results and the final run are covered step by step in `README.md`,
-`docs/deployment.md` and `docs/handover.md`.
+Running from source, reproducing the results and the final run are covered step by step in `docs/poc/README.md`
+(Quick start, Running the evaluation), `docs/deployment.md` and `docs/handover.md`.
 
 ### What we'd do next
 

@@ -1,8 +1,8 @@
 [build-system]
-requires = ["hatchling>=1.25"]
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
-# The installable component. `pip install privacy-gateway` gives the rules detector, the placeholder
+# The installable component. Installing the wheel gives the rules detector, the placeholder
 # swap, the vault, the outgoing-prompt check and the LLM client: pure Python plus three small libraries.
 # The NER model is an extra, and its weights are a separate model pack (privacy_gateway/packs.py).
 # Everything else in this repository (api/, eval/, datagen/, ui/) is the POC around it and is not packaged.
@@ -11,10 +11,26 @@ name = "privacy-gateway"
 version = "0.1.0"
 description = "Hide private details in text before it reaches an LLM, and put them back afterwards"
 readme = "PACKAGE.md"
-requires-python = ">=3.11,<3.13"
+requires-python = ">=3.11,<3.15"
+# the third-party notices, not a licence for this package: that is the owner's decision and is not set here
+license-files = ["THIRD_PARTY_LICENSES.md"]
+keywords = ["pii", "privacy", "redaction", "pseudonymisation", "llm", "data-protection"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Security",
+    "Topic :: Text Processing",
+    "Typing :: Typed",
+]
 dependencies = [
     "pydantic>=2.10,<3",
-    "cryptography>=43,<47",
+    "cryptography>=43,<51",
     "httpx>=0.28,<1",
 ]
 
@@ -40,20 +56,49 @@ server = [
     "uvicorn>=0.32,<1",
 ]
 
+# the chat-model wrapper in privacy_gateway/integrations (import-guarded; only langchain-core, no provider package)
+langchain = [
+    "langchain-core>=0.3,<2",
+]
+
 [project.scripts]
 privacy-gateway = "privacy_gateway.cli:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["privacy_gateway"]
 
+# The source archive is the second delivered file. Besides the package it carries what the wheel's
+# readme, its error messages and the CLI point to: the reference documents, the examples, the
+# deployment files, and what `docker build -f Dockerfile.component` needs (tests/packaging checks this).
 [tool.hatch.build.targets.sdist]
-include = ["privacy_gateway", "PACKAGE.md", "LICENSES.md"]
+include = [
+    "privacy_gateway",
+    "PACKAGE.md",
+    "THIRD_PARTY_LICENSES.md",
+    "CHANGELOG.md",
+    "SECURITY.md",
+    "docs/component",
+    "docs/product",
+    # the measured results the documents quote (totals only, no letter text)
+    "docs/results/test_results.md",
+    "docs/results/test/report.md",
+    "docs/results/test/privacy_run_careful.md",
+    "examples",
+    "deploy/component",
+    "Dockerfile.component",
+    ".dockerignore",
+    "uv.lock",
+    "scripts/check_no_egress.sh",
+]
 
 [dependency-groups]
 dev = [
     "pytest>=8.3,<9",
     "ruff>=0.14,<1",
     "mypy>=1.13",
+    # test-only: the OpenAPI file is compared with the service's routes, and the LangChain wrapper is run
+    "pyyaml>=6,<7",
+    "langchain-core>=0.3,<2",
 ]
 # The POC around the component: gateway service (api/, app/), scorer (eval/), data generator (datagen/),
 # both model runtimes and the pack builder. Installed by default in this repository, never by pip.
